@@ -19,7 +19,7 @@ import {
   StickyNote,
 } from "lucide-react";
 import type { LiveWorktreeSnapshot, SessaoAoVivo, WorktreeEntry } from "../../services/tauriBridge";
-import { sessoesDaPasta } from "../../lib/sessoes";
+import { esperandoVoce, sessoesDaPasta } from "../../lib/sessoes";
 import { rotuloDoPasso } from "../../lib/telemetria";
 import type { AbaDaGaveta } from "../GavetaInferior";
 import { MODO_DEMONSTRACAO, visaoDoModo, type CenterStageMode, type Visao } from "./tipos";
@@ -70,10 +70,7 @@ export function BarraDoTopo({
   setCenterMode,
   onEscolherSessao,
 }: Props) {
-  // A que passou a esperar por último vem primeiro: é a que acabou de avisar.
-  const esperando = sessoes
-    .filter((s) => s.state === "ESPERANDO_VOCE")
-    .sort((a, b) => (a.state_secs_ago ?? Infinity) - (b.state_secs_ago ?? Infinity));
+  const esperando = esperandoVoce(sessoes);
   const { leftOpen, setLeftOpen, rightOpen, setRightOpen, bottomOpen, setBottomOpen, setCommandPaletteOpen } = particoes;
   // Cada visão lembra a última aba aberta nela.
   const visao = visaoDoModo(centerMode);

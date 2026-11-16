@@ -19,6 +19,14 @@ const INTERVALO: Duration = Duration::from_secs(2);
 /// O agente que não mexe na conversa há mais que isso parou, mesmo sem dizer que terminou.
 const AGENTE_VIVO_S: u64 = 30 * 60;
 const TITULO: &str = "Dual-Track Studio";
+/// Esperando há mais que isso, a sessão ficou quieta e sai do Dock e do título (a mesma conta
+/// da lista da tela, que a recolhe).
+const QUIETA_MS: i64 = 60 * 60 * 1000;
+
+/// A sessão que espera você agora: a quieta há mais de 1 h foi esquecida aberta.
+fn espera_agora(v: &Vista, agora_ms: i64) -> bool {
+    v.status == "waiting" && v.desde_ms.is_none_or(|desde| agora_ms - desde <= QUIETA_MS)
+}
 
 fn chave(r: &Registro) -> String {
     if r.session_id.is_empty() {
@@ -126,7 +134,7 @@ fn mostrar_esperando(app: &AppHandle, quantas: usize) {
 }
 
 /// Uma leitura: os avisos novos viram notificação, e o número das que esperam vai para o Dock
-/// e o título só quando muda. Conta toda sessão esperando, como a lista e o sino da tela.
+/// e o título só quando muda. Conta as que esperam e não estão quietas, como o sino da tela.
 fn ler(app: &AppHandle, avisos: &mut Avisos, mostradas: &mut Option<usize>) {
     let registros = sessoes::registros(&sessoes::pastas_de_config());
     let vistas: Vec<Vista> = registros.iter().map(|(_, r)| vista(r)).collect();
@@ -142,7 +150,7 @@ fn ler(app: &AppHandle, avisos: &mut Avisos, mostradas: &mut Option<usize>) {
             notificar(app, r, aviso);
         }
     }
-    let esperando = vistas.iter().filter(|v| v.status == "waiting").count();
+    let esperando = vistas.iter().filter(|v| espera_agora(v, agora_ms)).count();
     if *mostradas != Some(esperando) {
         mostrar_esperando(app, esperando);
         *mostradas = Some(esperando);
@@ -170,6 +178,16 @@ pub fn vigiar(app: AppHandle) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn o_dock_so_conta_a_espera_da_ultima_hora() {
+        let esperando = |desde_ms| Vista { status: "waiting".into(), desde_ms, ..Vista::default() };
+        let agora = 10 * QUIETA_MS;
+        assert!(espera_agora(&esperando(Some(agora - 60_000)), agora));
+        assert!(espera_agora(&esperando(None), agora), "sem saber desde quando, conta");
+        assert!(!espera_agora(&esperando(Some(agora - QUIETA_MS - 1)), agora), "esquecida aberta há mais de 1 h");
+        assert!(!espera_agora(&Vista { status: "idle".into(), ..Vista::default() }, agora));
+    }
     use std::fs::File;
 
     #[test]

@@ -5,29 +5,36 @@ import type { AgenteAoVivo, SessaoAoVivo } from "../services/tauriBridge";
 
 export type EstadoDaSessao = SessaoAoVivo["state"];
 
-export const ESTADOS_DA_SESSAO: Record<EstadoDaSessao, { rotulo: string; dica: string; ponto: string; pulsa: boolean }> = {
+export const ESTADOS_DA_SESSAO: Record<
+  EstadoDaSessao,
+  { rotulo: string; dica: string; ponto: string; texto: string; pulsa: boolean }
+> = {
   TRABALHANDO: {
     rotulo: "Trabalhando",
     dica: "O Claude está no meio de uma resposta.",
     ponto: "bg-emerald-400",
+    texto: "text-emerald-400",
     pulsa: true,
   },
   ESPERANDO_VOCE: {
     rotulo: "Esperando você",
     dica: "A sessão espera você no terminal dela: uma permissão ou uma resposta.",
     ponto: "bg-amber-400",
+    texto: "text-amber-300",
     pulsa: true,
   },
   PARADA: {
     rotulo: "Parada",
     dica: "Terminou a última resposta e espera o próximo pedido.",
     ponto: "bg-zinc-500",
+    texto: "text-zinc-500",
     pulsa: false,
   },
   DESCONHECIDO: {
     rotulo: "Estado desconhecido",
     dica: "O Claude Code gravou um estado que o painel ainda não conhece.",
     ponto: "bg-zinc-700",
+    texto: "text-zinc-600",
     pulsa: false,
   },
 };
@@ -36,8 +43,9 @@ export function estadoDaSessao(estado: string) {
   return ESTADOS_DA_SESSAO[estado as EstadoDaSessao] ?? ESTADOS_DA_SESSAO.DESCONHECIDO;
 }
 
-/** Esperando você há mais que isso, a sessão foi esquecida: continua na lista, sem piscar. */
-const ESPERA_ESQUECIDA_S = 30 * 60;
+/** Sem trabalhar e sem mudar de estado há mais que isso, a sessão ficou quieta: vai para o
+ *  grupo recolhido da lista, para de piscar e sai do sino e do Dock (a mesma conta do Rust). */
+export const QUIETA_S = 60 * 60;
 
 /** Os agentes de workflow que estão rodando agora, em todos os workflows da sessão. */
 export function agentesRodando(sessao: SessaoAoVivo): AgenteAoVivo[] {
@@ -55,7 +63,7 @@ export function estadoVisivel(sessao: SessaoAoVivo) {
     return {
       ...ESTADOS_DA_SESSAO.ESPERANDO_VOCE,
       dica: `Espera ${sessao.waiting_for || "você"} no terminal dela${ha ? `, ${tempoCurto(ha)}` : ""}.`,
-      pulsa: ha <= ESPERA_ESQUECIDA_S,
+      pulsa: !sessaoQuieta(sessao),
     };
   }
   if (agentes > 0 && (sessao.state === "PARADA" || sessao.state === "DESCONHECIDO")) {
@@ -66,6 +74,36 @@ export function estadoVisivel(sessao: SessaoAoVivo) {
     };
   }
   return estadoDaSessao(sessao.state);
+}
+
+export function sessaoQuieta(sessao: SessaoAoVivo): boolean {
+  return sessao.state !== "TRABALHANDO" && agentesRodando(sessao).length === 0 && (sessao.state_secs_ago ?? 0) > QUIETA_S;
+}
+
+/** As que esperam você e não estão quietas, a que passou a esperar por último primeiro. */
+export function esperandoVoce(sessoes: SessaoAoVivo[]): SessaoAoVivo[] {
+  return sessoes
+    .filter((s) => s.state === "ESPERANDO_VOCE" && !sessaoQuieta(s))
+    .sort((a, b) => (a.state_secs_ago ?? Infinity) - (b.state_secs_ago ?? Infinity));
+}
+
+/** A linha da sessão na lista: do que ela trata, o estado em palavras e a worktree, só quando
+ *  não é a pasta principal do projeto (o projeto já está no título do grupo). */
+export function linhaDaSessao(sessao: SessaoAoVivo) {
+  const agentes = agentesRodando(sessao);
+  const visivel = estadoVisivel(sessao);
+  const estado =
+    agentes.length > 1
+      ? `Workflow · ${agentes.length} agentes rodando`
+      : agentes.length === 1
+        ? `Workflow · ${agentes[0].label}`
+        : `${visivel.rotulo}${sessao.waiting_for ? ` · ${sessao.waiting_for}` : ""}`;
+  return {
+    titulo: sessao.title || sessao.last_prompt || sessao.worktree_name,
+    estado,
+    worktree: sessao.worktree_name !== sessao.repo_name ? sessao.worktree_name : null,
+    visivel,
+  };
 }
 
 export function tempoCurto(segundos: number | null | undefined): string {

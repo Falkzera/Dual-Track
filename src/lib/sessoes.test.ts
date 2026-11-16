@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { agruparPorProjeto, estadoDaSessao, estadoVisivel, resumoDaAcao, sessaoEmFoco, tempoCurto } from "./sessoes";
+import {
+  agruparPorProjeto,
+  esperandoVoce,
+  estadoDaSessao,
+  estadoVisivel,
+  linhaDaSessao,
+  resumoDaAcao,
+  sessaoEmFoco,
+  sessaoQuieta,
+  tempoCurto,
+} from "./sessoes";
 import type { SessaoAoVivo } from "../services/tauriBridge";
 
 function sessao(id: string, raiz: string, repo: string, estado: SessaoAoVivo["state"] = "PARADA"): SessaoAoVivo {
@@ -86,6 +96,33 @@ describe("as sessões do Claude na tela", () => {
     expect(estadoVisivel(esquecida).rotulo).toBe("Esperando você");
     expect(estadoVisivel(esquecida).dica).toContain("uma resposta sua");
     expect(estadoVisivel(esquecida).pulsa).toBe(false);
+  });
+
+  it("dado sessões sem mudar de estado há mais de 1 h, então ficam quietas, menos a que trabalha ou tem workflow rodando", () => {
+    const ha = (estado: SessaoAoVivo["state"], s: number) => ({ ...sessao("x", QUESTOES, QUESTOES, estado), state_secs_ago: s });
+    expect(sessaoQuieta(ha("PARADA", 12 * 3600))).toBe(true);
+    expect(sessaoQuieta(ha("ESPERANDO_VOCE", 8 * 86400))).toBe(true);
+    expect(sessaoQuieta(ha("PARADA", 50 * 60))).toBe(false);
+    expect(sessaoQuieta(ha("TRABALHANDO", 3 * 3600))).toBe(false);
+    const comWorkflow = {
+      ...ha("PARADA", 3 * 3600),
+      workflows: [{ id: "wf", phase: "", agents_done: 0, agents_failed: 0, activity_secs_ago: 5, agents_running: [{ agent_id: "a", label: "l", phase: "", activity_secs_ago: 5, recent_actions: [], edited_files: [], last_text: "" }] }],
+    } as SessaoAoVivo;
+    expect(sessaoQuieta(comWorkflow)).toBe(false);
+  });
+
+  it("dado várias sessões esperando, então o sino conta só as que não estão quietas, a que passou a esperar por último primeiro", () => {
+    const esperando = (id: string, s: number) => ({ ...sessao(id, QUESTOES, QUESTOES, "ESPERANDO_VOCE"), state_secs_ago: s });
+    const lista = [esperando("antiga", 10 * 3600), esperando("ha-5-min", 300), esperando("agora", 20), sessao("parada", TATIL, QUESTOES)];
+    expect(esperandoVoce(lista).map((s) => s.session_id)).toEqual(["agora", "ha-5-min"]);
+  });
+
+  it("a linha da sessão diz do que ela trata, o estado em palavras e a worktree só quando não é a pasta principal", () => {
+    const pedindo = { ...sessao("a", QUESTOES, QUESTOES, "ESPERANDO_VOCE"), title: "Backlog de segurança", waiting_for: "uma permissão", state_secs_ago: 60 };
+    expect(linhaDaSessao(pedindo)).toMatchObject({ titulo: "Backlog de segurança", estado: "Esperando você · uma permissão", worktree: null });
+    const naWorktree = { ...sessao("b", REVISAO, QUESTOES, "TRABALHANDO"), last_prompt: "revisa o PR" };
+    expect(linhaDaSessao(naWorktree)).toMatchObject({ titulo: "revisa o PR", estado: "Trabalhando", worktree: "revisao-de-codigo" });
+    expect(linhaDaSessao(sessao("c", TATIL, QUESTOES)).titulo).toBe("sessao-tatil");
   });
 
   it("escreve o tempo e a ação em palavras", () => {

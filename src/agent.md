@@ -20,7 +20,7 @@ React 19 com TypeScript e Tailwind 4. A regra de negócio fica em `src/lib`, em 
 | `lib/voz/pauta.ts` | A pauta da ligação montada a partir das histórias |
 | `lib/voz/reconhecedor.ts` | O reconhecimento de voz do WebKit |
 | `components/voz/` | A ligação: o hook com a lógica, a pauta e o palco |
-| `components/sessoes/` | A lista lateral das sessões abertas (um clique leva o painel para a pasta da sessão), o painel da aba Sessões e a leitura a cada 3 s |
+| `components/sessoes/` | A lista lateral das sessões abertas (do que cada uma trata, o estado em palavras e as quietas há mais de 1 h recolhidas; um clique leva o painel para a pasta da sessão), o painel da aba Sessões e a leitura a cada 3 s |
 | `components/TerminalIntegrado.tsx` | O PTY com xterm.js e os botões do Claude, do Codex e do `agy` |
 | `components/GavetaInferior.tsx` | Terminal, leitura rápida, limites do agente e a pasta lida. Fica montada mesmo escondida, para o terminal não morrer |
 | `components/OrbStackTestQueueView.tsx` | A fila de testes |
@@ -38,4 +38,5 @@ React 19 com TypeScript e Tailwind 4. A regra de negócio fica em `src/lib`, em 
 - 2026-11-13: o Kanban passou a vir da telemetria; a ligação passou a usar `lib/voz`; o terminal virou PTY.
 - 2026-11-13: entraram as sessões do Claude (lista na lateral e aba Sessões); a lista de pastas no topo passou a vir agrupada por projeto e é renovada a cada 10 s.
 - 2026-11-16: o sino no topo conta as sessões que esperam você e leva à mais recente; a notificação e o número do Dock vêm do Rust.
+- 2026-11-16: a sessão sem trabalhar e sem mudar de estado há mais de 1 h fica quieta (`QUIETA_S`, a mesma conta do `vigia.rs`): sai da lista principal, do sino e do Dock.
 - 2026-11-16: o topo passou a ter duas visões, Requisitos (Diamante, Quadro, Story map, Ligação) e Desenvolvimento (Kanban, Sessões, Testes, Código). A aba Escopo saiu: o sequenciador e a CSD de exemplo foram apagados, e os limites do agente foram para a gaveta. O contexto do agente passou a vir do documento de produto da pasta.

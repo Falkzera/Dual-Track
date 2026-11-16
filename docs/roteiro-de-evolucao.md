@@ -60,6 +60,7 @@ Quem trabalha com várias sessões do Claude ao mesmo tempo, em projetos e workt
 - Dado uma sessão que trabalhou 15 s ou mais, quando ela para sem agente em segundo plano rodando, então chega "Terminou em <tempo>". Com um subagente ou um workflow ainda rodando, o aviso espera.
 - Dado que o app acabou de abrir, então o que já esperava não avisa, e a mesma sessão não repete o mesmo aviso antes de 30 s.
 - Dado uma sessão esperando você, então a lista diz o que ela espera ("uma permissão", "uma resposta sua"), e não "esperando o modelo".
+- Dado uma sessão aberta sem trabalhar e sem mudar de estado há mais de 1 h, então ela vai para o grupo recolhido "Quietas" da lista e não conta no sino nem no Dock.
 
 **S.2 · A árvore dos agentes.** No painel da sessão, a sessão principal, os subagentes dela (pelo `subagents/agent-*.meta.json`, que diz o tipo, a descrição, a profundidade e se terminou) e os agentes dos workflows, ao vivo.
 
