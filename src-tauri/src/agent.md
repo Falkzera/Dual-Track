@@ -8,6 +8,8 @@ Os comandos que a tela chama ficam em `lib.rs`, todos com `#[tauri::command(asyn
 | `worktree.rs` | Qual pasta ler: a escolhida na tela, desde que seja uma worktree do repositório padrão (`DUAL_TRACK_REPO`) ou de um repositório com sessão do Claude aberta; sem escolha, a de diário mais recente |
 | `sessoes.rs` | As sessões do Claude Code abertas na máquina, em qualquer projeto, pelo registro que o próprio Claude Code grava de cada uma (`sessions/<pid>.json` na pasta de config) e pelas pastas de config dos processos `claude` abertos |
 | `transcricao.rs` | A conversa de cada sessão, lida aos pedaços: título, último pedido, última fala, ações recentes, arquivos escritos e PRs |
+| `workflows.rs` | Os workflows em segundo plano de cada sessão: o jornal diz que agente começou, terminou ou falhou, e a conversa de cada agente diz o que ele está fazendo |
+| `conflitos.rs` | Os arquivos que mais de uma worktree do mesmo repositório está mudando, com o teste de merge que diz quando o conflito é certo |
 | `git.rs` | Leituras do git com `--no-optional-locks`, status e diff em `-z`, worktrees, base e merge |
 | `diary.rs` | O diário do workflow (`coverage/onda-<N>/`): passos, início e fim de cada história, cenários, PR do fechamento. Testes em `diary_tests.rs` |
 | `story_map.rs` | O mapa de histórias de qualquer onda e a divisão do cenário em Dado, Quando e Então |
@@ -28,6 +30,7 @@ Os comandos que a tela chama ficam em `lib.rs`, todos com `#[tauri::command(asyn
 - Um processo de teste pertence à worktree cujo caminho aparece na linha de comando dele, e não a uma worktree mais específica aninhada nela.
 - A pasta que chega da tela só vale se for uma worktree conhecida (`worktree::escolher_pasta`), do repositório padrão ou de um repositório com sessão aberta, e um link simbólico não leva a leitura para fora dela (`files::caminho_seguro`).
 - O registro das sessões e as conversas são arquivos internos do Claude Code e podem mudar de formato. Todo campo é opcional, e o que falta vira vazio, nunca erro.
+- Arquivo que só cresce (a conversa, o jornal do workflow) é lido aos pedaços, do ponto em que a leitura anterior parou. Relido inteiro a cada consulta, um jornal de workflow longo (10 MB ou mais) ocupava um núcleo da máquina.
 - Da pasta `sessions/` só se abrem os `*.json`. Os `*.key` são credenciais da sessão e nunca são lidos.
 - PR feito é o que entrou na main local ou na `origin/main`, por merge ou por squash (o "(#N)" no título).
 - O workflow pode pular o conserto (revisão sem achados) e repetir uma fase (`-4-conserto-2`): vale a execução mais recente de cada fase.

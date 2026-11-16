@@ -10,7 +10,8 @@ use crate::sessoes::{acao_na_tela, arquivo_na_tela, info_da_pasta};
 use crate::transcricao::{self, Conversa};
 use serde_json::Value;
 use std::collections::HashMap;
-use std::fs;
+use std::fs::{self, File};
+use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 use std::time::UNIX_EPOCH;
@@ -26,6 +27,8 @@ pub struct Jornal {
     pub iniciados: Vec<(String, String, String)>,
     pub terminados: Vec<String>,
     pub falhos: Vec<String>,
+    /// Até onde o arquivo já foi lido.
+    deslocamento: u64,
 }
 
 impl Jornal {
@@ -40,6 +43,11 @@ impl Jornal {
 
 pub fn ler_jornal(texto: &str) -> Jornal {
     let mut jornal = Jornal::default();
+    aplicar(&mut jornal, texto);
+    jornal
+}
+
+fn aplicar(jornal: &mut Jornal, texto: &str) {
     for linha in texto.lines() {
         let Ok(v) = serde_json::from_str::<Value>(linha) else { continue };
         let campo = |k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_string();
@@ -50,7 +58,27 @@ pub fn ler_jornal(texto: &str) -> Jornal {
             _ => {}
         }
     }
-    jornal
+}
+
+/// Lê só o que entrou no jornal desde a leitura anterior, até a última linha completa. O
+/// jornal só cresce e passa de 10 MB num workflow longo; relido inteiro a cada consulta, em
+/// toda sessão aberta, ocupava um núcleo da máquina. Se encolheu, foi trocado: começa de novo.
+fn ler_o_novo_do_jornal(caminho: &Path, jornal: &mut Jornal) -> std::io::Result<()> {
+    let mut arquivo = File::open(caminho)?;
+    let tamanho = arquivo.metadata()?.len();
+    if tamanho < jornal.deslocamento {
+        *jornal = Jornal::default();
+    }
+    if tamanho == jornal.deslocamento {
+        return Ok(());
+    }
+    arquivo.seek(SeekFrom::Start(jornal.deslocamento))?;
+    let mut bytes = Vec::new();
+    arquivo.take(tamanho - jornal.deslocamento).read_to_end(&mut bytes)?;
+    let Some(fim) = bytes.iter().rposition(|&b| b == b'\n') else { return Ok(()) };
+    aplicar(jornal, &String::from_utf8_lossy(&bytes[..fim]));
+    jornal.deslocamento += fim as u64 + 1;
+    Ok(())
 }
 
 fn mexido_em(caminho: &Path) -> Option<u64> {
@@ -67,14 +95,18 @@ pub fn pasta_dos_workflows(conversa: &Path) -> PathBuf {
 /// recente para o mais antigo. `raiz` é a worktree, para os caminhos saírem relativos.
 pub fn workflows_da_sessao(conversa: &Path, raiz: &Path, agora: u64) -> Vec<WorkflowAoVivo> {
     static CONVERSAS: OnceLock<Mutex<HashMap<PathBuf, Conversa>>> = OnceLock::new();
+    // ponytail: os jornais lidos nunca saem da memória; são poucos KB cada, mesmo os de 16 MB no disco.
+    static JORNAIS: OnceLock<Mutex<HashMap<PathBuf, Jornal>>> = OnceLock::new();
     let Ok(entradas) = fs::read_dir(pasta_dos_workflows(conversa)) else { return Vec::new() };
     let Ok(mut conversas) = CONVERSAS.get_or_init(Default::default).lock() else { return Vec::new() };
+    let Ok(mut jornais) = JORNAIS.get_or_init(Default::default).lock() else { return Vec::new() };
     let mut saida = Vec::new();
     for entrada in entradas.flatten() {
         let pasta = entrada.path();
         let caminho_do_jornal = pasta.join("journal.jsonl");
         let Some(jornal_mexido) = mexido_em(&caminho_do_jornal) else { continue };
-        let jornal = ler_jornal(&fs::read_to_string(&caminho_do_jornal).unwrap_or_default());
+        let jornal = jornais.entry(caminho_do_jornal.clone()).or_default();
+        let _ = ler_o_novo_do_jornal(&caminho_do_jornal, jornal);
         let mut ultima = Some(jornal_mexido);
         let mut agentes = Vec::new();
         for (id, rotulo, fase) in jornal.em_aberto() {
@@ -177,6 +209,33 @@ linha quebrada"#,
         assert_eq!(agente.edited_files[0].path, "docs/mapa.md");
         assert!(agente.edited_files[0].inside_worktree);
         assert_eq!(agente.worktree_root, "/w2");
+        fs::remove_dir_all(&base).ok();
+    }
+
+    #[test]
+    fn le_do_jornal_so_o_que_entrou_desde_a_ultima_consulta() {
+        // O jornal só cresce, e um workflow longo passa de 10 MB. Relido inteiro a cada 3 s
+        // em toda sessão aberta, ocupava um núcleo da máquina. Aqui o pedaço já lido é trocado
+        // por outro do mesmo tamanho: quem relê tudo muda de resposta, quem lê só o novo não.
+        let base = std::env::temp_dir().join(format!("dual-track-jornal-{}", std::process::id()));
+        let conversa = base.join("sessao.jsonl");
+        let pasta = pasta_dos_workflows(&conversa).join("wf_longo");
+        fs::create_dir_all(&pasta).unwrap();
+        let comeco = "{\"type\":\"started\",\"agentId\":\"a1\",\"label\":\"31.1 teste\",\"phase\":\"História 1\"}\n";
+        fs::write(pasta.join("journal.jsonl"), comeco).unwrap();
+        fs::write(pasta.join("agent-a1.jsonl"), "").unwrap();
+        let agora = crate::telemetry::agora();
+        let rodando = |lista: &[WorkflowAoVivo]| lista[0].agents_running.iter().map(|a| a.agent_id.clone()).collect::<Vec<_>>();
+        assert_eq!(rodando(&workflows_da_sessao(&conversa, Path::new("/w"), agora)), vec!["a1"]);
+
+        fs::write(pasta.join("journal.jsonl"), comeco.replace("a1", "a9")).unwrap();
+        assert_eq!(rodando(&workflows_da_sessao(&conversa, Path::new("/w"), agora)), vec!["a1"], "o jornal foi relido do começo");
+
+        let mut arquivo = fs::OpenOptions::new().append(true).open(pasta.join("journal.jsonl")).unwrap();
+        std::io::Write::write_all(&mut arquivo, b"{\"type\":\"result\",\"agentId\":\"a1\"}\n").unwrap();
+        let lista = workflows_da_sessao(&conversa, Path::new("/w"), agora);
+        assert!(rodando(&lista).is_empty(), "o resultado acrescentado no fim foi lido");
+        assert_eq!(lista[0].agents_done, 1);
         fs::remove_dir_all(&base).ok();
     }
 }
