@@ -68,6 +68,7 @@ import { AvisoDeConflito } from "./components/sessoes/AvisoDeConflito";
 import { ListaDeSessoes } from "./components/sessoes/ListaDeSessoes";
 import { PainelDaSessao } from "./components/sessoes/PainelDaSessao";
 import { sessaoEmFoco, sessoesDaPasta } from "./lib/sessoes";
+import { ondaNoutraPasta, pastaInicial } from "./lib/pastas";
 import type { SessaoAoVivo } from "./services/tauriBridge";
 import type { TerminalIntegradoHandle } from "./components/TerminalIntegrado";
 import { DraculaCodeViewer } from "./components/DraculaCodeViewer";
@@ -280,7 +281,8 @@ export function App() {
   }, [draggingDivider]);
 
   // A lista de pastas cresce quando uma sessão abre noutro projeto: renovada a cada 10 s. A
-  // escolha só é feita sozinha na primeira leitura; depois quem escolhe é a pessoa.
+  // escolha só é feita sozinha na primeira leitura; depois quem escolhe é a pessoa, e o topo
+  // avisa quando a onda anda noutra worktree.
   useEffect(() => {
     let primeira = true;
     let lendo = false;
@@ -292,10 +294,7 @@ export function App() {
         setWorktrees(lista);
         if (primeira) {
           primeira = false;
-          setRepoPath((atual) => {
-            if (atual && lista.some((w) => w.path === atual)) return atual;
-            return lista.find((w) => w.suggested)?.path ?? null;
-          });
+          setRepoPath((atual) => pastaInicial(lista, atual));
         }
       } finally {
         lendo = false;
@@ -567,6 +566,7 @@ export function App() {
   const nomeDaPasta =
     worktreeAtual?.name || liveSnapshot?.worktree_path.split("/").pop() || repoPath?.split("/").pop() || "";
   const sessoesNaPasta = sessoesDaPasta(sessoes, repoPath);
+  const ondaAoLado = MODO_DEMONSTRACAO ? null : ondaNoutraPasta(worktrees, repoPath);
 
   return (
     <div
@@ -662,6 +662,19 @@ export function App() {
                   : "sem leitura"}
             </span>
           </button>
+          {ondaAoLado && (
+            <button
+              type="button"
+              onClick={() => {
+                setRepoPath(ondaAoLado.path);
+                setSelectedStoryCode("");
+              }}
+              title={`O diário da onda ${ondaAoLado.wave_id} mudou há ${ondaAoLado.diary_updated_secs_ago ?? 0} s em ${ondaAoLado.path}`}
+              className="px-2 py-0.5 rounded-full text-[11px] font-mono whitespace-nowrap shrink-0 cursor-pointer border bg-amber-500/10 text-amber-300 border-amber-500/40 hover:bg-amber-500/20"
+            >
+              onda {ondaAoLado.wave_id} andando em {ondaAoLado.name} · ir
+            </button>
+          )}
         </div>
 
         {/* Centro: Navegação Única (5 modos limpos) */}

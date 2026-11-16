@@ -7,6 +7,7 @@ React 19 com TypeScript e Tailwind 4. A regra de negócio fica em `src/lib`, em 
 | `App.tsx` | O layout (topo, pasta, palco, inspetor e gaveta), a escolha da pasta e a leitura periódica |
 | `services/tauriBridge.ts` | Todas as chamadas ao Rust e os tipos que voltam. Fora do Tauri devolve vazio ou um erro claro, nunca um sucesso de mentira |
 | `lib/telemetria.ts` | A foto da worktree vira os cartões do Kanban e as seis colunas, com a largura de cada uma |
+| `lib/pastas.ts` | A pasta da primeira leitura (a guardada, menos quando ela não tem onda e outra worktree tem) e o aviso da onda andando noutra worktree do mesmo repositório |
 | `lib/sessoes.ts` | O estado da sessão do Claude em palavras, o tempo curto, o verbo de cada ação, o agrupamento por projeto e a sessão em foco |
 | `lib/sequenciador.ts` | As regras do sequenciador iguais às do Rust, para o modo navegador |
 | `lib/diff.ts` | Quando uma linha ganha fundo de diff (só no diff e no commit) |
