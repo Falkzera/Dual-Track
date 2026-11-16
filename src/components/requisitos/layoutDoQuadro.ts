@@ -129,6 +129,8 @@ function quadrantes(frame: Frame): Caixa {
   return { nos, arestas: [], largura: x0 + 2 * qW + G + PAD, altura: altura + PAD };
 }
 
+// Uma célula (fatia × atividade) vira um post-it só, com os cartões dela em linhas. Um cartão
+// por post-it empilhava 161 post-its numa coluna altíssima; o detalhe fica na aba Story map.
 function linhas(frame: Frame): Caixa {
   const nos: Node[] = [];
   const pai = `frame-${frame.id}`;
@@ -137,13 +139,21 @@ function linhas(frame: Frame): Caixa {
   const x0 = PAD + ROTULO + G;
   let y = TOPO;
   for (const [gi, g] of frame.grupos.entries()) {
-    const porColuna = atividades.map((_, c) => g.itens.filter((p) => p.coluna === c));
-    const fundo = Math.max(1, ...porColuna.map((l) => l.length));
     nos.push(no(`${frame.id}-l-${gi}`, "rotulo", PAD, y, ROTULO, H, { texto: g.titulo }, pai));
-    porColuna.forEach((lista, c) => lista.forEach((p, k) => nos.push(cartao(frame, g, p, x0 + c * (W + G), y + k * (H + G)))));
-    y += extensao(fundo, H) + 28;
+    atividades.forEach((_, c) => {
+      const cartoes = g.itens.filter((p) => p.coluna === c);
+      if (cartoes.length === 0) return;
+      const celula: PostIt = {
+        ...cartoes[0],
+        id: `${frame.id}-c-${gi}-${c}`,
+        texto: cartoes.map((p) => p.texto).join("\n"),
+        detalhe: cartoes.map((p) => p.detalhe ?? p.texto).join("\n"),
+      };
+      nos.push(cartao(frame, g, celula, x0 + c * (W + G), y));
+    });
+    y += H + G;
   }
-  return { nos, arestas: [], largura: x0 + extensao(atividades.length, W) + PAD, altura: y - 28 + PAD };
+  return { nos, arestas: [], largura: x0 + extensao(atividades.length, W) + PAD, altura: y - G + PAD };
 }
 
 function caixaDoFrame(frame: Frame): Caixa {
@@ -154,15 +164,21 @@ function caixaDoFrame(frame: Frame): Caixa {
   return colunas(frame);
 }
 
-/** Os frames da esquerda para a direita, quebrando a linha quando passam da largura máxima. */
+const DIAMANTE_DA_SOLUCAO = new Set(["desenvolver", "entregar"]);
+
+/** Duas faixas, como os dois diamantes: o problema em cima (descobrir e definir) e a solução
+ *  embaixo (desenvolver e entregar). Dentro da faixa, da esquerda para a direita. */
 export function layoutDoQuadro(frames: Frame[]): { nos: Node[]; arestas: Edge[] } {
   const nos: Node[] = [];
   const arestas: Edge[] = [];
   let [x, y, alturaDaLinha] = [0, 0, 0];
+  let naSolucao = false;
   for (const frame of frames) {
     const caixa = caixaDoFrame(frame);
     const largura = Math.max(caixa.largura, 560);
-    if (x > 0 && x + largura > LINHA_MAXIMA) {
+    const mudouDeDiamante = !naSolucao && DIAMANTE_DA_SOLUCAO.has(frame.fase);
+    if (mudouDeDiamante) naSolucao = true;
+    if (x > 0 && (mudouDeDiamante || x + largura > LINHA_MAXIMA)) {
       [x, y, alturaDaLinha] = [0, y + alturaDaLinha + 220, 0];
     }
     nos.push(no(`frame-${frame.id}`, "frame", x, y, largura, caixa.altura, { frame }));
