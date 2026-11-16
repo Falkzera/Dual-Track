@@ -11,13 +11,11 @@ import {
   FileText,
   FileCode2,
   Plus,
-  Monitor,
   RefreshCw,
   PhoneCall,
   Search,
   Layers,
   Kanban,
-  ExternalLink,
   CheckCircle2,
   Clock,
   FlaskConical,
@@ -82,8 +80,7 @@ type CenterStageMode =
   | "testes"
   | "codigo"
   | "voz"
-  | "escopo"
-  | "prototipo";
+  | "escopo";
 
 type RightPaneMode = "historia" | "codigo_split";
 const MODO_DEMONSTRACAO = !isTauriEnvironment();
@@ -234,9 +231,6 @@ export function App() {
   const [inspectorSection, setInspectorSection] = useState<
     "tasks" | "gherkin" | "commits"
   >("tasks");
-  const [activeScreenUrl, setActiveScreenUrl] = useState<string>(
-    "http://localhost:5210/rodada.html?conceito=chama"
-  );
 
   // Se o centro for "codigo", o painel direito NUNCA mostra "codigo_split" (evita 2 terminais/editores abertos!)
   const effectiveRightMode: RightPaneMode =
@@ -712,11 +706,6 @@ export function App() {
                 id: "escopo",
                 label: "Escopo",
                 icon: <Layers className="w-3.5 h-3.5" />,
-              },
-              {
-                id: "prototipo",
-                label: "Protótipo",
-                icon: <Monitor className="w-3.5 h-3.5" />,
               },
             ] as {
               id: CenterStageMode;
@@ -1547,63 +1536,6 @@ export function App() {
                       </div>
                     </div>
                   )}
-                </div>
-              </div>
-            )}
-
-            {/* MODO 5: PROTÓTIPO INTERATIVO */}
-            {centerMode === "prototipo" && (
-              <div className="flex-1 flex flex-col min-h-0">
-                <div className="h-9 px-4 border-b border-[#181b24] flex items-center justify-between shrink-0">
-                  <div className="flex items-center gap-1.5">
-                    {[
-                      {
-                        label: "Conceito Chama",
-                        url: "http://localhost:5210/rodada.html?conceito=chama",
-                      },
-                      {
-                        label: "Degrau 3 (Fogo)",
-                        url: "http://localhost:5210/rodada.html?conceito=chama&seq=3",
-                      },
-                      {
-                        label: "Degrau 7 (Raios)",
-                        url: "http://localhost:5210/rodada.html?conceito=chama&seq=7",
-                      },
-                      {
-                        label: "Fim Perfeita",
-                        url: "http://localhost:5210/rodada.html?conceito=chama&fim=perfeita",
-                      },
-                    ].map((preset) => (
-                      <button
-                        key={preset.url}
-                        type="button"
-                        onClick={() => setActiveScreenUrl(preset.url)}
-                        className={`px-2.5 py-1 rounded text-xs cursor-pointer transition ${
-                          activeScreenUrl === preset.url
-                            ? "bg-indigo-600 text-white"
-                            : "bg-[#141720] text-zinc-400 hover:text-zinc-200"
-                        }`}
-                      >
-                        {preset.label}
-                      </button>
-                    ))}
-                  </div>
-                  <a
-                    href={activeScreenUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-xs text-indigo-400 hover:underline flex items-center gap-1"
-                  >
-                    <span>Abrir no navegador</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </div>
-                <div className="flex-1 bg-black">
-                  <iframe
-                    src={activeScreenUrl}
-                    title="Protótipo Onda 30"
-                    className="w-full h-full border-0"
-                  />
                 </div>
               </div>
             )}
