@@ -2,6 +2,53 @@
 
 Ideias para os três pilares do produto (o terminal com os agentes, a gestão do projeto e a gestão do desenvolvimento) e para os dois pedidos novos (a reunião que vira histórias e a revisão por ligação). Cada ideia diz por que existe e de onde veio. Estão em ondas, na ordem em que uma destrava a outra.
 
+## A visão (2026-11-16)
+
+O Dual-Track é um launcher. Abre-se o app, vincula-se a pasta de um projeto (como no VS Code) e o painel lê o repositório, sobretudo os documentos `.md`, para entender as regras do projeto e as de negócio. Um projeto que já segue o padrão de engenharia deste repositório (CLAUDE.md na raiz, agent.md por pasta, o documento de produto e o mapa de histórias com Gherkin) funciona sem configurar nada. Um que não segue recebe o padrão pelo Claude no terminal integrado, antes de qualquer outra coisa.
+
+O painel tem duas visões do mesmo projeto:
+
+- **Requisitos.** O Diamante Duplo, com o que já existe e o que falta em cada fase. O quadro dos artefatos, desenhado como os frames de uma oficina de discovery (matriz CSD, falas e síntese, persona e job stories, árvore de oportunidades, mapa de premissas, Lean Inception, story map e métricas). O story map. A ligação que valida as histórias por voz.
+- **Desenvolvimento.** Os agentes pegando as histórias da fila e movendo o Kanban, as sessões do Claude, os testes e o código que cada história mexeu.
+
+## Onda R · A visão de requisitos (agora)
+
+O quadro só desenha o que está nos documentos. Para mudar um artefato, pede-se ao Claude no terminal, ele edita o `.md` e o quadro se atualiza em segundos. Assim vale a regra de que o painel só lê o repositório observado.
+
+**R.1 · Duas visões no topo.** O topo troca entre Requisitos (Diamante, Quadro, Story map, Ligação) e Desenvolvimento (Kanban, Sessões, Testes, Código).
+- Dado o painel aberto, quando escolho Requisitos, então vejo as abas Diamante, Quadro, Story map e Ligação, e quando escolho Desenvolvimento, as abas Kanban, Sessões, Testes e Código.
+- Dado que a aba Escopo saiu, quando abro a gaveta de baixo, então os limites do agente (o "não faz" com `[bloqueia: termos]`) estão numa aba dela, e continuam entrando no contexto e barrando comandos.
+- Dado o app no Tauri, então nenhuma tela mostra o sequenciador, a matriz CSD ou o story map de exemplo da Onda 30.
+
+**R.2 · O quadro dos artefatos, em React Flow.** Cada frame lê uma seção do documento de produto (`docs/produto.md` ou `docs/00-produto.md`) ou do mapa (`docs/mapa-de-historias.md` ou `docs/02-mapa-de-historias.md`). As seções do produto são achadas pelo título, e as tabelas e listas viram post-its.
+
+| Frame | De onde vem |
+|---|---|
+| 01 · Matriz CSD | `## Matriz CSD` (Certezas, Suposições, Dúvidas) |
+| 02 · Falas e síntese | `## A primeira conversa`, `## Evidências` ou `## Falas` |
+| 03 · Persona e job stories | `## Para quem` ou `## Persona` e `## Job stories` |
+| 04 · Árvore de oportunidades | `## Resultado e oportunidades`: o resultado no topo, as oportunidades abaixo e o que atende cada uma pendurado nela |
+| 05 · Mapa de premissas | `## Premissas`: o quadrante pela importância e pela evidência, a cor pelo tipo (desejo, factibilidade, viabilidade) |
+| 06 · Lean Inception | `## Visão`, `## É, não é, faz, não faz`, o backlog do mapa (esforço, valor e confiança de cada cartão) e as ondas do mapa (o sequenciador) |
+| 07 · Story map | `## O story map` do mapa: as atividades em cima e uma fatia por linha |
+| 08 · Métricas | `## Métricas` |
+
+- Dado o documento de produto com a tabela "É, não é" e a tabela "Faz, não faz", quando abro o Quadro, então o frame 06 mostra cada célula como um post-it na coluna certa.
+- Dado a tabela de premissas com importância Alta e evidência "Nenhuma", então o post-it dela fica no quadrante "Testar primeiro".
+- Dado a árvore, então há uma ligação do resultado a cada oportunidade e de cada oportunidade ao que a atende.
+- Dado um frame cuja seção não existe no documento, então o frame aparece vazio com o aviso de onde ela deveria estar, nunca com dado de exemplo.
+- Dado que o documento mudou no disco, então o quadro mostra a versão nova em até 5 segundos, sem empilhar leituras.
+
+**R.3 · O Diamante.** Os dois diamantes com as quatro fases (descobrir, definir, desenvolver, entregar), e em cada fase os seus frames com o estado (tem, quantos itens, ou falta).
+- Dado um frame vazio, então a fase dele mostra o que falta, em cinza.
+- Dado que clico num frame do Diamante, então o Quadro abre centrado nele.
+
+**R.4 · O story map em tela cheia.** A tabela do story map do mapa, com as atividades em cima e uma fatia por linha, rolando para o lado.
+
+**R.5 · O contexto do agente vem do projeto.** A visão e o "para quem" que entram no `<project_context>` saem do documento de produto da pasta lida, no lugar dos da Onda 30.
+
+**Fora desta onda:** editar no quadro; vincular uma pasta pelo launcher e aplicar o padrão num projeto que não o segue (a próxima onda); a ligação gravar decisões no mapa.
+
 ## O estado em 2026-11-13
 
 O que já funciona depois da revisão desta data.
@@ -49,6 +96,7 @@ O pedido de voltar da reunião, soltar o áudio e encontrar as histórias pronta
 3. **Métricas de fluxo saídas do diário.** Cada passo tem início e fim, então o tempo de cada fase por história, o lead time e o fluxo acumulado da onda saem sem planilha.
 4. **Matriz de rastreabilidade gerada.** Cenário do mapa, os testes que o diário diz que o cobrem, o PR e o estado. Os cenários sem teste automático viram a lista do que validar na mão antes do merge.
 5. **Aviso de conflito antes do merge.** Duas worktrees mexendo no mesmo arquivo acendem um alerta no painel.
+6. **O diário das trilhas paralelas.** As trilhas gravam em `coverage/trilha-<nome>/<parte>/`, com outro formato, e o painel só lê `coverage/onda-<N>/`.
 
 ## Onda E · O desenvolvimento à vista
 
