@@ -1,9 +1,9 @@
 import { useState, type FormEvent, type ReactNode, type Ref } from "react";
-import { Cpu, ExternalLink, Eye, Terminal as TerminalIcon, X } from "lucide-react";
+import { Cpu, ExternalLink, Eye, Lock, Terminal as TerminalIcon, X } from "lucide-react";
 import type { LiveWorktreeSnapshot, TerminalExecOutput } from "../services/tauriBridge";
 import { TerminalIntegrado, type TerminalIntegradoHandle } from "./TerminalIntegrado";
 
-export type AbaDaGaveta = "terminal" | "leitura" | "conexao";
+export type AbaDaGaveta = "terminal" | "leitura" | "limites" | "conexao";
 
 interface EntradaDeLeitura {
   id: string;
@@ -23,9 +23,11 @@ interface GavetaInferiorProps {
   repoPath: string | null;
   foto: LiveWorktreeSnapshot | null;
   terminalRef: Ref<TerminalIntegradoHandle>;
-  montarContexto: () => string;
+  montarContexto: () => Promise<string>;
   rotuloDoContexto: string;
   executarLeitura: (comando: string) => Promise<TerminalExecOutput>;
+  /** O editor dos limites do agente, que o App monta com o estado dele. */
+  limites: ReactNode;
 }
 
 export function GavetaInferior({
@@ -40,6 +42,7 @@ export function GavetaInferior({
   montarContexto,
   rotuloDoContexto,
   executarLeitura,
+  limites,
 }: GavetaInferiorProps) {
   const [atencao, setAtencao] = useState<string | null>(null);
   const [entrada, setEntrada] = useState("");
@@ -71,6 +74,7 @@ export function GavetaInferior({
   const abas: { id: AbaDaGaveta; rotulo: string; icone: ReactNode }[] = [
     { id: "terminal", rotulo: "Terminal (Claude · Codex · agy)", icone: <TerminalIcon className="w-3.5 h-3.5" /> },
     { id: "leitura", rotulo: "Leitura rápida (somente leitura)", icone: <Eye className="w-3.5 h-3.5" /> },
+    { id: "limites", rotulo: "Limites do agente", icone: <Lock className="w-3.5 h-3.5" /> },
     { id: "conexao", rotulo: "Pasta lida", icone: <Cpu className="w-3.5 h-3.5" /> },
   ];
 
@@ -166,6 +170,8 @@ export function GavetaInferior({
           </form>
         </div>
       )}
+
+      {aba === "limites" && limites}
 
       {aba === "conexao" && (
         <div className="flex-1 overflow-y-auto p-3 text-xs grid grid-cols-1 lg:grid-cols-2 gap-3">

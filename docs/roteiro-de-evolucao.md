@@ -47,6 +47,8 @@ O quadro só desenha o que está nos documentos. Para mudar um artefato, pede-se
 
 **R.5 · O contexto do agente vem do projeto.** A visão e o "para quem" que entram no `<project_context>` saem do documento de produto da pasta lida, no lugar dos da Onda 30.
 
+**Estado em 2026-11-16:** R.1 a R.5 feitas no branch `feat/visao-de-requisitos`.
+
 **Fora desta onda:** editar no quadro; vincular uma pasta pelo launcher e aplicar o padrão num projeto que não o segue (a próxima onda); a ligação gravar decisões no mapa.
 
 ## O estado em 2026-11-13
@@ -107,11 +109,13 @@ O pedido de voltar da reunião, soltar o áudio e encontrar as histórias pronta
 
 ## Dívidas conhecidas
 
-- `DraculaCodeViewer.tsx` (586), `OrbStackTestQueueView.tsx` (488) e `services/tauriBridge.ts` (462) passam do limite de 400 linhas. O `App.tsx` já foi quebrado em `components/painel/`.
-- A visão, a persona e a oportunidade que entram no contexto do agente ainda são as da Onda 30 (`src/data/initialProject.ts`). Devem vir de `docs/00-produto.md` e da árvore de oportunidades.
+- `DraculaCodeViewer.tsx` (586), `OrbStackTestQueueView.tsx` (488), `services/tauriBridge.ts` (406) e `data/initialProject.ts` (632, só as histórias de exemplo da Onda 30) passam do limite de 400 linhas. O `App.tsx` já foi quebrado em `components/painel/`.
+- A oportunidade que entra no contexto do agente vai vazia, porque o mapa ainda não liga cada história a uma oportunidade da árvore. A visão e o "para quem" já vêm do documento de produto.
+- Os comandos `validate_wave_command` e `lint_interview_command` do Rust ficaram sem uso na tela desde que a aba Escopo saiu. Saem na próxima mudança do backend, junto com as regras deles em `rules.rs`.
+- O quadro lê o documento de produto num arquivo só. A pasta `docs/produto/`, para quando ele passar de 400 linhas, ainda não é lida.
 - O repositório padrão (o Falcão Questões) é fixo no código, trocável pela variável `DUAL_TRACK_REPO`.
 - O Gemini CLI deixou de funcionar para contas gratuitas e pessoais em junho de 2026, e o substituto é o Antigravity CLI. O painel já tem o botão `agy`.
-- O projeto ainda não tem nenhum commit, então nenhuma mudança tem como ser desfeita pelo git.
+- O repositório ainda não tem remoto. Os branches estão empilhados no local, à espera do primeiro push.
 
 ## Fontes
 

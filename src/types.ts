@@ -8,45 +8,6 @@ export type KanbanColumnId =
   | "HUMAN_APPROVAL"
   | "DONE";
 
-export interface CsdItem {
-  id: string;
-  category: "CERTAINTY" | "SUPPOSITION" | "DOUBT";
-  content: string;
-  evidenceRef: string;
-}
-
-export interface OpportunityNode {
-  id: string;
-  title: string;
-  evidenceQuote: string;
-  linkedSolutions: { id: string; title: string; storyCode: string }[];
-}
-
-export interface PersonaProfile {
-  id: string;
-  name: string;
-  proportion: string;
-  summary: string;
-  scales: { label: string; leftPole: string; rightPole: string; positionPercent: number }[];
-  jobStory: {
-    whenSituation: string;
-    wantMotivation: string;
-    soThatOutcome: string;
-  };
-}
-
-export interface WaveFeature {
-  id: string;
-  title: string;
-  waveNumber: 30 | 7 | 9;
-  effort: 1 | 2 | 3;
-  businessValue: 1 | 2 | 3;
-  uxValue: 1 | 2 | 3;
-  confidence: "GREEN" | "YELLOW" | "RED";
-  opportunityNodeId: string;
-  storyCodes: string[];
-}
-
 export interface GherkinScenario {
   id: string;
   title: string;

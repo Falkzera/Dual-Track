@@ -1,11 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import type { CliEngine, UserStoryCard } from "./types";
-import {
-  INITIAL_OPPORTUNITIES,
-  INITIAL_PERSONA,
-  INITIAL_PRODUCT_VISION,
-  INITIAL_STORIES,
-} from "./data/initialProject";
+import { INITIAL_STORIES } from "./data/initialProject";
 import {
   buildContextXmlLocal,
   executeTerminalCommand,
@@ -33,7 +28,10 @@ import { useConteudoDoArquivo, useFotoDaWorktree } from "./components/painel/use
 import { BarraDoTopo } from "./components/painel/BarraDoTopo";
 import { LateralDaPasta } from "./components/painel/LateralDaPasta";
 import { QuadroKanban } from "./components/painel/QuadroKanban";
-import { AbaEscopo } from "./components/painel/AbaEscopo";
+import { LimitesDoAgente } from "./components/painel/LimitesDoAgente";
+import { VisaoDeRequisitos } from "./components/requisitos/VisaoDeRequisitos";
+import { lerDocumentosDoProjeto } from "./services/documentos";
+import { contextoDoProduto } from "./lib/requisitos/quadro";
 import { InspetorDaHistoria } from "./components/painel/InspetorDaHistoria";
 import { PainelDireito } from "./components/painel/PainelDireito";
 import { PaletaDeComandos } from "./components/painel/PaletaDeComandos";
@@ -138,27 +136,23 @@ export function App() {
     setRightMode("historia");
   }
 
-  function montarContexto(): string {
-    return buildContextXmlLocal(
-      INITIAL_PRODUCT_VISION,
-      INITIAL_PERSONA.name,
-      INITIAL_OPPORTUNITIES[0].title,
-      doesNotList,
-      gherkinDaHistoria(selectedStory)
-    );
+  // A visão e o "para quem" do contexto do agente vêm do documento de produto da pasta lida.
+  async function contextoDaPasta() {
+    const { visao, paraQuem } = contextoDoProduto((await lerDocumentosDoProjeto(repoPath)).produto);
+    return {
+      visao: visao || "A pasta lida não tem a seção Visão no documento de produto.",
+      paraQuem: (paraQuem || "não declarado no documento de produto").replace(/"/g, "'"),
+    };
   }
 
-  function executarLeitura(comando: string) {
-    return executeTerminalCommand(
-      comando,
-      cliEngine,
-      INITIAL_PRODUCT_VISION,
-      INITIAL_PERSONA.name,
-      INITIAL_OPPORTUNITIES[0].title,
-      doesNotList,
-      gherkinDaHistoria(selectedStory),
-      repoPath
-    );
+  async function montarContexto(): Promise<string> {
+    const { visao, paraQuem } = await contextoDaPasta();
+    return buildContextXmlLocal(visao, paraQuem, "", doesNotList, gherkinDaHistoria(selectedStory));
+  }
+
+  async function executarLeitura(comando: string) {
+    const { visao, paraQuem } = await contextoDaPasta();
+    return executeTerminalCommand(comando, cliEngine, visao, paraQuem, "", doesNotList, gherkinDaHistoria(selectedStory), repoPath);
   }
 
   const dirtyCount = dirtyFilesList.length;
@@ -313,13 +307,8 @@ export function App() {
               </div>
             )}
 
-            {centerMode === "escopo" && (
-              <AbaEscopo
-                doesNotList={doesNotList}
-                setDoesNotList={setDoesNotList}
-                syncedStories={syncedStories}
-                handleSelectStoryCard={handleSelectStoryCard}
-              />
+            {(centerMode === "diamante" || centerMode === "quadro" || centerMode === "storymap") && (
+              <VisaoDeRequisitos modo={centerMode} repoPath={repoPath} setCenterMode={setCenterMode} />
             )}
           </main>
 
@@ -375,6 +364,7 @@ export function App() {
           montarContexto={montarContexto}
           rotuloDoContexto={selectedStory ? `história ${selectedStory.code}` : "sem história"}
           executarLeitura={executarLeitura}
+          limites={<LimitesDoAgente doesNotList={doesNotList} setDoesNotList={setDoesNotList} />}
         />
       </div>
 

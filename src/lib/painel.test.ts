@@ -1,41 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { tomDaLinha } from "./diff";
-import { validarOndaLocal } from "./sequenciador";
 import { cartoesDaFoto, codigoDoCartao, historiaDoPasso, rotuloDoPasso, trilhasDoQuadro } from "./telemetria";
 import type { LiveWorktreeSnapshot } from "../services/tauriBridge";
-import type { WaveFeature } from "../types";
-
-function funcionalidade(id: string, effort: 1 | 2 | 3, confidence: WaveFeature["confidence"] = "GREEN"): WaveFeature {
-  return {
-    id,
-    title: id,
-    waveNumber: 30,
-    effort,
-    businessValue: 2,
-    uxValue: 2,
-    confidence,
-    opportunityNodeId: "O3",
-    storyCodes: [],
-  };
-}
-
-describe("o sequenciador no modo navegador", () => {
-  it("dado uma onda com 4 funcionalidades e esforço 10, então reprova nas regras 1 e 3, como o Rust", () => {
-    const onda = [funcionalidade("a", 3), funcionalidade("b", 3), funcionalidade("c", 2), funcionalidade("d", 2)];
-    const r = validarOndaLocal(onda, 5);
-    expect(r.is_valid).toBe(false);
-    expect(r.rule_max_3_features).toBe(false);
-    expect(r.rule_max_effort_5).toBe(false);
-    expect(r.violations).toHaveLength(2);
-    expect(r.violations[0]).toContain("Regra 1");
-  });
-
-  it("dado uma onda dentro das regras, então passa sem violação", () => {
-    const r = validarOndaLocal([funcionalidade("a", 2), funcionalidade("b", 3, "YELLOW")]);
-    expect(r.is_valid).toBe(true);
-    expect(r.violations).toEqual([]);
-  });
-});
 
 describe("a cor das linhas no visualizador", () => {
   it("dado um item de lista do Markdown no modo código, então a linha não fica vermelha", () => {

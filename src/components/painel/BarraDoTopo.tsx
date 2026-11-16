@@ -1,13 +1,27 @@
 // A barra de cima: a pasta lida, a leitura do diário, a onda andando noutra worktree, os
 // modos do palco e os botões das partições.
 
-import React from "react";
-import { Bot, FileCode2, FlaskConical, GitBranch, Kanban, Layers, PanelBottom, PanelLeft, PanelRight, PhoneCall, Search } from "lucide-react";
+import React, { useRef } from "react";
+import {
+  Bot,
+  Diamond,
+  FileCode2,
+  FlaskConical,
+  GitBranch,
+  Kanban,
+  Map as MapIcon,
+  PanelBottom,
+  PanelLeft,
+  PanelRight,
+  PhoneCall,
+  Search,
+  StickyNote,
+} from "lucide-react";
 import type { LiveWorktreeSnapshot, SessaoAoVivo, WorktreeEntry } from "../../services/tauriBridge";
 import { sessoesDaPasta } from "../../lib/sessoes";
 import { rotuloDoPasso } from "../../lib/telemetria";
 import type { AbaDaGaveta } from "../GavetaInferior";
-import { MODO_DEMONSTRACAO, type CenterStageMode } from "./tipos";
+import { MODO_DEMONSTRACAO, visaoDoModo, type CenterStageMode, type Visao } from "./tipos";
 import type { useParticoes } from "./useParticoes";
 
 interface Props {
@@ -54,6 +68,30 @@ export function BarraDoTopo({
   setCenterMode,
 }: Props) {
   const { leftOpen, setLeftOpen, rightOpen, setRightOpen, bottomOpen, setBottomOpen, setCommandPaletteOpen } = particoes;
+  // Cada visão lembra a última aba aberta nela.
+  const visao = visaoDoModo(centerMode);
+  const ultimaAba = useRef<Record<Visao, CenterStageMode>>({ requisitos: "diamante", desenvolvimento: "kanban" });
+  ultimaAba.current[visao] = centerMode;
+  const abas: { id: CenterStageMode; label: string; icon: React.ReactNode; badge?: number }[] =
+    visao === "requisitos"
+      ? [
+          { id: "diamante", label: "Diamante", icon: <Diamond className="w-3.5 h-3.5" /> },
+          { id: "quadro", label: "Quadro", icon: <StickyNote className="w-3.5 h-3.5" /> },
+          { id: "storymap", label: "Story map", icon: <MapIcon className="w-3.5 h-3.5" /> },
+          { id: "voz", label: "Ligação", icon: <PhoneCall className="w-3.5 h-3.5" /> },
+        ]
+      : [
+          { id: "kanban", label: "Kanban", icon: <Kanban className="w-3.5 h-3.5" /> },
+          {
+            id: "sessoes",
+            label: "Sessões",
+            icon: <Bot className="w-3.5 h-3.5" />,
+            badge: sessoesNaPasta.length > 0 ? sessoesNaPasta.length : undefined,
+          },
+          { id: "testes", label: "Testes", icon: <FlaskConical className="w-3.5 h-3.5" /> },
+          { id: "codigo", label: "Código", icon: <FileCode2 className="w-3.5 h-3.5" />, badge: dirtyCount > 0 ? dirtyCount : undefined },
+        ];
+
   return (
     <header className="h-10 bg-[#0e1015] border-b border-[#1c2029] px-3 flex items-center justify-between gap-3 shrink-0">
       {/* Esquerda: Projeto + Conexão MCP Direta na Pasta */}
@@ -155,72 +193,44 @@ export function BarraDoTopo({
         )}
       </div>
 
-      {/* Centro: Navegação Única (5 modos limpos) */}
-      <nav className="flex items-center gap-0.5 bg-[#13161d] p-0.5 rounded-lg border border-[#1f2430]">
-        {(
-          [
-            {
-              id: "kanban",
-              label: "Kanban",
-              icon: <Kanban className="w-3.5 h-3.5" />,
-            },
-            {
-              id: "sessoes",
-              label: "Sessões",
-              icon: <Bot className="w-3.5 h-3.5" />,
-              badge: sessoesNaPasta.length > 0 ? sessoesNaPasta.length : undefined,
-            },
-            {
-              id: "testes",
-              label: "Testes",
-              icon: <FlaskConical className="w-3.5 h-3.5" />,
-            },
-            {
-              id: "codigo",
-              label: "Código",
-              icon: <FileCode2 className="w-3.5 h-3.5" />,
-              badge: dirtyCount > 0 ? dirtyCount : undefined,
-            },
-            {
-              id: "voz",
-              label: "Voz",
-              icon: <PhoneCall className="w-3.5 h-3.5" />,
-            },
-            {
-              id: "escopo",
-              label: "Escopo",
-              icon: <Layers className="w-3.5 h-3.5" />,
-            },
-          ] as {
-            id: CenterStageMode;
-            label: string;
-            icon: React.ReactNode;
-            badge?: number;
-          }[]
-        ).map((item) => {
-          const active = centerMode === item.id;
-          return (
+      {/* Centro: a visão (requisitos ou desenvolvimento) e as abas dela */}
+      <div className="flex items-center gap-2">
+        <div className="flex items-center gap-0.5 bg-[#13161d] p-0.5 rounded-lg border border-[#1f2430]">
+          {(["requisitos", "desenvolvimento"] as Visao[]).map((v) => (
             <button
-              key={item.id}
+              key={v}
               type="button"
-              onClick={() => setCenterMode(item.id)}
-              className={`px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 cursor-pointer transition ${
-                active
-                  ? "bg-[#222735] text-white shadow-xs"
-                  : "text-zinc-400 hover:text-zinc-200"
+              onClick={() => setCenterMode(ultimaAba.current[v])}
+              className={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition ${
+                visao === v ? "bg-indigo-600 text-white" : "text-zinc-400 hover:text-zinc-200"
               }`}
             >
-              {item.icon}
-              <span className="whitespace-nowrap">{item.label}</span>
-              {item.badge !== undefined && (
-                <span className="px-1 rounded text-[10px] font-mono bg-amber-500/20 text-amber-300">
-                  {item.badge}
-                </span>
-              )}
+              {v === "requisitos" ? "Requisitos" : "Desenvolvimento"}
             </button>
-          );
-        })}
-      </nav>
+          ))}
+        </div>
+        <nav className="flex items-center gap-0.5 bg-[#13161d] p-0.5 rounded-lg border border-[#1f2430]">
+          {abas.map((item) => {
+            const active = centerMode === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setCenterMode(item.id)}
+                className={`px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 cursor-pointer transition ${
+                  active ? "bg-[#222735] text-white shadow-xs" : "text-zinc-400 hover:text-zinc-200"
+                }`}
+              >
+                {item.icon}
+                <span className="whitespace-nowrap">{item.label}</span>
+                {item.badge !== undefined && (
+                  <span className="px-1 rounded text-[10px] font-mono bg-amber-500/20 text-amber-300">{item.badge}</span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+      </div>
 
       {/* Direita: Busca ⌘K + Controles de Partição (Layout Toggles) */}
       <div className="flex items-center gap-1.5 shrink-0">

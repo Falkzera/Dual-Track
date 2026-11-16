@@ -28,12 +28,24 @@ No modo navegador (`pnpm dev` aberto no navegador) não há backend: o painel mo
 
 ## O que cada parte faz
 
+O topo troca entre duas visões do mesmo projeto.
+
+**Requisitos**, lida do documento de produto e do mapa de histórias da pasta, só lendo:
+
+- **Diamante**: o Diamante Duplo com as quatro fases (descobrir, definir, desenvolver, entregar), os frames de cada uma, quantos itens os documentos têm e o que falta. Um clique abre o frame no Quadro.
+- **Quadro**: os frames de uma oficina de discovery, desenhados com o React Flow: matriz CSD, falas e síntese, persona e job stories, árvore de oportunidades, mapa de premissas, Lean Inception, story map e métricas. Seção que falta nos documentos vira frame vazio com o aviso de onde ela deveria estar. Para mudar um artefato, pede-se ao Claude no terminal, e o quadro se atualiza em segundos.
+- **Story map**: a tabela do story map do mapa, com as atividades em cima e uma fatia por linha.
+- **Ligação**: a ligação de validação. A narradora lê a pauta montada a partir das histórias, a pessoa aprova, ajusta ou pede detalhe falando, e as decisões podem ir para o terminal. A voz vem de um servidor local (`scripts/voxcpm_tts_server.py`, porta 5219, VoxCPM2 no MLX), que o app sobe se encontrar o ambiente `~/.venvs/mlx-audio`.
+
+**Desenvolvimento**, lida do git, do diário da onda e das sessões do Claude:
+
 - **Sessões**: o que cada sessão do Claude está fazendo na pasta lida, se trabalhando, esperando você ou parada, com o seu último pedido, a última fala do Claude, as ações recentes e os arquivos que ela escreveu (um clique abre o diff). Quando duas sessões rodam na mesma pasta, os arquivos de cada uma vêm da conversa dela, porque o git não sabe quem escreveu o quê.
 - **Kanban** com seis colunas: fila, teste (vermelho), construção, revisão e conserto, validação humana (PR aberto) e feita (PR na main). O inspetor da história mostra tarefas, cenários com o estado que o diário registrou e os commits.
 - **Testes e OrbStack**: as VMs e os contêineres do OrbStack, os testes rodando agora na worktree, os logs que o Claude Code deixou no scratchpad dela e os comandos e cenários do diário.
+- **Código**: o arquivo, o diff ou o commit que o agente mexeu, seguindo o último arquivo gravado.
+
 - **Terminal** (gaveta de baixo): um PTY com o shell de login, aberto na worktree. O botão "Claude com contexto" grava o `<project_context>` da história e abre `claude --append-system-prompt-file <arquivo>`. A aba "Leitura rápida" roda só comandos de leitura (git status, log, diff, ls, grep...).
-- **Voz (PO)**: a ligação de validação. A narradora lê a pauta montada a partir das histórias, a pessoa aprova, ajusta ou pede detalhe falando, e as decisões podem ir para o terminal. A voz vem de um servidor local (`scripts/voxcpm_tts_server.py`, porta 5219, VoxCPM2 no MLX), que o app sobe se encontrar o ambiente `~/.venvs/mlx-audio`.
-- **Escopo e mapa**: o sequenciador de ondas com as regras do Paulo Caroli, os limites "faz / não faz" (que entram no contexto do agente, e com `[bloqueia: termos]` também barram comandos), o story map e a matriz CSD.
+- **Limites do agente** (gaveta de baixo): o que o agente não faz nesta máquina. Toda regra entra no contexto, e com `[bloqueia: termos]` também barra comandos da leitura rápida.
 
 ## Estrutura
 

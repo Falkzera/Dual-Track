@@ -1,16 +1,4 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
-import { WaveFeature } from "../types";
-import { validarOndaLocal, type WaveValidationOutput } from "../lib/sequenciador";
-
-export type { WaveValidationOutput } from "../lib/sequenciador";
-
-export interface BiasLintOutput {
-  has_bias: boolean;
-  detected_triggers: string[];
-  warning_message: string | null;
-  suggested_rewrite: string | null;
-}
-
 export interface TerminalExecOutput {
   command: string;
   cli_engine: string;
@@ -283,50 +271,6 @@ ${guardrails}
     ${activeGherkin}
   </executable_specification_gherkin>
 </project_context>`;
-}
-
-export async function validateWaveFeatures(features: WaveFeature[], maxEffort = 5): Promise<WaveValidationOutput> {
-  if (isTauriEnvironment()) {
-    try {
-      return await invoke<WaveValidationOutput>("validate_wave_command", {
-        features: features.map((f) => ({
-          id: f.id,
-          title: f.title,
-          effort: f.effort,
-          business_value: f.businessValue,
-          ux_value: f.uxValue,
-          confidence: f.confidence,
-          opportunity_node_id: f.opportunityNodeId || null,
-        })),
-        maxEffort,
-      });
-    } catch {
-      // segue para a mesma regra calculada aqui
-    }
-  }
-  return validarOndaLocal(features, maxEffort);
-}
-
-export async function lintInterviewQuestion(question: string): Promise<BiasLintOutput> {
-  if (isTauriEnvironment()) {
-    try {
-      return await invoke<BiasLintOutput>("lint_interview_command", { question });
-    } catch {
-      // segue para a checagem local
-    }
-  }
-  const lower = question.toLowerCase();
-  const triggers = ["você usaria", "voce usaria", "você compraria", "você gostaria", "acha que seria bom", "no futuro"];
-  const detected = triggers.filter((t) => lower.includes(t));
-  if (detected.length === 0) {
-    return { has_bias: false, detected_triggers: [], warning_message: null, suggested_rewrite: null };
-  }
-  return {
-    has_bias: true,
-    detected_triggers: detected,
-    warning_message: "Viés detectado: perguntas sobre o futuro ou opiniões hipotéticas geram falsos positivos.",
-    suggested_rewrite: "Conte a última vez que você errou uma questão que achava que sabia. O que fez depois?",
-  };
 }
 
 export async function executeTerminalCommand(

@@ -26,7 +26,7 @@ interface TerminalIntegradoProps {
   repoPath: string | null;
   visivel: boolean;
   /** O `<project_context>` da história selecionada, para o Claude receber ao abrir. */
-  montarContexto: () => string;
+  montarContexto: () => Promise<string>;
   rotuloDoContexto: string;
   onAtencao?: (mensagem: string) => void;
 }
@@ -204,7 +204,7 @@ export function TerminalIntegrado({
 
   async function abrirClaudeComContexto() {
     try {
-      const caminho = await gravarContextoDoAgente(montarContexto());
+      const caminho = await gravarContextoDoAgente(await montarContexto());
       await iniciar(`claude --append-system-prompt-file ${aspasSimples(caminho)}`);
     } catch (e) {
       setErro(`Não gravou o contexto: ${String(e)}`);

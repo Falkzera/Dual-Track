@@ -1,7 +1,15 @@
 import { isTauriEnvironment } from "../../services/tauriBridge";
 
-export type CenterStageMode = "kanban" | "sessoes" | "testes" | "codigo" | "voz" | "escopo";
+export type CenterStageMode = "diamante" | "quadro" | "storymap" | "voz" | "kanban" | "sessoes" | "testes" | "codigo";
 export type RightPaneMode = "historia" | "codigo_split";
+export type Visao = "requisitos" | "desenvolvimento";
+
+const DE_REQUISITOS: CenterStageMode[] = ["diamante", "quadro", "storymap", "voz"];
+
+/** A visão a que cada aba do palco pertence. */
+export function visaoDoModo(modo: CenterStageMode): Visao {
+  return DE_REQUISITOS.includes(modo) ? "requisitos" : "desenvolvimento";
+}
 
 /** Fora do Tauri (o painel aberto no navegador) não há backend: os dados são de demonstração. */
 export const MODO_DEMONSTRACAO = !isTauriEnvironment();

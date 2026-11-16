@@ -1,8 +1,7 @@
-// O "não faz" da onda, guardado no aparelho. Entra no contexto do agente e, com
+// Os limites do agente, guardados no aparelho. Entra no contexto do agente e, com
 // `[bloqueia: termos]`, barra comandos da leitura rápida.
 
 import { useEffect, useState } from "react";
-import { INITIAL_DOES_NOT_LIST } from "../../data/initialProject";
 
 function lerLista(chave: string): string[] | null {
   try {
@@ -14,7 +13,7 @@ function lerLista(chave: string): string[] | null {
 }
 
 export function useNaoFaz() {
-  const [doesNotList, setDoesNotList] = useState<string[]>(() => lerLista("dt-nao-faz") ?? INITIAL_DOES_NOT_LIST);
+  const [doesNotList, setDoesNotList] = useState<string[]>(() => lerLista("dt-nao-faz") ?? []);
   useEffect(() => {
     try {
       localStorage.setItem("dt-nao-faz", JSON.stringify(doesNotList));
