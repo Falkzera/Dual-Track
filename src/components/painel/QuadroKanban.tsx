@@ -1,82 +1,62 @@
-// O Kanban da onda: as seis colunas, com os cartões vindos do mapa, do diário e do git.
+// O Kanban do projeto: as seis colunas, com as histórias de todas as worktrees do repositório
+// (do mapa, do diário e do git de cada uma) e, na Fila, os cartões das próximas ondas do mapa.
 
-import type { ArquivoEmComum, LiveWorktreeSnapshot, SessaoAoVivo } from "../../services/tauriBridge";
+import type { ArquivoEmComum, SessaoAoVivo } from "../../services/tauriBridge";
 import type { UserStoryCard } from "../../types";
 import { COLUNAS_DO_KANBAN, trilhasDoQuadro } from "../../lib/telemetria";
 import { AvisoDeConflito } from "../sessoes/AvisoDeConflito";
-import { MODO_DEMONSTRACAO, type CenterStageMode } from "./tipos";
+import type { CenterStageMode } from "./tipos";
 
 interface Props {
-  liveSnapshot: LiveWorktreeSnapshot | null;
-  passosFeitos: number;
-  passosTotais: number;
+  projeto: string;
+  pastaAtual: string | null;
   conflitos: ArquivoEmComum[];
-  syncedStories: UserStoryCard[];
-  rotulo: string;
-  activeStep: string;
+  cartoes: UserStoryCard[];
   sessoesNaPasta: SessaoAoVivo[];
   setCenterMode: (m: CenterStageMode) => void;
   selectedStory: UserStoryCard | undefined;
-  handleSelectStoryCard: (code: string) => void;
+  onAbrirCartao: (cartao: UserStoryCard) => void;
 }
 
+const pasta = (caminho: string) => caminho.split("/").pop() ?? caminho;
+
 export function QuadroKanban({
-  liveSnapshot,
-  passosFeitos,
-  passosTotais,
+  projeto,
+  pastaAtual,
   conflitos,
-  syncedStories,
-  rotulo,
-  activeStep,
+  cartoes: syncedStories,
   sessoesNaPasta,
   setCenterMode,
   selectedStory,
-  handleSelectStoryCard,
+  onAbrirCartao,
 }: Props) {
+  const andando = syncedStories.filter((s) => s.column !== "BACKLOG" && s.column !== "DONE").length;
+  const naFila = syncedStories.filter((s) => s.column === "BACKLOG").length;
   return (
     <div className="flex-1 flex flex-col min-h-0">
       <div className="h-8 px-4 border-b border-[#181b24] flex items-center justify-between text-xs shrink-0">
-        <div className="flex items-center gap-2">
-          <span className="font-medium text-zinc-200">
-            {liveSnapshot?.wave_title ||
-              (MODO_DEMONSTRACAO ? "Onda 30 · A Rodada Tátil (demonstração)" : "Nenhuma onda nesta worktree")}
-          </span>
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="font-medium text-zinc-200 truncate">Kanban de {projeto}</span>
           <span className="text-zinc-600">·</span>
-          <span className="text-[11px] text-zinc-400">
-            Clique em um cartão para inspecionar ao lado
+          <span className="text-[11px] text-zinc-400 truncate">
+            todas as worktrees e a fila do mapa; um clique abre o cartão
           </span>
         </div>
-        <div className="flex items-center gap-1.5 text-[11px] text-zinc-400">
-          <span>Passos concluídos:</span>
-          <span className="font-mono text-emerald-400 font-semibold">
-            {passosFeitos}/{passosTotais}
-          </span>
-        </div>
+        <span className="shrink-0 text-[11px] text-zinc-400">
+          {andando} andando · {naFila} na fila
+        </span>
       </div>
 
       <div className="flex-1 p-3 overflow-auto">
         <AvisoDeConflito conflitos={conflitos} />
         {syncedStories.length === 0 && (
           <div className="mb-3 p-3 rounded-md border border-[#1d222e] bg-[#0f1117] text-xs text-zinc-400">
-            {liveSnapshot ? (
-              <>
-                {liveSnapshot.wave_id
-                  ? `A ${rotulo} está no passo ${activeStep || "inicial"}, e o mapa ainda não tem as histórias dela no formato "### ${liveSnapshot.wave_id}.1 Título (Cxx)".`
-                  : "Esta pasta não tem diário de onda (coverage/onda-*), então não há quadro."}{" "}
-                {sessoesNaPasta.length > 0 ? (
-                  <button
-                    type="button"
-                    onClick={() => setCenterMode("sessoes")}
-                    className="text-indigo-300 hover:underline cursor-pointer"
-                  >
-                    Veja o que a sessão do Claude está fazendo nela.
-                  </button>
-                ) : (
-                  "Escolha outra pasta na lateral ou no topo, ou comece uma onda pelo workflow."
-                )}
-              </>
-            ) : (
-              "Lendo a worktree..."
+            Nenhuma onda nas worktrees deste projeto (o diário em coverage/onda-*) e nenhuma fila no mapa (os itens
+            &quot;- **Onda N · título** (agora): Cxx título&quot; da seção As ondas por tema).{" "}
+            {sessoesNaPasta.length > 0 && (
+              <button type="button" onClick={() => setCenterMode("sessoes")} className="text-indigo-300 hover:underline cursor-pointer">
+                Veja o que a sessão do Claude está fazendo nesta pasta.
+              </button>
             )}
           </div>
         )}
@@ -133,9 +113,7 @@ export function QuadroKanban({
                     return (
                       <div
                         key={story.id}
-                        onClick={() =>
-                          handleSelectStoryCard(story.code)
-                        }
+                        onClick={() => onAbrirCartao(story)}
                         className={`p-3 rounded-md border transition cursor-pointer ${
                           isSelected
                             ? "bg-[#161a24] border-indigo-500/60"
@@ -154,8 +132,20 @@ export function QuadroKanban({
                           )}
                         </div>
 
-                        <p className="text-xs text-zinc-300 leading-snug mb-2.5">
+                        <p className="text-xs text-zinc-300 leading-snug mb-1.5">
                           {story.title}
+                        </p>
+                        <p
+                          className="text-[10px] font-mono text-zinc-500 truncate mb-2"
+                          title={story.worktreePath || story.epicTitle}
+                        >
+                          {story.waveNumber > 0 && `Onda ${story.waveNumber}`}
+                          {story.worktreePath && (
+                            <span className={story.worktreePath === pastaAtual ? "text-zinc-400" : "text-indigo-300"}>
+                              {" "}
+                              · {pasta(story.worktreePath)}
+                            </span>
+                          )}
                         </p>
 
                         {story.tasks.length > 0 && (

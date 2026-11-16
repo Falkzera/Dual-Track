@@ -40,7 +40,7 @@ O topo troca entre duas visões do mesmo projeto.
 **Desenvolvimento**, lida do git, do diário da onda e das sessões do Claude:
 
 - **Sessões**: o que cada sessão do Claude está fazendo na pasta lida, se trabalhando, esperando você ou parada, com o seu último pedido, a última fala do Claude, as ações recentes e os arquivos que ela escreveu (um clique abre o diff). Quando duas sessões rodam na mesma pasta, os arquivos de cada uma vêm da conversa dela, porque o git não sabe quem escreveu o quê.
-- **Kanban** com seis colunas: fila, teste (vermelho), construção, revisão e conserto, validação humana (PR aberto) e feita (PR na main). O inspetor da história mostra tarefas, cenários com o estado que o diário registrou e os commits.
+- **Kanban do projeto** com seis colunas: fila, teste (vermelho), construção, revisão e conserto, validação humana (PR aberto) e feita (PR na main). Entram as histórias da onda de cada worktree do repositório, com o nome da worktree no cartão, e na fila os cartões das ondas que o mapa marca como "agora" ou "em seguida" (a seção As ondas por tema). Um clique leva o painel para a pasta do cartão. O inspetor da história mostra tarefas, cenários com o estado que o diário registrou e os commits.
 - **Testes e OrbStack**: as VMs e os contêineres do OrbStack, os testes rodando agora na worktree, os logs que o Claude Code deixou no scratchpad dela e os comandos e cenários do diário.
 - **Código**: o arquivo, o diff ou o commit que o agente mexeu, seguindo o último arquivo gravado.
 

@@ -28,6 +28,7 @@ import { useConteudoDoArquivo, useFotoDaWorktree } from "./components/painel/use
 import { BarraDoTopo } from "./components/painel/BarraDoTopo";
 import { LateralDaPasta } from "./components/painel/LateralDaPasta";
 import { QuadroKanban } from "./components/painel/QuadroKanban";
+import { useKanbanDoProjeto } from "./components/painel/useKanbanDoProjeto";
 import { LimitesDoAgente } from "./components/painel/LimitesDoAgente";
 import { VisaoDeRequisitos } from "./components/requisitos/VisaoDeRequisitos";
 import { lerDocumentosDoProjeto } from "./services/documentos";
@@ -94,9 +95,14 @@ export function App() {
     [cartoesAoVivo]
   );
 
+  // O Kanban é do projeto inteiro (todas as worktrees e a fila do mapa); no modo navegador,
+  // as histórias de exemplo.
+  const cartoesDoProjeto = useKanbanDoProjeto(centerMode === "kanban", worktrees, repoPath, liveSnapshot);
+  const cartoesDoQuadro = cartoesDoProjeto.length > 0 ? cartoesDoProjeto : syncedStories;
+
   const selectedStory: UserStoryCard | undefined = useMemo(
-    () => syncedStories.find((s) => s.code === selectedStoryCode) || syncedStories[0],
-    [syncedStories, selectedStoryCode]
+    () => [...syncedStories, ...cartoesDoQuadro].find((s) => s.code === selectedStoryCode) || syncedStories[0],
+    [syncedStories, cartoesDoQuadro, selectedStoryCode]
   );
 
   const selectedStoryTelemetry = useMemo(() => {
@@ -136,6 +142,12 @@ export function App() {
     setRightMode("historia");
   }
 
+  /** O cartão de outra worktree leva o painel para a pasta dele. */
+  function abrirCartao(cartao: UserStoryCard) {
+    if (cartao.worktreePath && cartao.worktreePath !== repoPath) setRepoPath(cartao.worktreePath);
+    handleSelectStoryCard(cartao.code);
+  }
+
   // A visão e o "para quem" do contexto do agente vêm do documento de produto da pasta lida.
   async function contextoDaPasta() {
     const { visao, paraQuem } = contextoDoProduto((await lerDocumentosDoProjeto(repoPath)).produto);
@@ -159,8 +171,6 @@ export function App() {
   const activeStep = liveSnapshot?.active_workflow_step || (MODO_DEMONSTRACAO ? "30.4-2-construcao" : "");
   const completedStepsList = liveSnapshot?.completed_workflow_steps || [];
   const folderGroups = liveSnapshot?.folder_groups || [];
-  const passosFeitos = liveSnapshot ? liveSnapshot.story_steps_done : completedStepsList.length;
-  const passosTotais = liveSnapshot ? liveSnapshot.story_steps_total : 16;
   const worktreeAtual = worktrees.find((w) => w.path === (liveSnapshot?.worktree_path || repoPath));
   const nomeDaPasta =
     worktreeAtual?.name || liveSnapshot?.worktree_path.split("/").pop() || repoPath?.split("/").pop() || "";
@@ -250,17 +260,14 @@ export function App() {
           <main className="flex-1 flex flex-col min-w-[300px] bg-[#0b0c0f] overflow-hidden">
             {centerMode === "kanban" && (
               <QuadroKanban
-                liveSnapshot={liveSnapshot}
-                passosFeitos={passosFeitos}
-                passosTotais={passosTotais}
+                projeto={worktreeAtual?.repo_name || nomeDaPasta}
+                pastaAtual={repoPath}
                 conflitos={conflitos}
-                syncedStories={syncedStories}
-                rotulo={rotulo}
-                activeStep={activeStep}
+                cartoes={cartoesDoQuadro}
                 sessoesNaPasta={sessoesNaPasta}
                 setCenterMode={setCenterMode}
                 selectedStory={selectedStory}
-                handleSelectStoryCard={handleSelectStoryCard}
+                onAbrirCartao={abrirCartao}
               />
             )}
 

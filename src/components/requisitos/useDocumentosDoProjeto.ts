@@ -1,5 +1,5 @@
-// Os documentos de requisitos da pasta lida, relidos a cada 5 s enquanto a visão de
-// requisitos está aberta. Uma leitura de cada vez, e o estado só muda quando o texto muda.
+// Os documentos de requisitos da pasta lida, relidos a cada 5 s enquanto a tela que os usa
+// (a visão de requisitos, o Kanban) está aberta. Uma leitura de cada vez, e o estado só muda quando o texto muda.
 
 import { useEffect, useState } from "react";
 import { lerDocumentosDoProjeto } from "../../services/documentos";
@@ -13,9 +13,10 @@ interface Documentos {
 
 const igual = (a: Doc | null, b: Doc | null) => a?.arquivo === b?.arquivo && a?.texto === b?.texto;
 
-export function useDocumentosDoProjeto(repoPath: string | null, intervaloMs = 5000): Documentos {
+export function useDocumentosDoProjeto(repoPath: string | null, intervaloMs = 5000, ativo = true): Documentos {
   const [docs, setDocs] = useState<Documentos>({ produto: null, mapa: null, lido: false });
   useEffect(() => {
+    if (!ativo) return;
     let montado = true;
     let lendo = false;
     setDocs({ produto: null, mapa: null, lido: false });
@@ -38,7 +39,7 @@ export function useDocumentosDoProjeto(repoPath: string | null, intervaloMs = 50
       montado = false;
       window.clearInterval(id);
     };
-  }, [repoPath, intervaloMs]);
+  }, [repoPath, intervaloMs, ativo]);
 
   return docs;
 }
