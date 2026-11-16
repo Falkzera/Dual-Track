@@ -1,0 +1,202 @@
+import { describe, expect, it } from "vitest";
+import { contextoDoProduto, montarQuadro, storyMapDoMapa, type Frame } from "./quadro";
+
+// Fictício, no formato real dos documentos de produto e do mapa.
+const PRODUTO = {
+  arquivo: "docs/00-produto.md",
+  texto: `# Agenda Certa · o produto
+
+Para quem é, o que é e o que falta testar.
+
+## Visão
+
+Para clínicas pequenas, cujas faltas sem aviso deixam horários vazios, o **Agenda Certa** é um sistema de agendamento que confirma as consultas na véspera.
+
+## É, não é, faz, não faz
+
+| É | Não é |
+|---|---|
+| Um sistema de agendamento | Um prontuário eletrônico |
+| Web, no celular | App de loja |
+
+| Faz | Não faz |
+|---|---|
+| Lembra o paciente na véspera | Cobrança de consultas |
+
+## Para quem
+
+A recepcionista de clínica pequena, que confirma tudo por telefone.
+
+- o canal: telefone ou aplicativo;
+- como lida com faltas.
+
+## Job stories
+
+| | Job story | Onde atende |
+|---|---|---|
+| J1 | Quando um paciente não confirma, quero saber antes do fim do expediente, para oferecer o horário | Lembrete (onda 1) |
+
+## Resultado e oportunidades
+
+**O resultado do negócio** é reduzir as faltas pela metade. **O resultado para o paciente** é ser lembrado.
+
+| | Oportunidade | Ondas e cartões |
+|---|---|---|
+| O1 | Faltas sem aviso | Lembrete automático (1), lista de espera (2) |
+| O2 | Horários marcados em dobro | Agenda única (1) |
+
+## Premissas
+
+| | Premissa | Tipo | Importância | Evidência hoje | Como testar |
+|---|---|---|---|---|---|
+| P1 | Pacientes aceitam lembrete por WhatsApp | Desejo | Alta | Nenhuma | Lembretes manuais |
+| P2 | A clínica paga para reduzir faltas | Viabilidade | Alta | Conversas com gestores | Proposta |
+| P3 | Integramos com a agenda atual | Factibilidade | Média | Nenhuma | Prova de conceito |
+
+## Métricas
+
+| Dimensão | Métrica | Onde se mede |
+|---|---|---|
+| Retenção | Faltas sem aviso por mês | Agenda |
+`,
+};
+
+const MAPA = {
+  arquivo: "docs/02-mapa-de-historias.md",
+  texto: `# O mapa
+
+## O story map
+
+| | Agendar | Receber lembrete | Remarcar |
+|---|---|---|---|
+| **Tarefas** | ver horários · marcar | receber · confirmar | avisar |
+| **A · o MVP** (1) | C01 ver horários livres (1) | C02 lembrete 24h antes (1) · C03 confirmar com um toque (1) | |
+| **B · depois** (2) | | | C04 remarcar pelo app (2) |
+
+## O backlog
+
+| Cartão | Atividade | O que é | E | $ | ♥ | Confiança | Onda |
+|---|---|---|---|---|---|---|---|
+| C01 | Agendar | ver horários livres | E | $$ | ♥♥ | verde | 1 |
+| C04 | Remarcar | remarcar pelo app | EEE | $ | ♥ | vermelho | 2 |
+
+## As ondas
+
+| Onda | O que entrega | Cartões | E | $ | ♥ | Estado | Sinal de que deu certo |
+|---|---|---|---|---|---|---|---|
+| 1 | o lembrete | C01, C02 | EE | $$$ | ♥♥ | feita | faltas caem |
+`,
+};
+
+function frame(frames: Frame[], id: string): Frame {
+  const achado = frames.find((f) => f.id === id);
+  if (!achado) throw new Error(`sem o frame ${id}`);
+  return achado;
+}
+
+function textos(f: Frame, grupo: string): string[] {
+  return f.grupos.find((g) => g.titulo === grupo)?.itens.map((i) => i.texto) ?? [];
+}
+
+describe("o quadro dos requisitos lido dos documentos", () => {
+  const frames = montarQuadro(PRODUTO, MAPA);
+
+  it("devolve os frames 01 a 08, na ordem", () => {
+    expect(frames.map((f) => f.id)).toEqual(["01", "02", "03", "04", "05", "06", "07", "08"]);
+  });
+
+  it("dado as tabelas É, não é e Faz, não faz, então o frame 06 tem cada célula na coluna certa", () => {
+    const inception = frame(frames, "06");
+    expect(textos(inception, "É")).toEqual(["Um sistema de agendamento", "Web, no celular"]);
+    expect(textos(inception, "Não é")).toEqual(["Um prontuário eletrônico", "App de loja"]);
+    expect(textos(inception, "Faz")).toEqual(["Lembra o paciente na véspera"]);
+    expect(textos(inception, "Não faz")).toEqual(["Cobrança de consultas"]);
+    expect(textos(inception, "Visão")[0]).toContain("o Agenda Certa é um sistema");
+  });
+
+  it("dado a revisão e o sequenciador do mapa, então o frame 06 pinta cada cartão pela confiança", () => {
+    const inception = frame(frames, "06");
+    const revisao = inception.grupos.find((g) => g.titulo === "Funcionalidades revisadas")?.itens ?? [];
+    expect(revisao.map((i) => [i.texto, i.cor])).toEqual([
+      ["C01 ver horários livres", "verde"],
+      ["C04 remarcar pelo app", "vermelho"],
+    ]);
+    expect(revisao[0].detalhe).toContain("E · $$ · ♥♥");
+    expect(textos(inception, "Sequenciador")).toEqual(["Onda 1 · o lembrete"]);
+  });
+
+  it("dado a premissa de importância Alta e evidência Nenhuma, então ela fica em Testar primeiro", () => {
+    const premissas = frame(frames, "05");
+    expect(textos(premissas, "Testar primeiro")).toEqual(["P1 Pacientes aceitam lembrete por WhatsApp"]);
+    expect(textos(premissas, "Importante, com evidência")).toEqual(["P2 A clínica paga para reduzir faltas"]);
+    expect(textos(premissas, "Menos importante, pouca evidência")).toEqual(["P3 Integramos com a agenda atual"]);
+    const cores = premissas.grupos.flatMap((g) => g.itens).map((i) => i.cor);
+    expect(cores.sort()).toEqual(["ciano", "laranja", "roxo"]);
+    expect(premissas.grupos.find((g) => g.titulo === "Testar primeiro")?.destaque).toBe(true);
+  });
+
+  it("dado a árvore, então o resultado liga às oportunidades e cada oportunidade ao que a atende", () => {
+    const arvore = frame(frames, "04");
+    const porId = new Map(arvore.grupos.flatMap((g) => g.itens).map((i) => [i.id, i.texto]));
+    const ligacoes = arvore.ligacoes.map(([de, para]) => [porId.get(de), porId.get(para)]);
+    expect(textos(arvore, "Resultado")[0]).toContain("reduzir as faltas pela metade");
+    expect(ligacoes).toEqual([
+      [textos(arvore, "Resultado")[0], "O1 Faltas sem aviso"],
+      [textos(arvore, "Resultado")[0], "O2 Horários marcados em dobro"],
+      ["O1 Faltas sem aviso", "Lembrete automático (1)"],
+      ["O1 Faltas sem aviso", "lista de espera (2)"],
+      ["O2 Horários marcados em dobro", "Agenda única (1)"],
+    ]);
+  });
+
+  it("dado a persona e as job stories, então o frame 03 tem as duas", () => {
+    const persona = frame(frames, "03");
+    expect(textos(persona, "Para quem")).toEqual([
+      "A recepcionista de clínica pequena, que confirma tudo por telefone.",
+      "o canal: telefone ou aplicativo;",
+      "como lida com faltas.",
+    ]);
+    expect(textos(persona, "Job stories")[0]).toMatch(/^J1 Quando um paciente não confirma/);
+  });
+
+  it("dado a seção que falta, então o frame fica vazio e diz onde ela deveria estar", () => {
+    const csd = frame(frames, "01");
+    expect(csd.vazio).toBe(true);
+    expect(csd.aviso).toContain("## Matriz CSD");
+    expect(csd.aviso).toContain("docs/00-produto.md");
+    expect(frame(frames, "08").vazio).toBe(false);
+  });
+
+  it("dado a pasta sem documento de produto, então os frames dele dizem qual arquivo falta, sem dado de exemplo", () => {
+    const semProduto = montarQuadro(null, MAPA);
+    const persona = frame(semProduto, "03");
+    expect(persona.vazio).toBe(true);
+    expect(persona.grupos.flatMap((g) => g.itens)).toEqual([]);
+    expect(persona.aviso).toContain("docs/produto.md");
+    expect(frame(semProduto, "07").vazio).toBe(false);
+  });
+});
+
+describe("o story map do mapa", () => {
+  it("dado a tabela do story map, então as atividades ficam em cima e cada fatia numa linha", () => {
+    const mapa = storyMapDoMapa(MAPA);
+    expect(mapa?.atividades).toEqual(["Agendar", "Receber lembrete", "Remarcar"]);
+    expect(mapa?.fatias.map((f) => f.rotulo)).toEqual(["Tarefas", "A · o MVP (1)", "B · depois (2)"]);
+    expect(mapa?.fatias[1].celulas[1]).toEqual(["C02 lembrete 24h antes (1)", "C03 confirmar com um toque (1)"]);
+    expect(mapa?.fatias[2].celulas[0]).toEqual([]);
+  });
+
+  it("dado o mapa sem story map, então não inventa um", () => {
+    expect(storyMapDoMapa({ arquivo: "docs/mapa-de-historias.md", texto: "## O backlog\n" })).toBeNull();
+  });
+});
+
+describe("o contexto do agente vem do produto", () => {
+  it("dado o documento de produto, então a visão e o para quem saem dele", () => {
+    expect(contextoDoProduto(PRODUTO)).toEqual({
+      visao: "Para clínicas pequenas, cujas faltas sem aviso deixam horários vazios, o Agenda Certa é um sistema de agendamento que confirma as consultas na véspera.",
+      paraQuem: "A recepcionista de clínica pequena, que confirma tudo por telefone.",
+    });
+    expect(contextoDoProduto(null)).toEqual({ visao: "", paraQuem: "" });
+  });
+});
