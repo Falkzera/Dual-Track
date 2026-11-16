@@ -22,7 +22,7 @@ Antes de dizer que terminou, os quatro primeiros passam.
 4. **Polling nunca empilha.** Toda leitura periódica na tela tem a guarda de "já estou lendo".
 5. **A tela não inventa estado.** Cenário aprovado é o que o diário diz que passou. O que não se sabe aparece como pendente, desconhecido ou "conferir na mão", nunca como verde.
 6. **Todo bug consertado ganha um teste** que falha antes do conserto, pelo motivo do bug, e passa depois.
-7. **Nenhum arquivo passa de 400 linhas.** O App.tsx ainda passa e está na lista de dívidas.
+7. **Nenhum arquivo passa de 400 linhas.** Os que ainda passam estão nas dívidas do roteiro.
 8. **Textos de tela em português do Brasil.**
 
 ## Onde está cada coisa

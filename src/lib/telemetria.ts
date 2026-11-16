@@ -98,3 +98,12 @@ export function rotuloDaOnda(foto: LiveWorktreeSnapshot | null): string {
   if (!foto?.wave_id) return "Onda";
   return `Onda ${foto.wave_id}`;
 }
+
+/** A história e os cenários dela em texto, para o contexto do agente. */
+export function gherkinDaHistoria(historia: UserStoryCard | undefined): string {
+  if (!historia) return "";
+  const cenarios = historia.gherkinScenarios
+    .map((sc) => `Dado ${sc.given} / Quando ${sc.when} / Então ${sc.then}`)
+    .join("\n    ");
+  return `História ${historia.code}: ${historia.title}\n    ${cenarios}`;
+}

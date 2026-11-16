@@ -59,7 +59,7 @@ O pedido de voltar da reunião, soltar o áudio e encontrar as histórias pronta
 
 ## Dívidas conhecidas
 
-- `src/App.tsx` (2.003 linhas), `DraculaCodeViewer.tsx` (586) e `OrbStackTestQueueView.tsx` (483) passam do limite de 400 linhas. O caminho é tirar o Kanban, o inspetor e o escopo do App para componentes próprios.
+- `DraculaCodeViewer.tsx` (586), `OrbStackTestQueueView.tsx` (488) e `services/tauriBridge.ts` (462) passam do limite de 400 linhas. O `App.tsx` já foi quebrado em `components/painel/`.
 - A visão, a persona e a oportunidade que entram no contexto do agente ainda são as da Onda 30 (`src/data/initialProject.ts`). Devem vir de `docs/00-produto.md` e da árvore de oportunidades.
 - O repositório padrão (o Falcão Questões) é fixo no código, trocável pela variável `DUAL_TRACK_REPO`.
 - O Gemini CLI deixou de funcionar para contas gratuitas e pessoais em junho de 2026, e o substituto é o Antigravity CLI. O painel já tem o botão `agy`.

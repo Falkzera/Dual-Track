@@ -4,9 +4,11 @@ React 19 com TypeScript e Tailwind 4. A regra de negócio fica em `src/lib`, em 
 
 | Onde | O que tem |
 |---|---|
-| `App.tsx` | O layout (topo, pasta, palco, inspetor e gaveta), a escolha da pasta e a leitura periódica |
+| `App.tsx` | Junta as partes: o estado compartilhado (pasta, modo do palco, história e arquivo escolhidos) e as ações entre elas |
+| `components/painel/` | As partes do layout (`BarraDoTopo`, `LateralDaPasta`, `QuadroKanban`, `AbaEscopo`, `InspetorDaHistoria`, `PainelDireito`, `PaletaDeComandos`) e os hooks delas: as partições e os atalhos (`useParticoes`), a pasta lida (`usePastaLida`), a foto da worktree e o arquivo aberto (`useLeituraDaWorktree`) e o "não faz" (`useNaoFaz`) |
 | `services/tauriBridge.ts` | Todas as chamadas ao Rust e os tipos que voltam. Fora do Tauri devolve vazio ou um erro claro, nunca um sucesso de mentira |
 | `lib/telemetria.ts` | A foto da worktree vira os cartões do Kanban e as seis colunas, com a largura de cada uma |
+| `lib/arquivos.ts` | O ponto colorido de cada arquivo mexido (novo, editando, salvo) |
 | `lib/pastas.ts` | A pasta da primeira leitura (a guardada, menos quando ela não tem onda e outra worktree tem) e o aviso da onda andando noutra worktree do mesmo repositório |
 | `lib/sessoes.ts` | O estado da sessão do Claude em palavras, o tempo curto, o verbo de cada ação, o agrupamento por projeto e a sessão em foco |
 | `lib/sequenciador.ts` | As regras do sequenciador iguais às do Rust, para o modo navegador |
