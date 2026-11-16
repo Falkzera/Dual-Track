@@ -1,0 +1,32 @@
+# CLAUDE.md · Dual-Track Studio
+
+Aplicativo de desktop (Tauri v2: Rust em `src-tauri/`, React 19 com TypeScript e Tailwind 4 em `src/`) que acompanha o desenvolvimento feito com agentes num outro repositório. O que ele é e como roda está no README. O que vem a seguir está em `docs/roteiro-de-evolucao.md`.
+
+## Comandos
+
+```bash
+pnpm test                          # Vitest (src/lib)
+npx tsc --noEmit                   # tipos
+cd src-tauri && cargo test         # Rust, inclusive um PTY de verdade
+python3 scripts/test_tts_texto.py  # o texto da narradora e as origens aceitas
+pnpm build
+```
+
+Antes de dizer que terminou, os quatro primeiros passam.
+
+## Regras deste repositório
+
+1. **Nada fixo de uma onda, de uma história ou de uma pasta.** A onda vem do diário (`coverage/onda-<N>/`), as histórias vêm do mapa e os arquivos vêm do git. Dado de exemplo da Onda 30 só existe no modo navegador e nos testes.
+2. **O painel só lê o repositório observado.** Git sempre com `--no-optional-locks`. A aba de leitura rápida passa por `readonly_terminal::validar_comando_somente_leitura`, e qualquer leitura nova que ela aceitar ganha um teste dos dois lados (o que passa e o que é barrado). Escrever no repositório observado só pelo terminal integrado, que é da pessoa.
+3. **Todo comando do Tauri que toca disco, git ou processo é `#[tauri::command(async)]`.** Sem isso ele roda na thread principal e congela a janela.
+4. **Polling nunca empilha.** Toda leitura periódica na tela tem a guarda de "já estou lendo".
+5. **A tela não inventa estado.** Cenário aprovado é o que o diário diz que passou. O que não se sabe aparece como pendente, desconhecido ou "conferir na mão", nunca como verde.
+6. **Todo bug consertado ganha um teste** que falha antes do conserto, pelo motivo do bug, e passa depois.
+7. **Nenhum arquivo passa de 400 linhas.** O App.tsx ainda passa e está na lista de dívidas.
+8. **Textos de tela em português do Brasil.**
+
+## Onde está cada coisa
+
+- `src-tauri/src/agent.md`: os módulos do backend.
+- `src/agent.md`: a interface, os módulos puros de `src/lib` e os componentes.
+- `scripts/agent.md`: o servidor de voz local.

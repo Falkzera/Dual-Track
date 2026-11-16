@@ -1,0 +1,75 @@
+# Roteiro de evolução do Dual-Track
+
+Ideias para os três pilares do produto (o terminal com os agentes, a gestão do projeto e a gestão do desenvolvimento) e para os dois pedidos novos (a reunião que vira histórias e a revisão por ligação). Cada ideia diz por que existe e de onde veio. Estão em ondas, na ordem em que uma destrava a outra.
+
+## O estado em 2026-11-13
+
+O que já funciona depois da revisão desta data.
+
+- O painel não depende mais da Onda 30. A onda vem da pasta do diário (`coverage/onda-<N>/`), as histórias vêm do mapa (`### <onda>.<n> Título (Cxx)`) e os arquivos de cada história vêm do git, entre o commit em que ela começou e o último que ela gravou. A worktree lida é escolhida no topo da tela, e a sugerida é a de diário mais recente.
+- O Kanban tem seis colunas: fila, teste (vermelho), construção, revisão e conserto, validação humana (PR aberto) e feita (PR na main).
+- Os cenários mostram o estado que o diário registrou. Os que não têm teste automático aparecem como "conferir na mão", porque dependem de um aparelho ou de um ouvido.
+- O terminal integrado é um PTY de verdade com o shell de login, e abre o Claude Code com o contexto da história (`--append-system-prompt-file`), o Codex ou o Antigravity CLI (`agy`). A aba de leitura rápida roda sem shell e só aceita leituras.
+- O Kanban percebe o PR que entrou na main por squash, e o workflow que pula ou repete o conserto.
+- O painel acha sozinho as sessões do Claude Code abertas em qualquer projeto, pelo registro que o próprio Claude Code grava de cada sessão. Para cada uma mostra o estado (trabalhando, esperando ou parada), o último pedido, a última fala, as ações recentes e os arquivos que ela escreveu. Um clique leva o painel para a pasta da sessão, e duas sessões na mesma pasta ficam separadas pela conversa de cada uma.
+- A ligação de validação monta a pauta a partir das histórias da onda, entende "não precisa mudar nada" como aprovação, pede para repetir o que não entendeu e cola as decisões no terminal sem executar nada (colagem segura).
+
+## Onda A · O terminal no centro
+
+O pilar que o produto promete primeiro, e a base das outras ondas.
+
+1. **Eventos do Claude Code em vez de leitura a cada poucos segundos.** O registro das sessões já dá o estado de toda sessão aberta sem configuração, lido a cada 3 segundos. Os hooks deixam isso instantâneo e mais preciso. Ao abrir o Claude pelo painel, passar `--settings` com hooks do tipo `http` (PostToolUse, Notification, Stop, SessionStart) apontando para um servidor local do próprio app. O Kanban e a árvore de arquivos mudam no instante em que o agente grava um arquivo ou para esperando a pessoa. A referência de hooks lista o tipo `http`, que faz POST do JSON do evento.
+2. **O "não faz" vira trava de verdade.** Hoje a regra com `[bloqueia: termos]` barra comandos do terminal de leitura. O passo seguinte é um hook PreToolUse que confere o comando, o caminho e o conteúdo que o agente vai gravar, e nega com o motivo (saída 2 ou `permissionDecision: deny`). O mesmo arquivo de regras gera as seções de CLAUDE.md, AGENTS.md e GEMINI.md, para Codex e Antigravity seguirem as mesmas cercas.
+3. **Uma worktree por cartão.** Um botão "Começar história" cria a worktree e a branch, abre uma aba de terminal nela e chama o Claude com o contexto da história (Gherkin, fora do escopo, regras). Com no máximo três histórias em construção e três PRs esperando revisão, porque o limite é a atenção de quem revisa.
+4. **A caixa "precisa de você".** A sessão que o Claude Code marca como esperando (já aparece em amarelo na lista), o sino e o OSC 9 do terminal (o painel já escuta os dois) e o hook Notification acendem o cartão da história e mandam uma notificação do macOS.
+5. **Custo e contexto por sessão.** A statusline do Claude Code recebe JSON com custo, tokens e uso do contexto. Mostrar no cartão, sempre como estimativa.
+
+## Onda B · A reunião vira histórias
+
+O pedido de voltar da reunião, soltar o áudio e encontrar as histórias prontas para revisar. A regra que manda aqui é a de que a IA organiza e nunca testemunha.
+
+1. **Transcrever no Mac.** O whisper.cpp que já está instalado serve para gravações longas. O SpeechTranscriber da Apple (macOS 26 ou mais novo) também transcreve pt-BR no aparelho, mais rápido, por um pequeno programa em Swift ao lado do app. O áudio não sai da máquina.
+2. **Anonimizar antes de qualquer modelo.** Nome vira E1, E2. CPF, telefone e dado de saúde saem. Só a transcrição anonimizada vai para o Claude.
+3. **Extrair em duas passadas, com saída estruturada.** `claude -p --output-format json --json-schema ...` devolve o resultado no campo `structured_output`. A primeira passada tira as falas literais com número e minuto. A segunda separa necessidade de solução (a solução que o cliente imaginou vira premissa) e rascunha as histórias INVEST com Gherkin, cada uma citando os números das falas.
+4. **Conferir no código o que a IA citou.** Toda citação tem de existir, letra por letra, na transcrição. A que não existe cai, e a história sem fala vira premissa sem fonte. O que ficou amarelo ou vermelho vai para uma lista de perguntas abertas, que é a pauta da próxima conversa com o cliente.
+5. **Gravar como rascunho no mapa, nunca na fila.** No formato que o mapa já usa (`### N.M Título (Cxx)`, os cenários em `- **Dado** ..., **quando** ..., **então** ...`, as tarefas e o fora do escopo), numa seção "Rascunho da reunião de <data>". O painel confere a Definition of Ready (Gherkin, fora do escopo, oportunidade, confiança verde) antes de a história poder subir para a fila.
+6. **Revisar por ligação.** A pauta já sai das histórias. Falta a pauta do rascunho, o pedido de confirmação lido em voz alta antes de gravar qualquer mudança, e "desfazer" por voz.
+
+## Onda C · A voz com menos espera
+
+1. **Testar o microfone dentro do app.** O Info.plist agora pede microfone e reconhecimento de voz. Sem essas chaves o WebKit negava os dois, e a ligação nunca ouvia. Segundo o código do WebKit, o reconhecimento roda no aparelho quando o macOS tem o modelo do idioma, e o pt-BR tem.
+2. **Apertar para falar primeiro, mãos livres depois.** Detecção de voz (Silero) com uns 800 ms de silêncio para fechar a vez, e o microfone fechado enquanto a narradora fala, porque interromper a narradora exige cancelar eco.
+3. **Falar frase por frase.** Tocar a primeira frase enquanto a segunda é gerada. As respostas fixas e a pauta já são geradas antes (`/prewarm`). Para frase curta e dinâmica, a voz do sistema (`say -v Luciana`) responde na hora.
+4. **Classificar a resposta com um modelo local só quando a regra não souber.** A regra atual entende negação e pede para repetir o que não entendeu. Um modelo pequeno (Qwen3 ou Gemma 3 no Ollama ou no MLX, com saída em JSON) entra só para o caso incerto.
+
+## Onda D · A gestão que mede
+
+1. **O sequenciador com a onda de verdade.** Ler a tabela "As ondas" e "A fila" do mapa, e mostrar as regras do Caroli por onda real (hoje são dados de exemplo da Onda 30). Onda fora das regras por decisão registrada no mapa aparece como exceção aceita.
+2. **O "não faz" da onda lido do mapa.** O parágrafo "Fora do escopo da onda" já existe no mapa e pode alimentar a lista, no lugar da lista inicial da Onda 30.
+3. **Métricas de fluxo saídas do diário.** Cada passo tem início e fim, então o tempo de cada fase por história, o lead time e o fluxo acumulado da onda saem sem planilha.
+4. **Matriz de rastreabilidade gerada.** Cenário do mapa, os testes que o diário diz que o cobrem, o PR e o estado. Os cenários sem teste automático viram a lista do que validar na mão antes do merge.
+5. **Aviso de conflito antes do merge.** Duas worktrees mexendo no mesmo arquivo acendem um alerta no painel.
+
+## Onda E · O desenvolvimento à vista
+
+1. **Diff por história, lado a lado, com comentário por linha.** O comentário vira instrução para o agente daquela worktree.
+2. **Teste com relatório em JSON.** O workflow grava o relatório do Playwright e do Vitest (`--reporter=json`) no diário, e o painel lê o resultado de cada teste, em vez de adivinhar pelo log.
+3. **Rodar a suíte da história numa VM limpa do OrbStack**, por um botão no cartão, com o resultado na fila de testes.
+4. **Observar a pasta em vez de perguntar a cada 2 segundos** (o crate `notify` no Rust).
+
+## Dívidas conhecidas
+
+- `src/App.tsx` (2.003 linhas), `DraculaCodeViewer.tsx` (586) e `OrbStackTestQueueView.tsx` (483) passam do limite de 400 linhas. O caminho é tirar o Kanban, o inspetor e o escopo do App para componentes próprios.
+- A visão, a persona e a oportunidade que entram no contexto do agente ainda são as da Onda 30 (`src/data/initialProject.ts`). Devem vir de `docs/00-produto.md` e da árvore de oportunidades.
+- O repositório padrão (o Falcão Questões) é fixo no código, trocável pela variável `DUAL_TRACK_REPO`.
+- O Gemini CLI deixou de funcionar para contas gratuitas e pessoais em junho de 2026, e o substituto é o Antigravity CLI. O painel já tem o botão `agy`.
+- O projeto ainda não tem nenhum commit, então nenhuma mudança tem como ser desfeita pelo git.
+
+## Fontes
+
+- Claude Code, referência da CLI, hooks, modo sem interface e statusline (code.claude.com/docs).
+- Tauri v2, comandos e canais (v2.tauri.app/develop/calling-rust e calling-frontend).
+- portable-pty 0.9 e xterm.js 6.
+- WebKit, permissões do reconhecimento de voz (SpeechRecognitionPermissionManager.cpp).
+- Apple, WWDC25 sessão 277 (SpeechTranscriber).
+- Ferramentas parecidas estudadas para as ideias da onda A: Conductor, Nimbalyst, Vibe Kanban, Claude Squad, Sculptor, Cursor, Copilot coding agent, Warp e o app do Codex. Nenhuma delas trava o "pronto" pelos cenários Gherkin, e é aí que o Dual-Track se diferencia.

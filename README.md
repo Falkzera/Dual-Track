@@ -1,0 +1,44 @@
+# Dual-Track Studio
+
+Aplicativo de desktop local (Tauri v2, Rust e React) para acompanhar o desenvolvimento feito com agentes de IA. Ele junta, numa janela, o terminal onde se conversa com o Claude Code, o Codex ou o Antigravity CLI, o Kanban da onda que está sendo construída e a vista dos arquivos que cada história mexeu. O método por trás está em `BLUEPRINT_ORQUESTRADOR_IA_FIRST.md`, e o que vem a seguir está em `docs/roteiro-de-evolucao.md`.
+
+## Como o painel acha o projeto
+
+O painel lê repositórios git e as worktrees deles, só lendo.
+
+- As sessões do Claude Code abertas na máquina aparecem sozinhas na lateral, em qualquer projeto, sem configurar nada. O painel lê o registro que o próprio Claude Code grava de cada sessão (a pasta, o estado e a conversa). Um clique na sessão leva o painel inteiro para a pasta dela, e o projeto dela entra na lista do topo.
+- O repositório padrão é o produto de teste (o Falcão Questões). Outro repositório entra pela variável `DUAL_TRACK_REPO`, ou só abrindo o Claude nele.
+- A pasta lida é escolhida no topo da tela ou na lista de sessões. Na primeira vez, a sugerida é a que tem o diário de onda mais recente.
+- A onda vem do diário do workflow, `coverage/onda-<N>/`, onde cada passo grava `<história>-<n>-<papel>.inicio` (o commit em que começou) e `.json` (o que devolveu). A onda fecha com `final` e `fechamento` (este com o PR).
+- As histórias vêm do mapa (`docs/02-mapa-de-historias.md` ou `docs/mapa-de-historias.md`), nos cabeçalhos `### <onda>.<n> Título (Cxx)`, com tarefas `- [ ]`/`- [x]` e cenários `- **Dado** ...`.
+- Os arquivos de cada história vêm do git, entre o commit em que ela começou e o último que ela gravou.
+
+## Como rodar
+
+```bash
+pnpm install
+pnpm tauri dev          # o app de desktop
+pnpm test               # testes do frontend (Vitest)
+cd src-tauri && cargo test
+python3 scripts/test_tts_texto.py
+pnpm build              # tsc e o build do Vite
+```
+
+No modo navegador (`pnpm dev` aberto no navegador) não há backend: o painel mostra a Onda 30 como demonstração e o terminal fica desligado.
+
+## O que cada parte faz
+
+- **Sessões**: o que cada sessão do Claude está fazendo na pasta lida, se trabalhando, esperando você ou parada, com o seu último pedido, a última fala do Claude, as ações recentes e os arquivos que ela escreveu (um clique abre o diff). Quando duas sessões rodam na mesma pasta, os arquivos de cada uma vêm da conversa dela, porque o git não sabe quem escreveu o quê.
+- **Kanban** com seis colunas: fila, teste (vermelho), construção, revisão e conserto, validação humana (PR aberto) e feita (PR na main). O inspetor da história mostra tarefas, cenários com o estado que o diário registrou e os commits.
+- **Testes e OrbStack**: as VMs e os contêineres do OrbStack, os testes rodando agora na worktree, os logs que o Claude Code deixou no scratchpad dela e os comandos e cenários do diário.
+- **Terminal** (gaveta de baixo): um PTY com o shell de login, aberto na worktree. O botão "Claude com contexto" grava o `<project_context>` da história e abre `claude --append-system-prompt-file <arquivo>`. A aba "Leitura rápida" roda só comandos de leitura (git status, log, diff, ls, grep...).
+- **Voz (PO)**: a ligação de validação. A narradora lê a pauta montada a partir das histórias, a pessoa aprova, ajusta ou pede detalhe falando, e as decisões podem ir para o terminal. A voz vem de um servidor local (`scripts/voxcpm_tts_server.py`, porta 5219, VoxCPM2 no MLX), que o app sobe se encontrar o ambiente `~/.venvs/mlx-audio`.
+- **Escopo e mapa**: o sequenciador de ondas com as regras do Paulo Caroli, os limites "faz / não faz" (que entram no contexto do agente, e com `[bloqueia: termos]` também barram comandos), o story map e a matriz CSD.
+
+## Estrutura
+
+- `src-tauri/src/`: o backend. Ver `src-tauri/src/agent.md`.
+- `src/`: a interface. Ver `src/agent.md`.
+- `scripts/`: o servidor de voz. Ver `scripts/agent.md`.
+- `.orchestrator/`: o discovery do próprio Dual-Track (matriz CSD, personas, árvore, limites e ondas).
+- `docs/roteiro-de-evolucao.md`: as próximas ondas e as dívidas conhecidas.

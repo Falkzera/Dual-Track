@@ -1,0 +1,38 @@
+# src-tauri/src · o backend
+
+Os comandos que a tela chama ficam em `lib.rs`, todos com `#[tauri::command(async)]`. Cada módulo tem os testes no fim do próprio arquivo.
+
+| Arquivo | O que faz |
+|---|---|
+| `lib.rs` | Comandos, estado (terminais e o servidor de voz que o app subiu) e o encerramento de tudo ao sair |
+| `worktree.rs` | Qual pasta ler: a escolhida na tela, desde que seja uma worktree do repositório padrão (`DUAL_TRACK_REPO`) ou de um repositório com sessão do Claude aberta; sem escolha, a de diário mais recente |
+| `sessoes.rs` | As sessões do Claude Code abertas na máquina, em qualquer projeto, pelo registro que o próprio Claude Code grava de cada uma (`sessions/<pid>.json` na pasta de config) e pelas pastas de config dos processos `claude` abertos |
+| `transcricao.rs` | A conversa de cada sessão, lida aos pedaços: título, último pedido, última fala, ações recentes, arquivos escritos e PRs |
+| `git.rs` | Leituras do git com `--no-optional-locks`, status e diff em `-z`, worktrees, base e merge |
+| `diary.rs` | O diário do workflow (`coverage/onda-<N>/`): passos, início e fim de cada história, cenários, PR do fechamento. Testes em `diary_tests.rs` |
+| `story_map.rs` | O mapa de histórias de qualquer onda e a divisão do cenário em Dado, Quando e Então |
+| `telemetry.rs` | A foto da worktree: histórias, coluna do Kanban, cenários com o estado real e tarefas ligadas a arquivos |
+| `worktree_files.rs` | Os arquivos mexidos, com idade e linhas (com cache por data e tamanho), e os grupos por pasta |
+| `test_monitor.rs` | A fila de testes: OrbStack, processos desta worktree, logs do scratchpad e itens do diário |
+| `test_logs.rs` | Leitura dos logs do Playwright e do Vitest e da linha que resume a execução |
+| `readonly_terminal.rs` | A aba de leitura rápida, sem shell: divide o comando, valida o que cada programa recebe e roda o pipe com tempo máximo que derruba todas as etapas. Testes em `readonly_terminal_tests.rs` |
+| `files.rs` | Leitura para o visualizador (código, diff, commit, diário) e o cofre de `docs/` |
+| `pty.rs` | O terminal integrado (portable-pty), com uma trava por sessão, e o arquivo de contexto do agente |
+| `rules.rs` | Sequenciador de ondas, linter de viés de entrevista, contexto do agente e o "não faz" |
+| `models.rs` | Os tipos que vão para a tela |
+
+## Regras
+
+- Leitura de outro repositório nunca escreve nele. A única escrita é `files::escrever_markdown`, que recusa enquanto um passo do workflow está rodando.
+- O que vem de texto (mapa, diário, logs) é recortado com posições do próprio texto. `to_lowercase` muda o tamanho de algumas letras; para achar posição use `to_ascii_lowercase`.
+- Um processo de teste pertence à worktree cujo caminho aparece na linha de comando dele, e não a uma worktree mais específica aninhada nela.
+- A pasta que chega da tela só vale se for uma worktree conhecida (`worktree::escolher_pasta`), do repositório padrão ou de um repositório com sessão aberta, e um link simbólico não leva a leitura para fora dela (`files::caminho_seguro`).
+- O registro das sessões e as conversas são arquivos internos do Claude Code e podem mudar de formato. Todo campo é opcional, e o que falta vira vazio, nunca erro.
+- Da pasta `sessions/` só se abrem os `*.json`. Os `*.key` são credenciais da sessão e nunca são lidos.
+- PR feito é o que entrou na main local ou na `origin/main`, por merge ou por squash (o "(#N)" no título).
+- O workflow pode pular o conserto (revisão sem achados) e repetir uma fase (`-4-conserto-2`): vale a execução mais recente de cada fase.
+
+## Decisões recentes
+
+- 2026-11-13: o backend deixou de ser fixo na Onda 30 e no `sessao-tatil`; os comandos saíram da thread principal; a aba de leitura passou a recusar o que escreve; entrou o PTY.
+- 2026-11-13: o painel passou a achar sozinho as sessões do Claude Code abertas em qualquer projeto, e a lista de pastas ganhou as worktrees dos repositórios delas.

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+src-tauri/target/
+.DS_Store
+*.log
+
+# Cache local do servidor de voz (WAV gerados)
+.cache/
+public/tts-cache/
+__pycache__/

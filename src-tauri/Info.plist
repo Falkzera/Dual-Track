@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Sem estas duas chaves o WebKit nega o microfone ("not-allowed") e o reconhecimento
+	     de voz ("service-not-allowed"), e a ligação de validação nunca ouvia a resposta. -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>O Dual-Track usa o microfone na ligação de validação, para você aprovar ou ajustar as histórias falando.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>O Dual-Track transcreve no próprio Mac o que você responde na ligação de validação das histórias.</string>
+</dict>
+</plist>
