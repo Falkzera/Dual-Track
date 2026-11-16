@@ -7,6 +7,8 @@ Os comandos que a tela chama ficam em `lib.rs`, todos com `#[tauri::command(asyn
 | `lib.rs` | Comandos, estado (terminais e o servidor de voz que o app subiu) e o encerramento de tudo ao sair |
 | `worktree.rs` | Qual pasta ler: a escolhida na tela, desde que seja uma worktree do repositório padrão (`DUAL_TRACK_REPO`) ou de um repositório com sessão do Claude aberta; sem escolha, a de diário mais recente |
 | `sessoes.rs` | As sessões do Claude Code abertas na máquina, em qualquer projeto, pelo registro que o próprio Claude Code grava de cada uma (`sessions/<pid>.json` na pasta de config) e pelas pastas de config dos processos `claude` abertos |
+| `avisos.rs` | Quando avisar: a sessão que passa a esperar você e a que termina depois de 15 s ou mais de trabalho (parada sem agente em segundo plano por 8 s seguidos, para não cair no intervalo entre duas fases do workflow), sem repetir antes de 30 s e sem avisar o que já esperava ao abrir. Adaptado do vAgents (ver `TERCEIROS.md`) |
+| `vigia.rs` | A linha que lê o registro das sessões a cada 2 s, com a janela à vista ou não, e manda a notificação do sistema, o número no ícone do Dock e o do título da janela. Só olha os agentes em segundo plano da sessão parada que vinha trabalhando |
 | `transcricao.rs` | A conversa de cada sessão, lida aos pedaços: título, último pedido, última fala, ações recentes, arquivos escritos e PRs |
 | `workflows.rs` | Os workflows em segundo plano de cada sessão: o jornal diz que agente começou, terminou ou falhou, e a conversa de cada agente diz o que ele está fazendo |
 | `conflitos.rs` | Os arquivos que mais de uma worktree do mesmo repositório está mudando, com o teste de merge que diz quando o conflito é certo |
@@ -31,6 +33,7 @@ Os comandos que a tela chama ficam em `lib.rs`, todos com `#[tauri::command(asyn
 - A pasta que chega da tela só vale se for uma worktree conhecida (`worktree::escolher_pasta`), do repositório padrão ou de um repositório com sessão aberta, e um link simbólico não leva a leitura para fora dela (`files::caminho_seguro`).
 - O registro das sessões e as conversas são arquivos internos do Claude Code e podem mudar de formato. Todo campo é opcional, e o que falta vira vazio, nunca erro.
 - Arquivo que só cresce (a conversa, o jornal do workflow) é lido aos pedaços, do ponto em que a leitura anterior parou. Relido inteiro a cada consulta, um jornal de workflow longo (10 MB ou mais) ocupava um núcleo da máquina.
+- Aviso que precisa chegar com a janela escondida nasce no Rust: a tela escondida para de rodar JavaScript.
 - Da pasta `sessions/` só se abrem os `*.json`. Os `*.key` são credenciais da sessão e nunca são lidos.
 - PR feito é o que entrou na main local ou na `origin/main`, por merge ou por squash (o "(#N)" no título).
 - O workflow pode pular o conserto (revisão sem achados) e repetir uma fase (`-4-conserto-2`): vale a execução mais recente de cada fase.
@@ -38,4 +41,5 @@ Os comandos que a tela chama ficam em `lib.rs`, todos com `#[tauri::command(asyn
 ## Decisões recentes
 
 - 2026-11-13: o backend deixou de ser fixo na Onda 30 e no `sessao-tatil`; os comandos saíram da thread principal; a aba de leitura passou a recusar o que escreve; entrou o PTY.
+- 2026-11-16: entrou o aviso das sessões (notificação, Dock e título), com o plugin de notificação do Tauri; o estado "waiting" do Claude Code passou a ser lido como esperando você, com o motivo que ele grava em `waitingFor`.
 - 2026-11-13: o painel passou a achar sozinho as sessões do Claude Code abertas em qualquer projeto, e a lista de pastas ganhou as worktrees dos repositórios delas.

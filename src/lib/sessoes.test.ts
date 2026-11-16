@@ -15,6 +15,7 @@ function sessao(id: string, raiz: string, repo: string, estado: SessaoAoVivo["st
     repo_name: repo.split("/").pop() ?? repo,
     branch: "main",
     state: estado,
+    waiting_for: "",
     state_secs_ago: null,
     activity_secs_ago: null,
     title: "",
@@ -70,14 +71,21 @@ describe("as sessões do Claude na tela", () => {
       ],
     };
     expect(estadoVisivel(comWorkflow).rotulo).toBe("Workflow trabalhando");
-    expect(estadoVisivel({ ...comWorkflow, state: "ESPERANDO_VOCE" }).rotulo).toBe("Esperando o modelo");
+    expect(estadoVisivel({ ...comWorkflow, state: "ESPERANDO_VOCE" }).rotulo).toBe("Esperando você");
   });
 
-  it("dado uma sessão esperando o modelo há dias, então ela aparece travada e sem piscar", () => {
-    const travada = { ...sessao("main", QUESTOES, QUESTOES, "ESPERANDO_VOCE"), state_secs_ago: 5 * 86400 };
-    expect(estadoVisivel(travada).rotulo).toBe("Travada esperando o modelo");
-    expect(estadoVisivel(travada).pulsa).toBe(false);
-    expect(estadoVisivel({ ...travada, state_secs_ago: 120 }).rotulo).toBe("Esperando o modelo");
+  it("dado uma sessão que pediu uma permissão, então ela espera você, com o motivo, e não o modelo", () => {
+    const pedindo = { ...sessao("main", QUESTOES, QUESTOES, "ESPERANDO_VOCE"), waiting_for: "uma permissão", state_secs_ago: 40 };
+    expect(estadoVisivel(pedindo).rotulo).toBe("Esperando você");
+    expect(estadoVisivel(pedindo).dica).toContain("uma permissão");
+    expect(estadoVisivel(pedindo).pulsa).toBe(true);
+  });
+
+  it("dado uma sessão esperando você há dias, então ela continua esperando você, mas para de piscar", () => {
+    const esquecida = { ...sessao("main", QUESTOES, QUESTOES, "ESPERANDO_VOCE"), waiting_for: "uma resposta sua", state_secs_ago: 5 * 86400 };
+    expect(estadoVisivel(esquecida).rotulo).toBe("Esperando você");
+    expect(estadoVisivel(esquecida).dica).toContain("uma resposta sua");
+    expect(estadoVisivel(esquecida).pulsa).toBe(false);
   });
 
   it("escreve o tempo e a ação em palavras", () => {

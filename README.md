@@ -44,6 +44,7 @@ O topo troca entre duas visões do mesmo projeto.
 - **Testes e OrbStack**: as VMs e os contêineres do OrbStack, os testes rodando agora na worktree, os logs que o Claude Code deixou no scratchpad dela e os comandos e cenários do diário.
 - **Código**: o arquivo, o diff ou o commit que o agente mexeu, seguindo o último arquivo gravado.
 
+- **O aviso**: com o app aberto, mesmo escondido, a sessão que passa a esperar você (uma permissão, uma resposta) ou que termina um trabalho manda uma notificação do macOS. O ícone do Dock e o título da janela contam as sessões que esperam, e o sino no topo leva à mais recente. As regras de quando avisar foram adaptadas do vAgents (ver `TERCEIROS.md`).
 - **Terminal** (gaveta de baixo): um PTY com o shell de login, aberto na worktree. O botão "Claude com contexto" grava o `<project_context>` da história e abre `claude --append-system-prompt-file <arquivo>`. A aba "Leitura rápida" roda só comandos de leitura (git status, log, diff, ls, grep...).
 - **Limites do agente** (gaveta de baixo): o que o agente não faz nesta máquina. Toda regra entra no contexto, e com `[bloqueia: termos]` também barra comandos da leitura rápida.
 

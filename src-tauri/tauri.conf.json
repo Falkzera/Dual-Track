@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Dual-Track Studio — Obsidian + Ghostty CLI + Kanban Multi-Agente",
+        "title": "Dual-Track Studio",
         "width": 1360,
         "height": 840,
         "minWidth": 1024,

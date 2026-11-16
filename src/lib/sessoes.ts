@@ -13,8 +13,8 @@ export const ESTADOS_DA_SESSAO: Record<EstadoDaSessao, { rotulo: string; dica: s
     pulsa: true,
   },
   ESPERANDO_VOCE: {
-    rotulo: "Esperando o modelo",
-    dica: "Pediu a resposta ao modelo e aguarda. Com esforço alto isso leva minutos; se passar de muito tempo, pode ser limite de uso ou conexão, ou uma permissão pedida no terminal da sessão.",
+    rotulo: "Esperando você",
+    dica: "A sessão espera você no terminal dela: uma permissão ou uma resposta.",
     ponto: "bg-amber-400",
     pulsa: true,
   },
@@ -36,8 +36,8 @@ export function estadoDaSessao(estado: string) {
   return ESTADOS_DA_SESSAO[estado as EstadoDaSessao] ?? ESTADOS_DA_SESSAO.DESCONHECIDO;
 }
 
-/** Esperar o modelo por mais que isso já não é pensar: a sessão travou. */
-const ESPERA_QUE_TRAVOU_S = 30 * 60;
+/** Esperando você há mais que isso, a sessão foi esquecida: continua na lista, sem piscar. */
+const ESPERA_ESQUECIDA_S = 30 * 60;
 
 /** Os agentes de workflow que estão rodando agora, em todos os workflows da sessão. */
 export function agentesRodando(sessao: SessaoAoVivo): AgenteAoVivo[] {
@@ -50,12 +50,12 @@ export function agentesRodando(sessao: SessaoAoVivo): AgenteAoVivo[] {
  */
 export function estadoVisivel(sessao: SessaoAoVivo) {
   const agentes = agentesRodando(sessao).length;
-  if (sessao.state === "ESPERANDO_VOCE" && (sessao.state_secs_ago ?? 0) > ESPERA_QUE_TRAVOU_S) {
+  if (sessao.state === "ESPERANDO_VOCE") {
+    const ha = sessao.state_secs_ago ?? 0;
     return {
       ...ESTADOS_DA_SESSAO.ESPERANDO_VOCE,
-      rotulo: "Travada esperando o modelo",
-      dica: `Pediu a resposta ao modelo ${tempoCurto(sessao.state_secs_ago)} e não recebeu. Pode ter batido no limite de uso; vale olhar o terminal dela ou fechá-la.`,
-      pulsa: false,
+      dica: `Espera ${sessao.waiting_for || "você"} no terminal dela${ha ? `, ${tempoCurto(ha)}` : ""}.`,
+      pulsa: ha <= ESPERA_ESQUECIDA_S,
     };
   }
   if (agentes > 0 && (sessao.state === "PARADA" || sessao.state === "DESCONHECIDO")) {

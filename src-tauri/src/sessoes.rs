@@ -7,6 +7,7 @@
 //! São arquivos internos do Claude Code: o que faltar ou mudar de formato vira campo vazio.
 //! Os `sessions/*.key` são credenciais da sessão e nunca são lidos.
 
+use crate::avisos;
 use crate::git;
 use crate::models::{AcaoDaSessao, ArquivoDaSessao, SessaoAoVivo};
 use crate::telemetry::agora;
@@ -29,6 +30,8 @@ pub struct Registro {
     pub session_id: String,
     pub cwd: String,
     pub status: String,
+    /// Por que a sessão espera: "permission prompt", "input needed"... Vazio quando não espera.
+    pub esperando_por: String,
     pub nome: String,
     pub tipo: String,
     pub status_desde_ms: Option<u64>,
@@ -43,6 +46,7 @@ pub fn ler_registro(texto: &str) -> Option<Registro> {
         cwd: v.get("cwd")?.as_str()?.to_string(),
         session_id: campo("sessionId"),
         status: campo("status"),
+        esperando_por: campo("waitingFor"),
         nome: campo("name"),
         tipo: campo("kind"),
         status_desde_ms: v.get("statusUpdatedAt").and_then(Value::as_u64),
@@ -191,7 +195,7 @@ pub fn registros(pastas: &[PathBuf]) -> Vec<(PathBuf, Registro)> {
     saida
 }
 
-fn caminho_da_conversa(config: &Path, r: &Registro) -> Option<PathBuf> {
+pub fn caminho_da_conversa(config: &Path, r: &Registro) -> Option<PathBuf> {
     if r.session_id.is_empty() {
         return None;
     }
@@ -277,6 +281,7 @@ pub fn montar(r: &Registro, caminho: Option<&Path>, conversa: &Conversa, ativida
         repo_name: nome(&repositorio),
         branch,
         state: estado(&r.status).to_string(),
+        waiting_for: if r.status == "waiting" { avisos::motivo(&r.esperando_por) } else { String::new() },
         state_secs_ago: ha_quanto(agora, r.status_desde_ms.map(|ms| ms / 1000)),
         activity_secs_ago: ha_quanto(agora, conversa.ultimo_momento.or(atividade)),
         title: conversa.titulo.clone(),
@@ -345,10 +350,11 @@ mod tests {
     #[test]
     fn le_o_registro_da_sessao_e_traduz_o_estado() {
         let r = ler_registro(
-            r#"{"pid":62641,"sessionId":"2fe4","cwd":"/r/.claude/worktrees/revisao","status":"busy","kind":"interactive","name":"r-e1","statusUpdatedAt":1794574104584}"#,
+            r#"{"pid":62641,"sessionId":"2fe4","cwd":"/r/.claude/worktrees/revisao","status":"waiting","waitingFor":"permission prompt","kind":"interactive","name":"r-e1","statusUpdatedAt":1794574104584}"#,
         )
         .unwrap();
-        assert_eq!((r.pid, r.cwd.as_str(), r.status.as_str()), (62641, "/r/.claude/worktrees/revisao", "busy"));
+        assert_eq!((r.pid, r.cwd.as_str(), r.status.as_str()), (62641, "/r/.claude/worktrees/revisao", "waiting"));
+        assert_eq!(r.esperando_por, "permission prompt");
         assert_eq!(r.status_desde_ms, Some(1_794_574_104_584));
         assert!(ler_registro(r#"{"sessionId":"sem-pid","cwd":"/r"}"#).is_none());
         assert!(ler_registro("não é json").is_none());

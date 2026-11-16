@@ -236,6 +236,8 @@ pub struct SessaoAoVivo {
     pub branch: String,
     /// TRABALHANDO, ESPERANDO_VOCE, PARADA ou DESCONHECIDO.
     pub state: String,
+    /// O que a sessão espera de você, em palavras ("uma permissão"); vazio quando não espera.
+    pub waiting_for: String,
     pub state_secs_ago: Option<u64>,
     pub activity_secs_ago: Option<u64>,
     pub title: String,

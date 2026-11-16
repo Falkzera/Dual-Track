@@ -117,6 +117,8 @@ export interface SessaoAoVivo {
   repo_name: string;
   branch: string;
   state: "TRABALHANDO" | "ESPERANDO_VOCE" | "PARADA" | "DESCONHECIDO";
+  /** O que a sessão espera de você, em palavras ("uma permissão"); vazio quando não espera. */
+  waiting_for: string;
   state_secs_ago: number | null;
   activity_secs_ago: number | null;
   title: string;

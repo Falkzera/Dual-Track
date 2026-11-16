@@ -51,6 +51,30 @@ O quadro só desenha o que está nos documentos. Para mudar um artefato, pede-se
 
 **Fora desta onda:** editar no quadro; vincular uma pasta pelo launcher e aplicar o padrão num projeto que não o segue (a próxima onda); a ligação gravar decisões no mapa.
 
+## Onda S · As sessões à vista (agora)
+
+Quem trabalha com várias sessões do Claude ao mesmo tempo, em projetos e worktrees diferentes, precisa saber qual delas espera uma resposta sem ficar olhando cada terminal. As ideias vêm do vAgents (github.com/viniventur/vagents, licença MIT), que lê os mesmos arquivos do Claude Code. O que se aproveita do código dele está em `TERCEIROS.md`.
+
+**S.1 · O aviso.** Uma linha do Rust lê o registro das sessões a cada 2 s, com a janela à vista ou não, e manda uma notificação do sistema quando uma sessão passa a esperar você ou termina um trabalho. O ícone do Dock e o título da janela contam as sessões que esperam, e um sino no topo leva à mais recente.
+- Dado uma sessão trabalhando, quando ela pede uma permissão, então chega uma notificação com a pasta dela e "Esperando uma permissão".
+- Dado uma sessão que trabalhou 15 s ou mais, quando ela para sem agente em segundo plano rodando, então chega "Terminou em <tempo>". Com um subagente ou um workflow ainda rodando, o aviso espera.
+- Dado que o app acabou de abrir, então o que já esperava não avisa, e a mesma sessão não repete o mesmo aviso antes de 30 s.
+- Dado uma sessão esperando você, então a lista diz o que ela espera ("uma permissão", "uma resposta sua"), e não "esperando o modelo".
+
+**S.2 · A árvore dos agentes.** No painel da sessão, a sessão principal, os subagentes dela (pelo `subagents/agent-*.meta.json`, que diz o tipo, a descrição, a profundidade e se terminou) e os agentes dos workflows, ao vivo.
+
+**S.3 · O mapa das sessões.** Todas as sessões de todos os projetos num canvas em React Flow, agrupadas por projeto, com a que espera pulsando, e a lista como alternativa.
+
+**S.4 · A personalização.** Nome, cor e grupo por sessão, regra por pasta (toda sessão aberta nela entra num grupo) e tema claro, guardados na pasta do app e nunca no repositório observado.
+
+**S.5 · As sessões encerradas.** A sessão fechada fica na lista por algumas horas, com "retomar aqui", que abre o `claude --resume` no terminal integrado, na pasta e na conta dela.
+
+**S.6 · Várias abas de terminal.** Uma por sessão ou worktree, para orquestrar as sessões dentro do app (é a A.3).
+
+**Estado em 2026-11-16:** S.1 feita no branch `feat/aviso-das-sessoes`. No modo de desenvolvimento, o macOS mostra a notificação como se viesse do Terminal, e no app empacotado ela vem do Dual-Track. O clique na notificação ainda não leva à sessão, e quem leva é o sino do topo.
+
+**Fora desta onda:** salvar e imprimir o mapa, o ícone na barra de menus e abrir junto com o Mac, que ficam para o launcher.
+
 ## O estado em 2026-11-13
 
 O que já funciona depois da revisão desta data.
@@ -70,7 +94,7 @@ O pilar que o produto promete primeiro, e a base das outras ondas.
 1. **Eventos do Claude Code em vez de leitura a cada poucos segundos.** O registro das sessões já dá o estado de toda sessão aberta sem configuração, lido a cada 3 segundos. Os hooks deixam isso instantâneo e mais preciso. Ao abrir o Claude pelo painel, passar `--settings` com hooks do tipo `http` (PostToolUse, Notification, Stop, SessionStart) apontando para um servidor local do próprio app. O Kanban e a árvore de arquivos mudam no instante em que o agente grava um arquivo ou para esperando a pessoa. A referência de hooks lista o tipo `http`, que faz POST do JSON do evento.
 2. **O "não faz" vira trava de verdade.** Hoje a regra com `[bloqueia: termos]` barra comandos do terminal de leitura. O passo seguinte é um hook PreToolUse que confere o comando, o caminho e o conteúdo que o agente vai gravar, e nega com o motivo (saída 2 ou `permissionDecision: deny`). O mesmo arquivo de regras gera as seções de CLAUDE.md, AGENTS.md e GEMINI.md, para Codex e Antigravity seguirem as mesmas cercas.
 3. **Uma worktree por cartão.** Um botão "Começar história" cria a worktree e a branch, abre uma aba de terminal nela e chama o Claude com o contexto da história (Gherkin, fora do escopo, regras). Com no máximo três histórias em construção e três PRs esperando revisão, porque o limite é a atenção de quem revisa.
-4. **A caixa "precisa de você".** A sessão que o Claude Code marca como esperando (já aparece em amarelo na lista), o sino e o OSC 9 do terminal (o painel já escuta os dois) e o hook Notification acendem o cartão da história e mandam uma notificação do macOS.
+4. **A caixa "precisa de você".** A notificação do macOS e o contador já existem (Onda S.1). Falta acender o cartão da história cuja sessão espera.
 5. **Custo e contexto por sessão.** A statusline do Claude Code recebe JSON com custo, tokens e uso do contexto. Mostrar no cartão, sempre como estimativa.
 
 ## Onda B · A reunião vira histórias

@@ -3,6 +3,7 @@
 
 import React, { useRef } from "react";
 import {
+  BellRing,
   Bot,
   Diamond,
   FileCode2,
@@ -44,6 +45,7 @@ interface Props {
   dirtyCount: number;
   centerMode: CenterStageMode;
   setCenterMode: (m: CenterStageMode) => void;
+  onEscolherSessao: (s: SessaoAoVivo) => void;
 }
 
 export function BarraDoTopo({
@@ -66,7 +68,12 @@ export function BarraDoTopo({
   dirtyCount,
   centerMode,
   setCenterMode,
+  onEscolherSessao,
 }: Props) {
+  // A que passou a esperar por último vem primeiro: é a que acabou de avisar.
+  const esperando = sessoes
+    .filter((s) => s.state === "ESPERANDO_VOCE")
+    .sort((a, b) => (a.state_secs_ago ?? Infinity) - (b.state_secs_ago ?? Infinity));
   const { leftOpen, setLeftOpen, rightOpen, setRightOpen, bottomOpen, setBottomOpen, setCommandPaletteOpen } = particoes;
   // Cada visão lembra a última aba aberta nela.
   const visao = visaoDoModo(centerMode);
@@ -234,6 +241,19 @@ export function BarraDoTopo({
 
       {/* Direita: Busca ⌘K + Controles de Partição (Layout Toggles) */}
       <div className="flex items-center gap-1.5 shrink-0">
+        {esperando.length > 0 && (
+          <button
+            type="button"
+            onClick={() => onEscolherSessao(esperando[0])}
+            title={`Esperando você (clique para ir à mais recente):\n${esperando
+              .map((s) => `${s.worktree_name}: ${s.waiting_for || "você"}`)
+              .join("\n")}`}
+            className="h-7 px-2 rounded-md border flex items-center gap-1 text-[11px] font-mono cursor-pointer bg-amber-500/10 text-amber-300 border-amber-500/40 hover:bg-amber-500/20"
+          >
+            <BellRing className="w-3.5 h-3.5" />
+            {esperando.length}
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setCommandPaletteOpen(true)}
@@ -241,7 +261,7 @@ export function BarraDoTopo({
           className="h-7 px-2.5 rounded-md bg-[#13161d] hover:bg-[#191d27] border border-[#1f2430] flex items-center gap-2 text-xs text-zinc-400 cursor-pointer transition"
         >
           <Search className="w-3.5 h-3.5 text-zinc-500" />
-          <span className="hidden md:inline text-[11px]">Buscar...</span>
+          <span className="hidden 2xl:inline text-[11px]">Buscar...</span>
           <kbd className="text-[10px] font-mono text-zinc-500">⌘K</kbd>
         </button>
 

@@ -5,7 +5,7 @@ React 19 com TypeScript e Tailwind 4. A regra de negócio fica em `src/lib`, em 
 | Onde | O que tem |
 |---|---|
 | `App.tsx` | Junta as partes: o estado compartilhado (pasta, modo do palco, história e arquivo escolhidos) e as ações entre elas |
-| `components/painel/` | As partes do layout (`BarraDoTopo`, com o seletor Requisitos ou Desenvolvimento e as abas de cada visão, `LateralDaPasta`, `QuadroKanban`, `InspetorDaHistoria`, `PainelDireito`, `PaletaDeComandos`, `LimitesDoAgente`) e os hooks delas: as partições e os atalhos (`useParticoes`), a pasta lida (`usePastaLida`), a foto da worktree e o arquivo aberto (`useLeituraDaWorktree`) e os limites do agente (`useNaoFaz`) |
+| `components/painel/` | As partes do layout (`BarraDoTopo`, com o seletor Requisitos ou Desenvolvimento, as abas de cada visão e o sino das sessões que esperam você, `LateralDaPasta`, `QuadroKanban`, `InspetorDaHistoria`, `PainelDireito`, `PaletaDeComandos`, `LimitesDoAgente`) e os hooks delas: as partições e os atalhos (`useParticoes`), a pasta lida (`usePastaLida`), a foto da worktree e o arquivo aberto (`useLeituraDaWorktree`) e os limites do agente (`useNaoFaz`) |
 | `components/requisitos/` | A visão de requisitos: o Diamante Duplo, o Quadro em React Flow (os frames no desenho do board da oficina, só de leitura, com o texto inteiro do post-it ao lado) e o story map em grade. Os documentos são relidos a cada 5 s só enquanto a visão está aberta (`useDocumentosDoProjeto`) |
 | `services/tauriBridge.ts` | Todas as chamadas ao Rust e os tipos que voltam. Fora do Tauri devolve vazio ou um erro claro, nunca um sucesso de mentira |
 | `services/documentos.ts` | O documento de produto (`docs/produto.md` ou `docs/00-produto.md`) e o mapa (`docs/mapa-de-historias.md` ou `docs/02-mapa-de-historias.md`) da pasta lida |
@@ -13,7 +13,7 @@ React 19 com TypeScript e Tailwind 4. A regra de negócio fica em `src/lib`, em 
 | `lib/telemetria.ts` | A foto da worktree vira os cartões do Kanban e as seis colunas, com a largura de cada uma |
 | `lib/arquivos.ts` | O ponto colorido de cada arquivo mexido (novo, editando, salvo) |
 | `lib/pastas.ts` | A pasta da primeira leitura (a guardada, menos quando ela não tem onda e outra worktree tem) e o aviso da onda andando noutra worktree do mesmo repositório |
-| `lib/sessoes.ts` | O estado da sessão do Claude em palavras, o tempo curto, o verbo de cada ação, o agrupamento por projeto e a sessão em foco |
+| `lib/sessoes.ts` | O estado da sessão do Claude em palavras (a que espera diz o que espera de você), o tempo curto, o verbo de cada ação, o agrupamento por projeto e a sessão em foco |
 | `lib/diff.ts` | Quando uma linha ganha fundo de diff (só no diff e no commit) |
 | `lib/voz/intencao.ts` | Aprovar, ajustar, detalhar ou pedir para repetir a resposta da ligação |
 | `lib/voz/locutor.ts` | Uma fala por vez; parar não chama o callback da fala interrompida |
@@ -37,4 +37,5 @@ React 19 com TypeScript e Tailwind 4. A regra de negócio fica em `src/lib`, em 
 
 - 2026-11-13: o Kanban passou a vir da telemetria; a ligação passou a usar `lib/voz`; o terminal virou PTY.
 - 2026-11-13: entraram as sessões do Claude (lista na lateral e aba Sessões); a lista de pastas no topo passou a vir agrupada por projeto e é renovada a cada 10 s.
+- 2026-11-16: o sino no topo conta as sessões que esperam você e leva à mais recente; a notificação e o número do Dock vêm do Rust.
 - 2026-11-16: o topo passou a ter duas visões, Requisitos (Diamante, Quadro, Story map, Ligação) e Desenvolvimento (Kanban, Sessões, Testes, Código). A aba Escopo saiu: o sequenciador e a CSD de exemplo foram apagados, e os limites do agente foram para a gaveta. O contexto do agente passou a vir do documento de produto da pasta.

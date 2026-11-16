@@ -1,3 +1,4 @@
+pub mod avisos;
 pub mod conflitos;
 pub mod diary;
 pub mod files;
@@ -12,6 +13,7 @@ pub mod telemetry;
 pub mod test_logs;
 pub mod test_monitor;
 pub mod transcricao;
+pub mod vigia;
 pub mod workflows;
 pub mod worktree;
 pub mod worktree_files;
@@ -259,9 +261,11 @@ fn subir_servidor_de_voz() -> Option<Child> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let app = tauri::Builder::default()
+        .plugin(tauri_plugin_notification::init())
         .manage(pty::Terminais::default())
         .manage(ServidorDeVoz(Mutex::new(None)))
         .setup(|app| {
+            vigia::vigiar(app.handle().clone());
             let servidor = app.handle().clone();
             std::thread::spawn(move || {
                 if let Some(filho) = subir_servidor_de_voz() {

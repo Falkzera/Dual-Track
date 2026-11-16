@@ -198,6 +198,7 @@ export function App() {
         setSelectedStoryCode={setSelectedStoryCode}
         sessoes={sessoes}
         sessoesNaPasta={sessoesNaPasta}
+        onEscolherSessao={escolherSessao}
         nomeDaPasta={nomeDaPasta}
         bottomMode={bottomMode}
         setBottomMode={setBottomMode}
