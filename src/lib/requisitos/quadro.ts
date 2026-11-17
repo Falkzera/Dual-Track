@@ -99,20 +99,30 @@ function frame(
   };
 }
 
-/** Cada coluna das tabelas da seção vira um grupo (É, Não é...); sem tabela, cada `###` vira um. */
+/** Os grupos da seção, por subseção `###`: a tabela com a coluna de rótulo (`| | Certeza | Fonte |`)
+ *  vira um grupo com um cartão por linha e as outras colunas no detalhe; a sem rótulo (É, Não é),
+ *  um grupo por coluna; a subseção sem tabela, um grupo com os itens dela. */
 function gruposPorColuna(secao: Secao | null, prefixo: string): Grupo[] {
   if (!secao) return [];
+  const sub = secoes(secao.corpo, 3);
   const grupos: Grupo[] = [];
-  for (const tabela of tabelas(secao.corpo)) {
-    const [cabecalho, ...linhas] = tabela;
-    cabecalho.forEach((titulo, c) => {
-      const itens = linhas.flatMap((l) => itensDaCelula(l[c] ?? ""));
-      grupos.push({ titulo: limpo(titulo), itens: itens.map((texto, i) => postIt(`${prefixo}-${grupos.length}-${i}`, texto)) });
-    });
+  const id = () => `${prefixo}-${grupos.length}`;
+  for (const s of sub.length ? sub : [secao]) {
+    const daSecao = tabelas(s.corpo);
+    if (!daSecao.length && sub.length) grupos.push({ titulo: s.titulo, itens: textosEmOrdem(s.corpo).map((t, i) => postIt(`${id()}-${i}`, t)) });
+    for (const tabela of daSecao) {
+      const [cabecalho, ...linhas] = tabela;
+      if (!limpo(cabecalho[0] ?? "") && cabecalho.length > 1) {
+        grupos.push({ titulo: limpo(cabecalho[1]), itens: cartoesDasLinhas(tabela, id()) });
+        continue;
+      }
+      cabecalho.forEach((titulo, c) => {
+        const itens = linhas.flatMap((l) => itensDaCelula(l[c] ?? ""));
+        grupos.push({ titulo: limpo(titulo), itens: itens.map((texto, i) => postIt(`${id()}-${i}`, texto)) });
+      });
+    }
   }
   if (grupos.length) return grupos;
-  const sub = secoes(secao.corpo, 3);
-  if (sub.length) return sub.map((s, g) => ({ titulo: s.titulo, itens: textosEmOrdem(s.corpo).map((t, i) => postIt(`${prefixo}-${g}-${i}`, t)) }));
   return [{ titulo: secao.titulo, itens: textosEmOrdem(secao.corpo).map((t, i) => postIt(`${prefixo}-0-${i}`, t)) }];
 }
 
@@ -142,7 +152,7 @@ function grupoPorLinha(secao: Secao | null, titulo: string, prefixo: string): Gr
   return [{ titulo, itens: [...textos, ...linhas] }];
 }
 
-function coluna(cabecalho: string[], padrao: RegExp): number {
+export function coluna(cabecalho: string[], padrao: RegExp): number {
   return cabecalho.findIndex((h) => padrao.test(semAcento(h)));
 }
 
@@ -223,7 +233,7 @@ function premissas(secao: Secao | null): Grupo[] {
   return semClasse.itens.length ? [...grupos, semClasse] : grupos;
 }
 
-function corDaConfianca(confianca: string): Cor {
+export function corDaConfianca(confianca: string): Cor {
   const c = semAcento(confianca);
   if (c.startsWith("verde")) return "verde";
   if (c.startsWith("amarel")) return "amarelo";
@@ -238,6 +248,7 @@ export interface CartaoRevisado {
   titulo: string;
   oQueE: string;
   atividade: string;
+  origem: string;
   esforco: string;
   valor: string;
   amor: string;
@@ -246,13 +257,13 @@ export interface CartaoRevisado {
   cor: Cor;
 }
 
-const SECAO_DA_REVISAO = /^(o )?backlog|^(a )?revisao das funcionalidades/;
+export const SECAO_DA_REVISAO = /^(o )?backlog|^(a )?revisao das funcionalidades/;
 
 function cartoesRevisados(secao: Secao | null): CartaoRevisado[] {
   const tabela = secao && tabelas(secao.corpo).find((t) => coluna(t[0], /cartao/) >= 0);
   if (!tabela) return [];
   const [cab, ...linhas] = tabela;
-  const [cC, cA, cQ, cE, cD, cV, cConf, cO] = [/cartao/, /atividade/, /o que e/, /^e$/, /^\$$/, /^♥$/, /confianca/, /^onda/].map((p) => coluna(cab, p));
+  const [cC, cA, cQ, cE, cD, cV, cConf, cO, cOr] = [/cartao/, /atividade/, /o que e/, /^e$/, /^\$$/, /^♥$/, /confianca/, /^onda/, /^origem/].map((p) => coluna(cab, p));
   return linhas.map((l) => {
     const valor = (c: number) => (c >= 0 ? limpo(l[c] ?? "") : "");
     const oQueE = valor(cQ);
@@ -261,6 +272,7 @@ function cartoesRevisados(secao: Secao | null): CartaoRevisado[] {
       titulo: oQueE.split(". ")[0].replace(/\.$/, ""),
       oQueE,
       atividade: valor(cA),
+      origem: valor(cOr),
       esforco: valor(cE),
       valor: valor(cD),
       amor: valor(cV),

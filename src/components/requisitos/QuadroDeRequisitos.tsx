@@ -1,5 +1,6 @@
 // O quadro dos requisitos, no estilo do board da oficina, desenhado com o React Flow. Só de
-// leitura: dá para andar e dar zoom, e um clique no post-it mostra o texto inteiro ao lado.
+// leitura: dá para andar e dar zoom, e um clique no post-it mostra o texto inteiro ao lado, com
+// as referências (a fonte, a origem) clicáveis até o trecho de onde vieram.
 
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -15,6 +16,8 @@ import {
 import "@xyflow/react/dist/style.css";
 import { X } from "lucide-react";
 import type { Frame } from "../../lib/requisitos/quadro";
+import type { Indice } from "../../lib/requisitos/referencias";
+import { TextoComReferencias } from "./Referencias";
 import { layoutDoQuadro, type DadosPostIt } from "./layoutDoQuadro";
 import { COR_DO_POSTIT, TIPOS_DE_NO } from "./nos";
 import { useTemaDaTela } from "../painel/useAjustes";
@@ -28,6 +31,7 @@ export interface Foco {
 interface Props {
   frames: Frame[];
   foco: Foco | null;
+  indice: Indice;
 }
 
 const CORES = {
@@ -35,7 +39,7 @@ const CORES = {
   claro: { frame: "#d4d4d8", pontos: "#d4d4d8", mascara: "rgba(246,246,247,0.72)", fundo: "#ffffff" },
 };
 
-function Quadro({ frames, foco }: Props) {
+function Quadro({ frames, foco, indice }: Props) {
   const { nos, arestas } = useMemo(() => layoutDoQuadro(frames), [frames]);
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>(nos);
   const [escolhido, setEscolhido] = useState<DadosPostIt | null>(null);
@@ -93,7 +97,12 @@ function Quadro({ frames, foco }: Props) {
           <div className="w-full h-1 rounded-full mb-3" style={{ backgroundColor: COR_DO_POSTIT[escolhido.postit.cor] }} />
           <p className="text-sm text-zinc-100 leading-relaxed select-text">{escolhido.postit.texto}</p>
           {escolhido.postit.detalhe && (
-            <p className="mt-3 text-xs text-zinc-400 leading-relaxed whitespace-pre-line select-text">{escolhido.postit.detalhe}</p>
+            <TextoComReferencias
+              key={escolhido.postit.id}
+              texto={escolhido.postit.detalhe}
+              indice={indice}
+              className="mt-3 text-xs text-zinc-400 leading-relaxed"
+            />
           )}
           {escolhido.frame.fonte && <p className="mt-4 text-[10px] font-mono text-zinc-600">{escolhido.frame.fonte}</p>}
         </aside>

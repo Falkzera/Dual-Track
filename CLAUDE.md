@@ -17,7 +17,7 @@ Antes de dizer que terminou, os quatro primeiros passam.
 ## Regras deste repositório
 
 1. **Nada fixo de uma onda, de uma história ou de uma pasta.** A onda vem do diário (`coverage/onda-<N>/`), as histórias vêm do mapa e os arquivos vêm do git. Dado de exemplo da Onda 30 só existe no modo navegador e nos testes.
-2. **O painel só lê o repositório observado.** Git sempre com `--no-optional-locks`. A aba de leitura rápida passa por `readonly_terminal::validar_comando_somente_leitura`, e qualquer leitura nova que ela aceitar ganha um teste dos dois lados (o que passa e o que é barrado). Escrever no repositório observado só pelo terminal integrado, que é da pessoa.
+2. **O painel só lê o repositório observado, com uma exceção.** Git sempre com `--no-optional-locks`. A aba de leitura rápida passa por `readonly_terminal::validar_comando_somente_leitura`, e qualquer leitura nova que ela aceitar ganha um teste dos dois lados (o que passa e o que é barrado). A exceção são os documentos de acompanhamento que o próprio painel lê (o mapa de histórias e o produto): ele grava neles só quando a pessoa salva uma edição na tela, só as linhas que a edição muda e só se o arquivo não mudou desde a leitura. Código, nunca. O resto se escreve só pelo terminal integrado, que é da pessoa.
 3. **Todo comando do Tauri que toca disco, git ou processo é `#[tauri::command(async)]`.** Sem isso ele roda na thread principal e congela a janela.
 4. **Polling nunca empilha.** Toda leitura periódica na tela tem a guarda de "já estou lendo".
 5. **A tela não inventa estado.** Cenário aprovado é o que o diário diz que passou. O que não se sabe aparece como pendente, desconhecido ou "conferir na mão", nunca como verde.

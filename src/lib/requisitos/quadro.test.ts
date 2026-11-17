@@ -238,3 +238,46 @@ describe("o contexto do agente vem do produto", () => {
     expect(contextoDoProduto(null)).toEqual({ visao: "", paraQuem: "" });
   });
 });
+
+// A matriz CSD do formato real: uma subseção por quadrante, cada uma com a tabela de rótulo
+// (C1, S1, D1) e o texto, e a fonte numa coluna à parte.
+const PRODUTO_CSD = {
+  arquivo: "docs/produto.md",
+  texto: `## Matriz CSD
+
+### Certezas
+
+| | Certeza | Fonte |
+|---|---|---|
+| C1 | O dono quer treinar aberturas num formato de jogo | Briefing; F1b |
+| C2 | É web, no computador e no celular | Briefing; F8 |
+
+### Suposições (viram premissas)
+
+| | Suposição |
+|---|---|
+| S1 | Treinar abertura como arcade faz a pessoa voltar |
+
+### Dúvidas
+
+| | Dúvida | Estado |
+|---|---|---|
+| D1 | Para quem é, grátis ou pago | Respondida (F7) |
+
+### Dúvidas da solução
+
+- O que acontece no erro?
+`,
+};
+
+describe("a matriz CSD com a coluna de rótulo", () => {
+  it("dado a tabela | | Certeza | Fonte |, então cada linha é um cartão com o rótulo e a fonte no detalhe, e não uma coluna solta", () => {
+    const csd = frame(montarQuadro(PRODUTO_CSD, null), "01");
+    expect(csd.grupos.map((g) => g.titulo)).toEqual(["Certeza", "Suposição", "Dúvida", "Dúvidas da solução"]);
+    const certezas = csd.grupos[0].itens;
+    expect(certezas.map((i) => i.texto)).toEqual(["C1 O dono quer treinar aberturas num formato de jogo", "C2 É web, no computador e no celular"]);
+    expect(certezas[0].detalhe).toBe("Fonte: Briefing; F1b");
+    expect(textos(csd, "Dúvida")).toEqual(["D1 Para quem é, grátis ou pago"]);
+    expect(textos(csd, "Dúvidas da solução")).toEqual(["O que acontece no erro?"]);
+  });
+});

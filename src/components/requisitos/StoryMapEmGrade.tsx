@@ -1,7 +1,8 @@
 // O story map do mapa de histórias em tela cheia: as atividades em cima, da esquerda para a
 // direita, e uma fatia (onda) por linha, com o nome dela numa faixa por cima. O cartão que está
 // na revisão das funcionalidades traz o esforço (E), o valor de negócio ($) e o valor para quem
-// usa (♥), com a cor da confiança. Rola para o lado quando as atividades não cabem.
+// usa (♥), com a cor da confiança, e abre o detalhe no clique. Rola para o lado quando as
+// atividades não cabem.
 
 import type { CartaoRevisado, StoryMap } from "../../lib/requisitos/quadro";
 import { COR_DO_POSTIT } from "./nos";
@@ -10,6 +11,7 @@ interface Props {
   storyMap: StoryMap | null;
   revisao: Map<string, CartaoRevisado>;
   arquivo: string | null;
+  onAbrirCartao: (codigo: string) => void;
 }
 
 const CONFIANCA = [
@@ -18,14 +20,18 @@ const CONFIANCA = [
   { cor: COR_DO_POSTIT.vermelho, rotulo: "incerteza grande" },
 ];
 
-function Cartao({ texto, revisado }: { texto: string; revisado: CartaoRevisado | undefined }) {
-  const dica = revisado
-    ? `${revisado.codigo} · ${revisado.oQueE}\nEsforço ${revisado.esforco} · valor de negócio ${revisado.valor} · para quem usa ${revisado.amor}\nConfiança: ${revisado.confianca}`
-    : texto;
+function Cartao({ texto, revisado, onAbrir }: { texto: string; revisado: CartaoRevisado | undefined; onAbrir: () => void }) {
+  const dica = revisado ? `${revisado.codigo} · ${revisado.oQueE}\nClique para ver tudo e editar` : texto;
   return (
     <div
       title={dica}
-      className="rounded-[3px] px-2 py-1.5 text-[11px] leading-snug text-[#1d1d24]"
+      role={revisado ? "button" : undefined}
+      tabIndex={revisado ? 0 : undefined}
+      onClick={revisado ? onAbrir : undefined}
+      onKeyDown={revisado ? (e) => e.key === "Enter" && onAbrir() : undefined}
+      className={`rounded-[3px] px-2 py-1.5 text-[11px] leading-snug text-[#1d1d24] ${
+        revisado ? "cursor-pointer transition hover:brightness-95 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-400" : ""
+      }`}
       style={{ backgroundColor: COR_DO_POSTIT[revisado?.cor ?? "rosa"] }}
     >
       {texto}
@@ -40,7 +46,7 @@ function Cartao({ texto, revisado }: { texto: string; revisado: CartaoRevisado |
   );
 }
 
-export function StoryMapEmGrade({ storyMap, revisao, arquivo }: Props) {
+export function StoryMapEmGrade({ storyMap, revisao, arquivo, onAbrirCartao }: Props) {
   if (!storyMap) {
     return (
       <div className="flex-1 p-6 text-xs text-zinc-400">
@@ -60,7 +66,7 @@ export function StoryMapEmGrade({ storyMap, revisao, arquivo }: Props) {
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
             <span>
               Em cada cartão: <b className="font-mono text-zinc-300">E</b> o esforço, <b className="font-mono text-zinc-300">$</b> o valor
-              de negócio e <b className="font-mono text-zinc-300">♥</b> o valor para quem usa. A cor é a confiança:
+              de negócio e <b className="font-mono text-zinc-300">♥</b> o valor para quem usa. A cor é a confiança, e o clique abre o cartão:
             </span>
             {CONFIANCA.map((c) => (
               <span key={c.rotulo} className="flex items-center gap-1">
@@ -97,9 +103,10 @@ export function StoryMapEmGrade({ storyMap, revisao, arquivo }: Props) {
                 {fatia.celulas.map((itens, c) => (
                   <td key={c} className="align-top rounded-md bg-painel p-1.5">
                     <div className="space-y-1.5 min-h-[28px]">
-                      {itens.map((t) => (
-                        <Cartao key={t} texto={t} revisado={revisao.get(/^C\d+/.exec(t)?.[0] ?? "")} />
-                      ))}
+                      {itens.map((t) => {
+                        const codigo = /^C\d+/.exec(t)?.[0] ?? "";
+                        return <Cartao key={t} texto={t} revisado={revisao.get(codigo)} onAbrir={() => onAbrirCartao(codigo)} />;
+                      })}
                     </div>
                   </td>
                 ))}
