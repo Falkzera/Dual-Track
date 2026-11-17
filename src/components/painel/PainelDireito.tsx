@@ -2,6 +2,7 @@
 // e o arquivo aberto ao lado do palco.
 
 import React from "react";
+import { X } from "lucide-react";
 import type { UserStoryCard } from "../../types";
 import type { CenterStageMode, RightPaneMode } from "./tipos";
 
@@ -17,6 +18,7 @@ interface Props {
   syncedStories: UserStoryCard[];
   setSelectedStoryCode: (c: string) => void;
   inspectedFilePath: string;
+  onFechar: () => void;
   visor: React.ReactNode;
   inspetor: React.ReactNode;
 }
@@ -33,6 +35,7 @@ export function PainelDireito({
   syncedStories,
   setSelectedStoryCode,
   inspectedFilePath,
+  onFechar,
   visor,
   inspetor,
 }: Props) {
@@ -46,23 +49,23 @@ export function PainelDireito({
         className={`w-1 cursor-col-resize shrink-0 transition-colors ${
           draggingDivider === "right"
             ? "bg-indigo-500"
-            : "bg-[#181b24] hover:bg-indigo-500/60"
+            : "bg-elevado hover:bg-indigo-500/60"
         }`}
       />
 
       <aside
         style={{ width: `${rightWidth}px` }}
-        className="bg-[#0e1015] flex flex-col shrink-0 overflow-hidden"
+        className="bg-fundo flex flex-col shrink-0 overflow-hidden"
       >
         {/* Header limpo do Painel Direito: alterna entre História e Split de Código */}
-        <div className="h-8 px-3 border-b border-[#181b24] flex items-center justify-between gap-2 shrink-0">
+        <div className="h-8 px-3 border-b border-borda flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={() => setRightMode("historia")}
               className={`px-2 py-0.5 rounded text-[11px] font-medium cursor-pointer transition ${
                 effectiveRightMode === "historia"
-                  ? "bg-[#1f2432] text-white"
+                  ? "bg-ativo text-zinc-50"
                   : "text-zinc-400 hover:text-zinc-200"
               }`}
             >
@@ -76,7 +79,7 @@ export function PainelDireito({
                 onClick={() => setRightMode("codigo_split")}
                 className={`px-2 py-0.5 rounded text-[11px] font-medium flex items-center gap-1.5 cursor-pointer transition ${
                   effectiveRightMode === "codigo_split"
-                    ? "bg-[#1f2432] text-emerald-300"
+                    ? "bg-ativo text-emerald-300"
                     : "text-zinc-400 hover:text-zinc-200"
                 }`}
               >
@@ -89,7 +92,7 @@ export function PainelDireito({
           </div>
 
           {/* Seletor rápido das histórias da onda */}
-          <div className="flex items-center gap-1 overflow-x-auto max-w-[45%]">
+          <div className="flex items-center gap-1 overflow-x-auto max-w-[45%] ml-auto">
             {syncedStories.map((st) => {
               const shortId = st.code.split(" ")[0];
               const isSel = selectedStory?.code === st.code;
@@ -112,6 +115,14 @@ export function PainelDireito({
               );
             })}
           </div>
+          <button
+            type="button"
+            onClick={onFechar}
+            title="Fechar (⌘J)"
+            className="p-1 rounded text-zinc-500 hover:text-zinc-200 hover:bg-elevado cursor-pointer shrink-0"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
         </div>
 
         {/* CONTEÚDO A: EDITOR EM SPLIT LATERAL (Quando o centro está no Kanban/Voz/Escopo) */}

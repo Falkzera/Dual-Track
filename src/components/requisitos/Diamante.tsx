@@ -56,7 +56,7 @@ export function Diamante({ frames, produto, mapa, onAbrirFrame }: Props) {
 
         <div className="grid grid-cols-4 gap-3 mt-4">
           {FASES.map((fase) => (
-            <section key={fase.id} className="rounded-lg border border-[#1d222e] bg-[#0f1117] p-3">
+            <section key={fase.id} className="rounded-lg border border-borda bg-painel p-3">
               <div className="flex items-center gap-2 mb-1">
                 <span className="w-2 h-2 rounded-full" style={{ backgroundColor: COR_DA_FASE[fase.id] }} />
                 <h3 className="text-sm font-semibold text-zinc-100">{fase.titulo}</h3>
@@ -71,7 +71,7 @@ export function Diamante({ frames, produto, mapa, onAbrirFrame }: Props) {
                       type="button"
                       onClick={() => onAbrirFrame(f.id)}
                       title={f.aviso || f.fonte}
-                      className="w-full text-left px-2.5 py-2 rounded-md border border-[#222735] bg-[#141720] hover:border-[#343b50] cursor-pointer transition"
+                      className="w-full text-left px-2.5 py-2 rounded-md border border-borda-forte bg-elevado hover:border-borda-forte cursor-pointer transition"
                     >
                       <div className="text-xs text-zinc-200">{f.titulo}</div>
                       <div className={`text-[10px] font-mono mt-0.5 ${f.vazio ? "text-zinc-500" : f.aviso ? "text-amber-300/80" : "text-emerald-400"}`}>

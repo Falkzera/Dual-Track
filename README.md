@@ -6,9 +6,9 @@ Aplicativo de desktop local (Tauri v2, Rust e React) para acompanhar o desenvolv
 
 O painel lê repositórios git e as worktrees deles, só lendo.
 
-- As sessões do Claude Code abertas na máquina aparecem sozinhas na lateral, em qualquer projeto, sem configurar nada. O painel lê o registro que o próprio Claude Code grava de cada sessão (a pasta, o estado e a conversa). Um clique na sessão leva o painel inteiro para a pasta dela, e o projeto dela entra na lista do topo.
+- As sessões do Claude Code abertas na máquina aparecem sozinhas na aba Sessões, em qualquer projeto, sem configurar nada. O painel lê o registro que o próprio Claude Code grava de cada sessão (a pasta, o estado e a conversa). Um clique na sessão leva o painel inteiro para a pasta dela, e o projeto dela entra na lista do topo.
 - O repositório padrão é o produto de teste (o Falcão Questões). Outro repositório entra pela variável `DUAL_TRACK_REPO`, ou só abrindo o Claude nele.
-- A pasta lida é escolhida no topo da tela ou na lista de sessões. Na primeira vez, a sugerida é a que tem o diário de onda mais recente.
+- A pasta lida é escolhida no topo da tela ou num cartão de sessão. Na primeira vez, a sugerida é a que tem o diário de onda mais recente.
 - A onda vem do diário do workflow, `coverage/onda-<N>/`, onde cada passo grava `<história>-<n>-<papel>.inicio` (o commit em que começou) e `.json` (o que devolveu). A onda fecha com `final` e `fechamento` (este com o PR).
 - As histórias vêm do mapa (`docs/02-mapa-de-historias.md` ou `docs/mapa-de-historias.md`), nos cabeçalhos `### <onda>.<n> Título (Cxx)` ou `### H<onda>.<n> · Título (Cxx)`, com tarefas `- [ ]`/`- [x]` e cenários `- **Dado** ...` ou num bloco gherkin com `Cenário:`.
 - Os arquivos de cada história vêm do git, entre o commit em que ela começou e o último que ela gravou.
@@ -39,11 +39,12 @@ O topo troca entre duas visões do mesmo projeto.
 
 **Desenvolvimento**, lida do git, do diário da onda e das sessões do Claude:
 
-- **Sessões**: o que cada sessão do Claude está fazendo na pasta lida, se trabalhando, esperando você ou parada, com o seu último pedido, a última fala do Claude, as ações recentes e os arquivos que ela escreveu (um clique abre o diff). Quando duas sessões rodam na mesma pasta, os arquivos de cada uma vêm da conversa dela, porque o git não sabe quem escreveu o quê.
+- **Sessões**: um cartão por sessão do Claude aberta na máquina, agrupado por projeto, com o estado (trabalhando, esperando você ou parada), do que ela trata, o seu último pedido e a árvore de quem está trabalhando: o agente principal e os subagentes e agentes de workflow que ele lançou, cada um com o passo em que está. Um clique leva o painel para a pasta da sessão e abre ao lado o detalhe dela: o seu último pedido, a última fala do Claude, as ações recentes e os arquivos que ela escreveu (um clique abre o diff). Quando duas sessões rodam na mesma pasta, os arquivos de cada uma vêm da conversa dela, porque o git não sabe quem escreveu o quê.
 - **Kanban do projeto** com seis colunas: fila, teste (vermelho), construção, revisão e conserto, validação humana (PR aberto) e feita (PR na main). Entram as histórias da onda de cada worktree do repositório, com o nome da worktree no cartão, e na fila os cartões das ondas que o mapa marca como "agora" ou "em seguida" (a seção As ondas por tema) ou, sem ela, os das ondas ainda não feitas da tabela de As ondas. Um clique leva o painel para a pasta do cartão. O inspetor da história mostra tarefas, cenários com o estado que o diário registrou e os commits.
 - **Testes e OrbStack**: as VMs e os contêineres do OrbStack, os testes rodando agora na worktree, os logs que o Claude Code deixou no scratchpad dela e os comandos e cenários do diário.
-- **Código**: o arquivo, o diff ou o commit que o agente mexeu, seguindo o último arquivo gravado.
+- **Código**: a árvore dos arquivos da onda e dos documentos, e o arquivo, o diff ou o commit que o agente mexeu, seguindo o último arquivo gravado.
 
+- **Ajustes** (a engrenagem no topo): o tema claro, escuro ou como o macOS, a notificação e o som dela, e os atalhos de teclado.
 - **O aviso**: com o app aberto, mesmo escondido, a sessão que passa a esperar você (uma permissão, uma resposta) ou que termina um trabalho manda uma notificação do macOS. O ícone do Dock e o título da janela contam as sessões que esperam, e o sino no topo leva à mais recente. As regras de quando avisar foram adaptadas do vAgents (ver `TERCEIROS.md`).
 - **Terminal** (gaveta de baixo): um PTY com o shell de login, aberto na worktree. O botão "Claude com contexto" grava o `<project_context>` da história e abre `claude --append-system-prompt-file <arquivo>`. A aba "Leitura rápida" roda só comandos de leitura (git status, log, diff, ls, grep...).
 - **Limites do agente** (gaveta de baixo): o que o agente não faz nesta máquina. Toda regra entra no contexto, e com `[bloqueia: termos]` também barra comandos da leitura rápida.

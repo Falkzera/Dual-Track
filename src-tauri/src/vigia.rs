@@ -6,22 +6,30 @@
 
 use crate::avisos::{Aviso, Avisos, Vista};
 use crate::sessoes::{self, Registro};
+use crate::subagentes;
 use crate::telemetry::agora;
 use crate::workflows;
-use serde_json::Value;
-use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Manager};
 use tauri_plugin_notification::NotificationExt;
 
 const INTERVALO: Duration = Duration::from_secs(2);
-/// O agente que não mexe na conversa há mais que isso parou, mesmo sem dizer que terminou.
-const AGENTE_VIVO_S: u64 = 30 * 60;
 const TITULO: &str = "Dual-Track Studio";
 /// Esperando há mais que isso, a sessão ficou quieta e sai do Dock e do título (a mesma conta
 /// da lista da tela, que a recolhe).
 const QUIETA_MS: i64 = 60 * 60 * 1000;
+
+/// Os ajustes da tela: mandar a notificação do sistema e, com ela, o som. O Dock e o título
+/// contam as sessões que esperam de qualquer jeito.
+static AVISAR: AtomicBool = AtomicBool::new(true);
+static COM_SOM: AtomicBool = AtomicBool::new(true);
+
+pub fn ajustar_avisos(avisar: bool, som: bool) {
+    AVISAR.store(avisar, Ordering::Relaxed);
+    COM_SOM.store(som, Ordering::Relaxed);
+}
 
 /// A sessão que espera você agora: a quieta há mais de 1 h foi esquecida aberta.
 fn espera_agora(v: &Vista, agora_ms: i64) -> bool {
@@ -45,46 +53,9 @@ fn vista(r: &Registro) -> Vista {
     }
 }
 
-fn mexido_ha(caminho: &Path, agora: u64) -> Option<u64> {
-    let quando = fs::metadata(caminho)
-        .ok()?
-        .modified()
-        .ok()?
-        .duration_since(UNIX_EPOCH)
-        .ok()?;
-    Some(agora.saturating_sub(quando.as_secs()))
-}
-
-/// Um subagente lançado em segundo plano que ainda não gravou `finished` e mexeu na conversa
-/// há pouco. O `.meta.json` só é aberto quando a conversa dele é recente: a pasta de uma
-/// sessão longa tem centenas deles.
+/// Um subagente lançado em segundo plano que ainda roda (ver `subagentes.rs`).
 pub fn subagente_em_segundo_plano(pasta: &Path, agora: u64) -> bool {
-    let Ok(entradas) = fs::read_dir(pasta) else {
-        return false;
-    };
-    entradas.flatten().any(|entrada| {
-        let caminho = entrada.path();
-        let Some(base) = caminho
-            .file_name()
-            .and_then(|n| n.to_str())
-            .and_then(|n| n.strip_suffix(".meta.json"))
-        else {
-            return false;
-        };
-        if !mexido_ha(&pasta.join(format!("{base}.jsonl")), agora)
-            .is_some_and(|s| s <= AGENTE_VIVO_S)
-        {
-            return false;
-        }
-        let Some(meta) = fs::read_to_string(&caminho)
-            .ok()
-            .and_then(|t| serde_json::from_str::<Value>(&t).ok())
-        else {
-            return false;
-        };
-        meta.get("requestShape").and_then(Value::as_str) == Some("background")
-            && meta.get("finished").and_then(Value::as_bool) != Some(true)
-    })
+    subagentes::subagentes(pasta, agora).iter().any(|(_, s)| s.running && s.background)
 }
 
 /// A sessão parada ainda tem agente trabalhando: um subagente em segundo plano ou um agente de
@@ -94,8 +65,8 @@ fn agente_rodando(config: &Path, r: &Registro) -> bool {
         return false;
     };
     let agora = agora();
-    let subagentes: PathBuf = conversa.with_extension("").join("subagents");
-    subagente_em_segundo_plano(&subagentes, agora)
+    let pasta_dos_subagentes: PathBuf = conversa.with_extension("").join("subagents");
+    subagente_em_segundo_plano(&pasta_dos_subagentes, agora)
         || workflows::workflows_da_sessao(
             &conversa,
             &sessoes::info_da_pasta(Path::new(&r.cwd)).0,
@@ -106,18 +77,19 @@ fn agente_rodando(config: &Path, r: &Registro) -> bool {
 }
 
 fn notificar(app: &AppHandle, r: &Registro, aviso: &Aviso) {
+    if !AVISAR.load(Ordering::Relaxed) {
+        return;
+    }
     let (raiz, _, _) = sessoes::info_da_pasta(Path::new(&r.cwd));
     let onde = raiz
         .file_name()
         .map(|n| n.to_string_lossy().to_string())
         .unwrap_or_else(|| r.cwd.clone());
-    let _ = app
-        .notification()
-        .builder()
-        .title(onde)
-        .body(&aviso.motivo)
-        .sound("Glass")
-        .show();
+    let mut notificacao = app.notification().builder().title(onde).body(&aviso.motivo);
+    if COM_SOM.load(Ordering::Relaxed) {
+        notificacao = notificacao.sound("Glass");
+    }
+    let _ = notificacao.show();
 }
 
 fn mostrar_esperando(app: &AppHandle, quantas: usize) {
@@ -188,7 +160,7 @@ mod tests {
         assert!(!espera_agora(&esperando(Some(agora - QUIETA_MS - 1)), agora), "esquecida aberta há mais de 1 h");
         assert!(!espera_agora(&Vista { status: "idle".into(), ..Vista::default() }, agora));
     }
-    use std::fs::File;
+    use std::fs::{self, File};
 
     #[test]
     fn so_o_subagente_em_segundo_plano_sem_fim_e_com_conversa_recente_conta_como_rodando() {
@@ -210,7 +182,7 @@ mod tests {
         agente("c", r#"{"requestShape":"background"}"#);
         assert!(subagente_em_segundo_plano(&pasta, agora));
 
-        let antiga = SystemTime::now() - Duration::from_secs(AGENTE_VIVO_S + 60);
+        let antiga = SystemTime::now() - Duration::from_secs(subagentes::VIVO_S + 60);
         File::options()
             .write(true)
             .open(pasta.join("agent-c.jsonl"))

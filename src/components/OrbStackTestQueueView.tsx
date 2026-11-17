@@ -113,11 +113,11 @@ export const OrbStackTestQueueView: React.FC<OrbStackTestQueueViewProps> = ({
   );
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-[#0b0c0f] text-zinc-200 select-none overflow-hidden">
+    <div className="flex-1 flex flex-col min-h-0 bg-fundo text-zinc-200 select-none overflow-hidden">
       {/* =====================================================================
           FAIXA SUPERIOR: VMs DO ORBSTACK & CONTAINERS DE TESTE
          ===================================================================== */}
-      <div className="px-4 py-2.5 bg-[#0e1016] border-b border-[#191d26] flex flex-wrap items-center justify-between gap-3 shrink-0">
+      <div className="px-4 py-2.5 bg-fundo border-b border-borda flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-300 mr-1">
             <Server className="w-3.5 h-3.5 text-indigo-400" />
@@ -138,8 +138,8 @@ export const OrbStackTestQueueView: React.FC<OrbStackTestQueueViewProps> = ({
                 }
                 className={`px-2.5 py-1 rounded-md border text-xs flex items-center gap-2 cursor-pointer transition ${
                   isSel
-                    ? "bg-indigo-600/20 border-indigo-500 text-white"
-                    : "bg-[#13161f] hover:bg-[#191d29] border-[#212634] text-zinc-300"
+                    ? "bg-indigo-600/20 border-indigo-500 text-zinc-50"
+                    : "bg-painel hover:bg-elevado border-borda-forte text-zinc-300"
                 }`}
               >
                 <span
@@ -162,13 +162,13 @@ export const OrbStackTestQueueView: React.FC<OrbStackTestQueueViewProps> = ({
             );
           })}
 
-          <div className="h-4 w-[1px] bg-[#1e2330] mx-1" />
+          <div className="h-4 w-[1px] bg-ativo mx-1" />
 
           {/* Containers de Banco/App usados nos testes */}
           {(snapshot?.containers || []).slice(0, 3).map((c) => (
             <div
               key={c.id}
-              className="px-2 py-1 rounded bg-[#12151d] border border-[#1d2230] flex items-center gap-1.5 text-[11px] font-mono text-zinc-400"
+              className="px-2 py-1 rounded bg-painel border border-borda flex items-center gap-1.5 text-[11px] font-mono text-zinc-400"
               title={`${c.image} — ${c.status}`}
             >
               <Database className="w-3 h-3 text-emerald-400 shrink-0" />
@@ -180,7 +180,7 @@ export const OrbStackTestQueueView: React.FC<OrbStackTestQueueViewProps> = ({
         <button
           type="button"
           onClick={refreshData}
-          className="px-2 py-1 rounded bg-[#141720] hover:bg-[#1b202c] border border-[#222736] text-xs text-zinc-300 flex items-center gap-1.5 cursor-pointer"
+          className="px-2 py-1 rounded bg-elevado hover:bg-ativo border border-borda-forte text-xs text-zinc-300 flex items-center gap-1.5 cursor-pointer"
         >
           <RefreshCw className="w-3 h-3" />
           <span>Atualizar</span>
@@ -189,7 +189,7 @@ export const OrbStackTestQueueView: React.FC<OrbStackTestQueueViewProps> = ({
 
       {/* Se o usuário clicou em uma VM do OrbStack para inspecionar os runners dentro dela */}
       {selectedVm && (
-        <div className="px-4 py-2.5 bg-[#121622] border-b border-indigo-500/30 text-xs">
+        <div className="px-4 py-2.5 bg-painel border-b border-indigo-500/30 text-xs">
           <div className="flex items-center justify-between mb-1.5">
             <div className="flex items-center gap-2">
               <Cpu className="w-3.5 h-3.5 text-indigo-400" />
@@ -201,7 +201,7 @@ export const OrbStackTestQueueView: React.FC<OrbStackTestQueueViewProps> = ({
             <button
               type="button"
               onClick={() => setSelectedVmName(null)}
-              className="text-[11px] text-zinc-400 hover:text-white cursor-pointer"
+              className="text-[11px] text-zinc-400 hover:text-zinc-50 cursor-pointer"
             >
               Fechar detalhe da VM ✕
             </button>
@@ -211,7 +211,7 @@ export const OrbStackTestQueueView: React.FC<OrbStackTestQueueViewProps> = ({
               selectedVm.active_processes.map((proc, idx) => (
                 <div
                   key={idx}
-                  className="px-2 py-1 rounded bg-[#0c0e14] border border-[#1d2332] truncate"
+                  className="px-2 py-1 rounded bg-fundo border border-borda truncate"
                 >
                   {proc}
                 </div>
@@ -230,8 +230,8 @@ export const OrbStackTestQueueView: React.FC<OrbStackTestQueueViewProps> = ({
          ===================================================================== */}
       <div className="flex-1 grid grid-cols-12 min-h-0 overflow-hidden">
         {/* COLUNA ESQUERDA (5 cols): FILA VERTICAL COM SPINNER */}
-        <div className="col-span-5 border-r border-[#181b24] bg-[#0d0f14] flex flex-col min-h-0 overflow-hidden">
-          <div className="px-3 py-2 border-b border-[#181b24] flex items-center justify-between gap-2 shrink-0">
+        <div className="col-span-5 border-r border-borda bg-fundo flex flex-col min-h-0 overflow-hidden">
+          <div className="px-3 py-2 border-b border-borda flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-1">
               {[
                 {
@@ -251,7 +251,7 @@ export const OrbStackTestQueueView: React.FC<OrbStackTestQueueViewProps> = ({
                   onClick={() => setFilterMode(f.id as typeof filterMode)}
                   className={`px-2 py-0.5 rounded text-[11px] font-medium cursor-pointer transition ${
                     filterMode === f.id
-                      ? "bg-[#1f2433] text-white"
+                      ? "bg-ativo text-zinc-50"
                       : "text-zinc-400 hover:text-zinc-200"
                   }`}
                 >
@@ -261,7 +261,7 @@ export const OrbStackTestQueueView: React.FC<OrbStackTestQueueViewProps> = ({
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto divide-y divide-[#151821]">
+          <div className="flex-1 overflow-y-auto divide-y divide-borda">
             {filteredQueue.map((item) => {
               const isSelected = selectedRun?.id === item.id;
               const isRunning = item.status === "RUNNING";
@@ -275,8 +275,8 @@ export const OrbStackTestQueueView: React.FC<OrbStackTestQueueViewProps> = ({
                   onClick={() => setSelectedRunId(item.id)}
                   className={`w-full text-left p-3 transition cursor-pointer flex items-start gap-2.5 ${
                     isSelected
-                      ? "bg-[#161b26] border-l-2 border-l-indigo-500"
-                      : "hover:bg-[#12151e]"
+                      ? "bg-elevado border-l-2 border-l-indigo-500"
+                      : "hover:bg-painel"
                   }`}
                 >
                   {/* Ícone de Status: Spinner animado quando RUNNING! */}
@@ -294,7 +294,7 @@ export const OrbStackTestQueueView: React.FC<OrbStackTestQueueViewProps> = ({
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="font-mono text-[10px] px-1.5 py-0.2 rounded bg-[#131722] border border-[#222838] text-indigo-300">
+                      <span className="font-mono text-[10px] px-1.5 py-0.2 rounded bg-painel border border-borda-forte text-indigo-300">
                         {item.source_step}
                       </span>
                       <span className="font-mono text-[10px] text-zinc-500 shrink-0">
@@ -335,10 +335,10 @@ export const OrbStackTestQueueView: React.FC<OrbStackTestQueueViewProps> = ({
         </div>
 
         {/* COLUNA DIREITA (7 cols): DETALHAMENTO COMPLETO DO TESTE SELECIONADO */}
-        <div className="col-span-7 flex flex-col min-h-0 bg-[#0b0c0f] overflow-hidden">
+        <div className="col-span-7 flex flex-col min-h-0 bg-fundo overflow-hidden">
           {selectedRun ? (
             <>
-              <div className="p-3.5 border-b border-[#181b24] bg-[#0f1219] space-y-2 shrink-0">
+              <div className="p-3.5 border-b border-borda bg-painel space-y-2 shrink-0">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
                     {selectedRun.status === "RUNNING" ? (
@@ -355,12 +355,12 @@ export const OrbStackTestQueueView: React.FC<OrbStackTestQueueViewProps> = ({
                     </h3>
                   </div>
 
-                  <span className="px-2 py-0.5 rounded font-mono text-[11px] bg-[#161a24] border border-[#242a3a] text-emerald-300 shrink-0">
+                  <span className="px-2 py-0.5 rounded font-mono text-[11px] bg-elevado border border-borda-forte text-emerald-300 shrink-0">
                     {selectedRun.summary_badge}
                   </span>
                 </div>
 
-                <div className="p-2 rounded bg-[#0b0d12] border border-[#191d28] font-mono text-[11px] text-zinc-300 overflow-x-auto whitespace-nowrap">
+                <div className="p-2 rounded bg-fundo border border-borda font-mono text-[11px] text-zinc-300 overflow-x-auto whitespace-nowrap">
                   $ {selectedRun.command}
                 </div>
 
@@ -372,7 +372,7 @@ export const OrbStackTestQueueView: React.FC<OrbStackTestQueueViewProps> = ({
                       className={`px-2.5 py-1 rounded text-xs font-medium flex items-center gap-1.5 cursor-pointer transition ${
                         detailTab === "cases"
                           ? "bg-indigo-600 text-white"
-                          : "text-zinc-400 hover:text-zinc-200 bg-[#141821]"
+                          : "text-zinc-400 hover:text-zinc-200 bg-elevado"
                       }`}
                     >
                       <Layers className="w-3.5 h-3.5" />
@@ -387,7 +387,7 @@ export const OrbStackTestQueueView: React.FC<OrbStackTestQueueViewProps> = ({
                       className={`px-2.5 py-1 rounded text-xs font-medium flex items-center gap-1.5 cursor-pointer transition ${
                         detailTab === "raw"
                           ? "bg-indigo-600 text-white"
-                          : "text-zinc-400 hover:text-zinc-200 bg-[#141821]"
+                          : "text-zinc-400 hover:text-zinc-200 bg-elevado"
                       }`}
                     >
                       <Terminal className="w-3.5 h-3.5" />
@@ -415,7 +415,7 @@ export const OrbStackTestQueueView: React.FC<OrbStackTestQueueViewProps> = ({
                     return (
                       <div
                         key={i}
-                        className="p-2.5 rounded-md bg-[#11141c] border border-[#1c212e] hover:border-[#293042] flex items-start justify-between gap-3 transition"
+                        className="p-2.5 rounded-md bg-painel border border-borda hover:border-borda-forte flex items-start justify-between gap-3 transition"
                       >
                         <div className="flex items-start gap-2.5 min-w-0">
                           {isSubRunning ? (
@@ -433,7 +433,7 @@ export const OrbStackTestQueueView: React.FC<OrbStackTestQueueViewProps> = ({
                               <span className="font-mono text-[10px] text-indigo-400 font-semibold">
                                 {sub.index_label}
                               </span>
-                              <span className="px-1.5 py-0.2 rounded bg-[#181c28] text-zinc-300 font-mono text-[10px]">
+                              <span className="px-1.5 py-0.2 rounded bg-elevado text-zinc-300 font-mono text-[10px]">
                                 {sub.suite_or_project}
                               </span>
                               <span className="font-mono text-[10px] text-zinc-500">
@@ -456,7 +456,7 @@ export const OrbStackTestQueueView: React.FC<OrbStackTestQueueViewProps> = ({
                                   : `apps/web/${cleanPath}`
                               )
                             }
-                            className="px-2 py-1 rounded bg-[#171b26] hover:bg-[#202636] border border-[#252c3e] text-[10px] font-mono text-indigo-300 flex items-center gap-1 shrink-0 cursor-pointer"
+                            className="px-2 py-1 rounded bg-elevado hover:bg-ativo border border-borda-forte text-[10px] font-mono text-indigo-300 flex items-center gap-1 shrink-0 cursor-pointer"
                             title="Abrir arquivo de teste no Editor Dracula"
                           >
                             <FileCode2 className="w-3 h-3" />
@@ -470,7 +470,7 @@ export const OrbStackTestQueueView: React.FC<OrbStackTestQueueViewProps> = ({
               ) : (
                 /* ABA 2: LOG BRUTO DA EXECUÇÃO */
                 <div className="flex-1 overflow-auto p-3">
-                  <pre className="p-3 rounded-lg bg-[#0d1017] border border-[#1b202c] font-mono text-xs text-zinc-300 whitespace-pre-wrap leading-relaxed select-text">
+                  <pre className="p-3 rounded-lg bg-fundo border border-borda font-mono text-xs text-zinc-300 whitespace-pre-wrap leading-relaxed select-text">
                     {selectedRun.raw_output}
                   </pre>
                 </div>

@@ -1,13 +1,76 @@
 @import "tailwindcss";
 
+/* As cores da tela que trocam com o tema. O fundo e a borda vêm destas variáveis; o texto vem da
+   escala zinc, que o tema claro inverte (o zinc-200, texto claro no escuro, vira quase preto). */
+@theme inline {
+  --color-fundo: var(--fundo);
+  --color-painel: var(--painel);
+  --color-elevado: var(--elevado);
+  --color-ativo: var(--ativo);
+  --color-borda: var(--borda);
+  --color-borda-forte: var(--borda-forte);
+}
+
+:root {
+  color-scheme: dark;
+  --fundo: #0b0c0f;
+  --painel: #101218;
+  --elevado: #161920;
+  --ativo: #1f2432;
+  --borda: #1c2029;
+  --borda-forte: #262b38;
+}
+
+:root[data-tema="claro"] {
+  color-scheme: light;
+  --fundo: #f6f6f7;
+  --painel: #ffffff;
+  --elevado: #f0f0f2;
+  --ativo: #e4e6ec;
+  --borda: #e4e4e7;
+  --borda-forte: #d4d4d8;
+
+  --color-zinc-50: oklch(14.1% 0.005 285.823);
+  --color-zinc-100: oklch(21% 0.006 285.885);
+  --color-zinc-200: oklch(27.4% 0.006 286.033);
+  --color-zinc-300: oklch(37% 0.013 285.805);
+  --color-zinc-400: oklch(44.2% 0.017 285.786);
+  --color-zinc-500: oklch(55.2% 0.016 285.938);
+  --color-zinc-600: oklch(70.5% 0.015 286.067);
+  --color-zinc-700: oklch(87.1% 0.006 286.286);
+  --color-zinc-800: oklch(92% 0.004 286.32);
+  --color-zinc-900: oklch(96.7% 0.001 286.375);
+  --color-zinc-950: oklch(98.5% 0 0);
+
+  /* Os tons claros das cores, feitos para texto no escuro, escurecem. */
+  --color-emerald-100: oklch(37.8% 0.077 168.94);
+  --color-emerald-200: oklch(43.2% 0.095 166.913);
+  --color-emerald-300: oklch(50.8% 0.118 165.612);
+  --color-emerald-400: oklch(59.6% 0.145 163.225);
+  --color-amber-100: oklch(41.4% 0.112 45.904);
+  --color-amber-200: oklch(47.3% 0.137 46.201);
+  --color-amber-300: oklch(55.5% 0.163 48.998);
+  --color-amber-400: oklch(66.6% 0.179 58.318);
+  --color-indigo-200: oklch(39.8% 0.195 277.366);
+  --color-indigo-300: oklch(45.7% 0.24 277.023);
+  --color-indigo-400: oklch(51.1% 0.262 276.966);
+  --color-indigo-950: oklch(96.2% 0.018 272.314);
+  --color-rose-200: oklch(45.5% 0.188 13.697);
+  --color-rose-300: oklch(51.4% 0.222 16.935);
+  --color-rose-400: oklch(58.6% 0.253 17.585);
+  --color-sky-300: oklch(50% 0.134 242.749);
+  --color-sky-400: oklch(58.8% 0.158 241.966);
+  --color-red-400: oklch(57.7% 0.245 27.325);
+}
+
 @layer base {
   html,
   body,
   #root {
     height: 100%;
     overflow: hidden;
-    background-color: #0b0c0f;
-    color: #e4e4e7;
+    background-color: var(--fundo);
+    color: var(--color-zinc-200);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     user-select: none;

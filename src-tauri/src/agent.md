@@ -8,7 +8,8 @@ Os comandos que a tela chama ficam em `lib.rs`, todos com `#[tauri::command(asyn
 | `worktree.rs` | Qual pasta ler: a escolhida na tela, desde que seja uma worktree do repositório padrão (`DUAL_TRACK_REPO`) ou de um repositório com sessão do Claude aberta; sem escolha, a de diário mais recente |
 | `sessoes.rs` | As sessões do Claude Code abertas na máquina, em qualquer projeto, pelo registro que o próprio Claude Code grava de cada uma (`sessions/<pid>.json` na pasta de config) e pelas pastas de config dos processos `claude` abertos |
 | `avisos.rs` | Quando avisar: a sessão que passa a esperar você e a que termina depois de 15 s ou mais de trabalho (parada sem agente em segundo plano por 8 s seguidos, para não cair no intervalo entre duas fases do workflow), sem repetir antes de 30 s e sem avisar o que já esperava ao abrir. Adaptado do vAgents (ver `TERCEIROS.md`) |
-| `vigia.rs` | A linha que lê o registro das sessões a cada 2 s, com a janela à vista ou não, e manda a notificação do sistema, o número no ícone do Dock e o do título da janela. Só olha os agentes em segundo plano da sessão parada que vinha trabalhando |
+| `vigia.rs` | A linha que lê o registro das sessões a cada 2 s, com a janela à vista ou não, e manda a notificação do sistema, o número no ícone do Dock e o do título da janela. A notificação e o som obedecem aos ajustes da tela (`set_avisos_command`). Só olha os agentes em segundo plano da sessão parada que vinha trabalhando |
+| `subagentes.rs` | Os subagentes de cada sessão (`<conversa>/subagents/agent-*.meta.json` e o fim do `.jsonl`): tipo, descrição, se roda e o passo atual. Só os que mexeram na última hora são abertos |
 | `transcricao.rs` | A conversa de cada sessão, lida aos pedaços: título, último pedido, última fala, ações recentes, arquivos escritos e PRs |
 | `workflows.rs` | Os workflows em segundo plano de cada sessão: o jornal diz que agente começou, terminou ou falhou, e a conversa de cada agente diz o que ele está fazendo |
 | `conflitos.rs` | Os arquivos que mais de uma worktree do mesmo repositório está mudando, com o teste de merge que diz quando o conflito é certo |
@@ -41,5 +42,6 @@ Os comandos que a tela chama ficam em `lib.rs`, todos com `#[tauri::command(asyn
 ## Decisões recentes
 
 - 2026-11-13: o backend deixou de ser fixo na Onda 30 e no `sessao-tatil`; os comandos saíram da thread principal; a aba de leitura passou a recusar o que escreve; entrou o PTY.
+- 2026-11-17: cada sessão passou a trazer os subagentes dela, para a árvore do cartão na aba Sessões; o `vigia.rs` usa a mesma leitura para saber se há agente em segundo plano.
 - 2026-11-16: entrou o aviso das sessões (notificação, Dock e título), com o plugin de notificação do Tauri; o estado "waiting" do Claude Code passou a ser lido como esperando você, com o motivo que ele grava em `waitingFor`.
 - 2026-11-13: o painel passou a achar sozinho as sessões do Claude Code abertas em qualquer projeto, e a lista de pastas ganhou as worktrees dos repositórios delas.

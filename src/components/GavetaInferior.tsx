@@ -82,9 +82,9 @@ export function GavetaInferior({
     // A gaveta fica montada mesmo fechada: fechar não pode matar um Claude rodando no PTY.
     <section
       style={{ height: `${altura}px`, display: aberta ? "flex" : "none" }}
-      className="bg-[#0d0f14] flex-col shrink-0 overflow-hidden"
+      className="bg-fundo flex-col shrink-0 overflow-hidden"
     >
-      <div className="h-8 px-3 border-b border-[#181b24] flex items-center justify-between shrink-0">
+      <div className="h-8 px-3 border-b border-borda flex items-center justify-between shrink-0">
         <div className="flex items-center gap-1">
           {abas.map((item) => (
             <button
@@ -95,7 +95,7 @@ export function GavetaInferior({
                 if (item.id === "terminal") setAtencao(null);
               }}
               className={`px-2.5 py-0.5 rounded text-xs font-medium flex items-center gap-1.5 cursor-pointer transition ${
-                aba === item.id ? "bg-[#1e2330] text-white" : "text-zinc-400 hover:text-zinc-200"
+                aba === item.id ? "bg-ativo text-zinc-50" : "text-zinc-400 hover:text-zinc-200"
               }`}
             >
               {item.icone}
@@ -110,7 +110,7 @@ export function GavetaInferior({
           type="button"
           onClick={onFechar}
           title="Esconde a gaveta (o terminal continua rodando)"
-          className="p-1 rounded hover:bg-[#181c26] text-zinc-500 hover:text-zinc-300 cursor-pointer"
+          className="p-1 rounded hover:bg-elevado text-zinc-500 hover:text-zinc-300 cursor-pointer"
         >
           <X className="w-3.5 h-3.5" />
         </button>
@@ -137,7 +137,7 @@ export function GavetaInferior({
               </div>
             )}
             {historico.map((item) => (
-              <div key={item.id} className="p-2 rounded bg-[#11141c] border border-[#1c202c]">
+              <div key={item.id} className="p-2 rounded bg-painel border border-borda">
                 <div className={`mb-1 flex justify-between ${item.bloqueado ? "text-rose-300" : "text-emerald-400"}`}>
                   <span>$ {item.comando}</span>
                   <span className="text-zinc-500">
@@ -152,13 +152,13 @@ export function GavetaInferior({
               </div>
             ))}
           </div>
-          <form onSubmit={rodarLeitura} className="p-2 border-t border-[#181b24] flex gap-2">
+          <form onSubmit={rodarLeitura} className="p-2 border-t border-borda flex gap-2">
             <input
               type="text"
               value={entrada}
               onChange={(e) => setEntrada(e.target.value)}
               placeholder="Leitura na worktree (ex: git status -s, git log --oneline -n 5)..."
-              className="flex-1 bg-[#13161f] border border-[#232836] rounded px-3 py-1 text-xs font-mono text-zinc-100 focus:outline-none focus:border-indigo-500"
+              className="flex-1 bg-painel border border-borda-forte rounded px-3 py-1 text-xs font-mono text-zinc-100 focus:outline-none focus:border-indigo-500"
             />
             <button
               type="submit"
@@ -175,7 +175,7 @@ export function GavetaInferior({
 
       {aba === "conexao" && (
         <div className="flex-1 overflow-y-auto p-3 text-xs grid grid-cols-1 lg:grid-cols-2 gap-3">
-          <div className="bg-[#11141c] border border-[#1d2230] rounded-md p-3 space-y-1.5">
+          <div className="bg-painel border border-borda rounded-md p-3 space-y-1.5">
             <div className="font-semibold text-emerald-300">Leitura direta da pasta (git e arquivos)</div>
             <p className="text-zinc-400 leading-relaxed">
               O painel lê a worktree pelo Rust, só lendo: o git com <code className="font-mono">--no-optional-locks</code>,
@@ -189,7 +189,7 @@ export function GavetaInferior({
               <div>diário: {foto?.diary_dir || "nenhum nesta worktree"}</div>
             </dl>
           </div>
-          <div className="bg-[#11141c] border border-[#1d2230] rounded-md p-3 space-y-1.5">
+          <div className="bg-painel border border-borda rounded-md p-3 space-y-1.5">
             <div className="font-semibold text-zinc-200">Onda</div>
             <dl className="font-mono text-[11px] text-zinc-300 space-y-0.5">
               <div>onda: {foto?.wave_title || "-"}</div>

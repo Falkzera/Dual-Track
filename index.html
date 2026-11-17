@@ -1,11 +1,19 @@
 <!doctype html>
-<html lang="pt-BR" class="dark">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dual-Track — Orquestrador Local IA-First</title>
+    <title>Dual-Track Studio</title>
+    <!-- O tema guardado entra antes da primeira pintura, sem piscar no outro. -->
+    <script>
+      try {
+        var tema = JSON.parse(localStorage.getItem("dt-ajustes") || "{}").tema || "escuro";
+        if (tema === "sistema") tema = matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";
+        document.documentElement.dataset.tema = tema;
+      } catch (e) {}
+    </script>
   </head>
-  <body class="bg-zinc-950 text-zinc-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200 overflow-hidden">
+  <body class="antialiased overflow-hidden">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

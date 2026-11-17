@@ -129,6 +129,21 @@ export interface SessaoAoVivo {
   pr_urls: string[];
   /** Os workflows em segundo plano da sessão, com os agentes rodando. */
   workflows?: WorkflowAoVivo[];
+  /** Os subagentes que mexeram na última hora, do mais recente para o mais antigo. */
+  subagents?: SubagenteAoVivo[];
+}
+
+/** Um subagente que a sessão lançou. */
+export interface SubagenteAoVivo {
+  id: string;
+  agent_type: string;
+  description: string;
+  depth: number;
+  background: boolean;
+  running: boolean;
+  activity_secs_ago: number | null;
+  /** O passo atual, só de quem roda. */
+  last_action: AcaoDaSessao | null;
 }
 
 export interface AcaoDaSessao {
@@ -208,6 +223,16 @@ export async function listConflicts(repoPath: string | null): Promise<ArquivoEmC
 }
 
 /** As sessões do Claude Code abertas na máquina. No navegador não há como achá-las. */
+/** Liga ou desliga a notificação do sistema e o som dela. */
+export async function setAvisos(avisar: boolean, som: boolean): Promise<void> {
+  if (!isTauriEnvironment()) return;
+  try {
+    await invoke("set_avisos_command", { avisar, som });
+  } catch {
+    // Sem o Rust, não há aviso para ligar.
+  }
+}
+
 export async function listSessions(): Promise<SessaoAoVivo[]> {
   if (!isTauriEnvironment()) return [];
   try {

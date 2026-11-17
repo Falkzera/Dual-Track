@@ -72,6 +72,8 @@ Quem trabalha com várias sessões do Claude ao mesmo tempo, em projetos e workt
 
 **S.6 · Várias abas de terminal.** Uma por sessão ou worktree, para orquestrar as sessões dentro do app (é a A.3).
 
+**Estado em 2026-11-17:** a S.2 entrou como cartões na aba Sessões, com a árvore dos subagentes e dos agentes de workflow (o pai de um subagente lançado por outro ainda não é procurado, e ele fica pendurado no principal). Da S.3 entrou o agrupamento por projeto em grade com rolagem, sem o canvas. Da S.4 entrou o tema claro, na engrenagem de ajustes. Nome, cor e grupo por sessão continuam abertos.
+
 **Estado em 2026-11-16:** S.1 feita no branch `feat/aviso-das-sessoes`. No modo de desenvolvimento, o macOS mostra a notificação como se viesse do Terminal, e no app empacotado ela vem do Dual-Track. O clique na notificação ainda não leva à sessão, e quem leva é o sino do topo.
 
 **Fora desta onda:** salvar e imprimir o mapa, o ícone na barra de menus e abrir junto com o Mac, que ficam para o launcher.

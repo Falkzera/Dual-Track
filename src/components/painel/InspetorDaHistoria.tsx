@@ -73,7 +73,7 @@ export function InspetorDaHistoria({
         : "";
   return (
     <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
-      <div className="p-3 border-b border-[#181b24] bg-[#11131a]">
+      <div className="p-3 border-b border-borda bg-painel">
         <div className="text-xs font-medium text-zinc-100 leading-snug mb-2.5">
           {historiaDoInspetor.title}
         </div>
@@ -96,7 +96,7 @@ export function InspetorDaHistoria({
                       ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/25"
                       : isRunning
                       ? "bg-amber-500/15 text-amber-300 border-amber-500/40 animate-pulse"
-                      : "bg-[#151821] text-zinc-500 border-[#1e2330]"
+                      : "bg-elevado text-zinc-500 border-borda"
                   }`}
                 >
                   {isDone ? "✓ " : isRunning ? "● " : ""}
@@ -140,7 +140,7 @@ export function InspetorDaHistoria({
               className={`px-2 py-1 rounded text-[11px] font-medium cursor-pointer transition ${
                 inspectorSection === tab.id
                   ? "bg-indigo-600 text-white"
-                  : "text-zinc-400 hover:text-zinc-200 hover:bg-[#181c26]"
+                  : "text-zinc-400 hover:text-zinc-200 hover:bg-elevado"
               }`}
             >
               {tab.label}
@@ -164,8 +164,8 @@ export function InspetorDaHistoria({
                 key={t.id}
                 className={`p-2.5 rounded-md border ${
                   isRunning
-                    ? "bg-[#151924] border-amber-500/40"
-                    : "bg-[#12151d] border-[#1c202c]"
+                    ? "bg-elevado border-amber-500/40"
+                    : "bg-painel border-borda"
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -208,7 +208,7 @@ export function InspetorDaHistoria({
                           className={`px-2 py-0.5 rounded font-mono text-[10px] flex items-center gap-1.5 border cursor-pointer transition ${
                             active
                               ? "bg-indigo-600 text-white border-indigo-400"
-                              : "bg-[#171b26] hover:bg-[#1f2433] text-zinc-300 border-[#23293a]"
+                              : "bg-elevado hover:bg-ativo text-zinc-300 border-borda-forte"
                           }`}
                         >
                           <span
@@ -228,7 +228,7 @@ export function InspetorDaHistoria({
           historiaDoInspetor.gherkinScenarios.map((sc, i) => (
             <div
               key={sc.id}
-              className="p-2.5 rounded-md bg-[#12151d] border border-[#1c202c] text-xs space-y-1 font-mono"
+              className="p-2.5 rounded-md bg-painel border border-borda text-xs space-y-1 font-mono"
             >
               <div className="flex items-center justify-between text-[10px] font-sans mb-1">
                 <span className="text-zinc-400 font-semibold">
@@ -276,7 +276,7 @@ export function InspetorDaHistoria({
                 </p>
               )}
               {sc.reason && (
-                <p className="text-[10px] font-sans text-zinc-500 leading-snug pt-1 border-t border-[#1c202c]">
+                <p className="text-[10px] font-sans text-zinc-500 leading-snug pt-1 border-t border-borda">
                   {sc.reason}
                 </p>
               )}
@@ -299,7 +299,7 @@ export function InspetorDaHistoria({
                 key={commitLine}
                 type="button"
                 onClick={() => handleOpenFile(`commit:${hash}`)}
-                className="w-full text-left p-2.5 rounded-md bg-[#12151d] hover:bg-[#171b26] border border-[#1c202c] transition cursor-pointer"
+                className="w-full text-left p-2.5 rounded-md bg-painel hover:bg-elevado border border-borda transition cursor-pointer"
               >
                 <div className="flex items-center justify-between text-[11px] font-mono mb-0.5">
                   <span className="text-emerald-400 font-semibold">

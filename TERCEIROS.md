@@ -1,6 +1,6 @@
 # Código de terceiros
 
-As regras de quando avisar que uma sessão espera ou terminou (`src-tauri/src/avisos.rs`) foram adaptadas do [vAgents](https://github.com/viniventur/vagents), distribuído sob a licença abaixo.
+As regras de quando avisar que uma sessão espera ou terminou (`src-tauri/src/avisos.rs`) foram adaptadas do [vAgents](https://github.com/viniventur/vagents), distribuído sob a licença abaixo. O cartão da sessão com a árvore dos agentes (`src/components/sessoes/CartaoDaSessao.tsx`) e a engrenagem de ajustes seguem o jeito de mostrar dele, com código escrito aqui.
 
 ```
 MIT License

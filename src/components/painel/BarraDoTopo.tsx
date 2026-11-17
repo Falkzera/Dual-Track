@@ -1,5 +1,5 @@
-// A barra de cima: a pasta lida, a leitura do diário, a onda andando noutra worktree, os
-// modos do palco e os botões das partições.
+// A barra de cima: a pasta lida, a leitura do diário, a onda andando noutra worktree, as duas
+// visões com as abas de cada uma, o sino, a busca, o terminal e os ajustes.
 
 import React, { useRef } from "react";
 import {
@@ -11,11 +11,9 @@ import {
   GitBranch,
   Kanban,
   Map as MapIcon,
-  PanelBottom,
-  PanelLeft,
-  PanelRight,
   PhoneCall,
   Search,
+  SquareTerminal,
   StickyNote,
 } from "lucide-react";
 import type { LiveWorktreeSnapshot, SessaoAoVivo, WorktreeEntry } from "../../services/tauriBridge";
@@ -24,6 +22,8 @@ import { rotuloDoPasso } from "../../lib/telemetria";
 import type { AbaDaGaveta } from "../GavetaInferior";
 import { MODO_DEMONSTRACAO, visaoDoModo, type CenterStageMode, type Visao } from "./tipos";
 import type { useParticoes } from "./useParticoes";
+import type { Ajustes as AjustesDaTela } from "../../lib/aparencia";
+import { Ajustes } from "./Ajustes";
 
 interface Props {
   particoes: ReturnType<typeof useParticoes>;
@@ -33,7 +33,6 @@ interface Props {
   setSessaoEscolhida: (s: string | null) => void;
   setSelectedStoryCode: (c: string) => void;
   sessoes: SessaoAoVivo[];
-  sessoesNaPasta: SessaoAoVivo[];
   nomeDaPasta: string;
   bottomMode: AbaDaGaveta;
   setBottomMode: (a: AbaDaGaveta) => void;
@@ -46,6 +45,8 @@ interface Props {
   centerMode: CenterStageMode;
   setCenterMode: (m: CenterStageMode) => void;
   onEscolherSessao: (s: SessaoAoVivo) => void;
+  ajustes: AjustesDaTela;
+  mudarAjustes: (parte: Partial<AjustesDaTela>) => void;
 }
 
 export function BarraDoTopo({
@@ -56,7 +57,6 @@ export function BarraDoTopo({
   setSessaoEscolhida,
   setSelectedStoryCode,
   sessoes,
-  sessoesNaPasta,
   nomeDaPasta,
   bottomMode,
   setBottomMode,
@@ -69,9 +69,11 @@ export function BarraDoTopo({
   centerMode,
   setCenterMode,
   onEscolherSessao,
+  ajustes,
+  mudarAjustes,
 }: Props) {
   const esperando = esperandoVoce(sessoes);
-  const { leftOpen, setLeftOpen, rightOpen, setRightOpen, bottomOpen, setBottomOpen, setCommandPaletteOpen } = particoes;
+  const { bottomOpen, setBottomOpen, setCommandPaletteOpen } = particoes;
   // Cada visão lembra a última aba aberta nela.
   const visao = visaoDoModo(centerMode);
   const ultimaAba = useRef<Record<Visao, CenterStageMode>>({ requisitos: "diamante", desenvolvimento: "kanban" });
@@ -86,25 +88,16 @@ export function BarraDoTopo({
         ]
       : [
           { id: "kanban", label: "Kanban", icon: <Kanban className="w-3.5 h-3.5" /> },
-          {
-            id: "sessoes",
-            label: "Sessões",
-            icon: <Bot className="w-3.5 h-3.5" />,
-            badge: sessoesNaPasta.length > 0 ? sessoesNaPasta.length : undefined,
-          },
+          { id: "sessoes", label: "Sessões", icon: <Bot className="w-3.5 h-3.5" /> },
           { id: "testes", label: "Testes", icon: <FlaskConical className="w-3.5 h-3.5" /> },
           { id: "codigo", label: "Código", icon: <FileCode2 className="w-3.5 h-3.5" />, badge: dirtyCount > 0 ? dirtyCount : undefined },
         ];
 
   return (
-    <header className="h-10 bg-[#0e1015] border-b border-[#1c2029] px-3 flex items-center justify-between gap-3 shrink-0">
+    <header className="h-10 bg-fundo border-b border-borda px-3 flex items-center justify-between gap-3 shrink-0">
       {/* Esquerda: Projeto + Conexão MCP Direta na Pasta */}
       <div className="flex items-center gap-2.5 min-w-0">
         <div className="flex items-center gap-1.5 text-xs">
-          <span className="font-semibold text-zinc-200 tracking-tight whitespace-nowrap">
-            Dual-Track
-          </span>
-          <span className="text-zinc-600">/</span>
           {worktrees.length > 0 ? (
             <label className="flex items-center gap-1 text-zinc-400" title="A pasta que o painel lê">
               <GitBranch className="w-3 h-3 text-zinc-500" />
@@ -118,12 +111,12 @@ export function BarraDoTopo({
                 className="bg-transparent font-mono text-[11px] text-zinc-300 focus:outline-none cursor-pointer max-w-[220px]"
               >
                 {repoPath && !worktrees.some((w) => w.path === repoPath) && (
-                  <option value={repoPath} style={{ backgroundColor: "#18181b" }}>
+                  <option value={repoPath} style={{ backgroundColor: "var(--painel)" }}>
                     {repoPath.split("/").pop()}
                   </option>
                 )}
                 {[...new Set(worktrees.map((w) => w.repo_name))].map((repo) => (
-                  <optgroup key={repo} label={repo} style={{ backgroundColor: "#18181b" }}>
+                  <optgroup key={repo} label={repo} style={{ backgroundColor: "var(--painel)" }}>
                     {worktrees
                       .filter((w) => w.repo_name === repo)
                       .map((w) => {
@@ -134,7 +127,7 @@ export function BarraDoTopo({
                             ? " · Claude aberto"
                             : "";
                         return (
-                          <option key={w.path} value={w.path} style={{ backgroundColor: "#18181b" }}>
+                          <option key={w.path} value={w.path} style={{ backgroundColor: "var(--painel)" }}>
                             {w.name}
                             {w.wave_id ? ` · onda ${w.wave_id}` : ""}
                             {marca}
@@ -166,7 +159,7 @@ export function BarraDoTopo({
           className={`px-2 py-0.5 rounded-full text-[11px] font-mono flex items-center gap-1.5 cursor-pointer transition border whitespace-nowrap shrink-0 ${
             bottomOpen && bottomMode === "conexao"
               ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
-              : "bg-[#14171f] hover:bg-[#1a1e29] text-emerald-400 border-[#222734]"
+              : "bg-elevado hover:bg-elevado text-emerald-400 border-borda-forte"
           }`}
         >
           <span
@@ -199,7 +192,7 @@ export function BarraDoTopo({
 
       {/* Centro: a visão (requisitos ou desenvolvimento) e as abas dela */}
       <div className="flex items-center gap-2">
-        <div className="flex items-center gap-0.5 bg-[#13161d] p-0.5 rounded-lg border border-[#1f2430]">
+        <div className="flex items-center gap-0.5 bg-painel p-0.5 rounded-lg border border-borda">
           {(["requisitos", "desenvolvimento"] as Visao[]).map((v) => (
             <button
               key={v}
@@ -213,7 +206,7 @@ export function BarraDoTopo({
             </button>
           ))}
         </div>
-        <nav className="flex items-center gap-0.5 bg-[#13161d] p-0.5 rounded-lg border border-[#1f2430]">
+        <nav className="flex items-center gap-0.5 bg-painel p-0.5 rounded-lg border border-borda">
           {abas.map((item) => {
             const active = centerMode === item.id;
             return (
@@ -222,7 +215,7 @@ export function BarraDoTopo({
                 type="button"
                 onClick={() => setCenterMode(item.id)}
                 className={`px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 cursor-pointer transition ${
-                  active ? "bg-[#222735] text-white shadow-xs" : "text-zinc-400 hover:text-zinc-200"
+                  active ? "bg-ativo text-zinc-50 shadow-xs" : "text-zinc-400 hover:text-zinc-200"
                 }`}
               >
                 {item.icon}
@@ -254,57 +247,22 @@ export function BarraDoTopo({
         <button
           type="button"
           onClick={() => setCommandPaletteOpen(true)}
-          title="Buscar arquivo na pasta (⌘K)"
-          className="h-7 px-2.5 rounded-md bg-[#13161d] hover:bg-[#191d27] border border-[#1f2430] flex items-center gap-2 text-xs text-zinc-400 cursor-pointer transition"
+          title="Buscar um arquivo na pasta (⌘K)"
+          className="h-7 w-7 rounded-md flex items-center justify-center text-zinc-500 hover:text-zinc-200 hover:bg-elevado cursor-pointer transition"
         >
-          <Search className="w-3.5 h-3.5 text-zinc-500" />
-          <span className="hidden 2xl:inline text-[11px]">Buscar...</span>
-          <kbd className="text-[10px] font-mono text-zinc-500">⌘K</kbd>
+          <Search className="w-4 h-4" />
         </button>
-
-        <div className="h-4 w-[1px] bg-[#1c2029] mx-0.5" />
-
-        {/* Botões de Partição estilo Antigravity / VS Code */}
-        <div className="flex items-center gap-0.5 bg-[#13161d] p-0.5 rounded-md border border-[#1f2430]">
-          <button
-            type="button"
-            onClick={() => setLeftOpen((v) => !v)}
-            title="Mostrar/Ocultar Partição Esquerda: Pasta (⌘B)"
-            className={`p-1 rounded cursor-pointer transition ${
-              leftOpen
-                ? "bg-[#222735] text-zinc-100"
-                : "text-zinc-500 hover:text-zinc-300"
-            }`}
-          >
-            <PanelLeft className="w-3.5 h-3.5" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setBottomOpen((v) => !v)}
-            title="Mostrar/Ocultar a gaveta de baixo: terminal integrado, leitura rápida e pasta (⌘`)"
-            className={`p-1 rounded cursor-pointer transition ${
-              bottomOpen
-                ? "bg-[#222735] text-zinc-100"
-                : "text-zinc-500 hover:text-zinc-300"
-            }`}
-          >
-            <PanelBottom className="w-3.5 h-3.5" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setRightOpen((v) => !v)}
-            title="Mostrar/Ocultar Partição Direita: Inspector / Split (⌘J)"
-            className={`p-1 rounded cursor-pointer transition ${
-              rightOpen
-                ? "bg-[#222735] text-zinc-100"
-                : "text-zinc-500 hover:text-zinc-300"
-            }`}
-          >
-            <PanelRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setBottomOpen((v) => !v)}
+          title="Terminal (⌘`)"
+          className={`h-7 w-7 rounded-md flex items-center justify-center cursor-pointer transition ${
+            bottomOpen ? "bg-ativo text-zinc-100" : "text-zinc-500 hover:text-zinc-200 hover:bg-elevado"
+          }`}
+        >
+          <SquareTerminal className="w-4 h-4" />
+        </button>
+        <Ajustes ajustes={ajustes} mudar={mudarAjustes} />
       </div>
     </header>
   );

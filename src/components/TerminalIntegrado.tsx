@@ -223,7 +223,7 @@ export function TerminalIntegrado({
 
   return (
     <div className="flex-1 flex flex-col min-h-0">
-      <div className="h-8 px-2 border-b border-[#181b24] flex items-center justify-between gap-2 shrink-0 text-[11px]">
+      <div className="h-8 px-2 border-b border-borda flex items-center justify-between gap-2 shrink-0 text-[11px]">
         <div className="flex items-center gap-1">
           <button
             type="button"
@@ -240,7 +240,7 @@ export function TerminalIntegrado({
             onClick={() => iniciar("codex")}
             disabled={estado !== "aberto"}
             title="Abre o Codex CLI (lê o AGENTS.md do repositório)"
-            className="px-2 py-0.5 rounded bg-[#171b26] hover:bg-[#1f2433] border border-[#23293a] disabled:opacity-40 text-zinc-200 flex items-center gap-1 cursor-pointer"
+            className="px-2 py-0.5 rounded bg-elevado hover:bg-ativo border border-borda-forte disabled:opacity-40 text-zinc-200 flex items-center gap-1 cursor-pointer"
           >
             <Bot className="w-3 h-3" />
             <span>Codex</span>
@@ -250,7 +250,7 @@ export function TerminalIntegrado({
             onClick={() => iniciar("agy")}
             disabled={estado !== "aberto"}
             title="Abre o Antigravity CLI (substituto do Gemini CLI; lê GEMINI.md e AGENTS.md)"
-            className="px-2 py-0.5 rounded bg-[#171b26] hover:bg-[#1f2433] border border-[#23293a] disabled:opacity-40 text-zinc-200 flex items-center gap-1 cursor-pointer"
+            className="px-2 py-0.5 rounded bg-elevado hover:bg-ativo border border-borda-forte disabled:opacity-40 text-zinc-200 flex items-center gap-1 cursor-pointer"
           >
             <TerminalSquare className="w-3 h-3" />
             <span>agy</span>
@@ -271,13 +271,13 @@ export function TerminalIntegrado({
             type="button"
             onClick={() => setGeracao((g) => g + 1)}
             title="Fecha esta sessão e abre um shell novo na worktree selecionada"
-            className="p-1 rounded hover:bg-[#181c26] text-zinc-400 hover:text-zinc-200 cursor-pointer"
+            className="p-1 rounded hover:bg-elevado text-zinc-400 hover:text-zinc-200 cursor-pointer"
           >
             <RotateCcw className="w-3 h-3" />
           </button>
         </div>
       </div>
-      <div ref={caixaRef} className="flex-1 min-h-0 px-2 py-1 bg-[#0b0d12]" />
+      <div ref={caixaRef} className="flex-1 min-h-0 px-2 py-1 bg-fundo" />
     </div>
   );
 }

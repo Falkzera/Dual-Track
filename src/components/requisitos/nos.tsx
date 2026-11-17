@@ -30,7 +30,7 @@ export function FrameNo({ data }: NodeProps) {
   return (
     <div
       className={`w-full h-full rounded-xl border-2 ${
-        frame.vazio ? "border-dashed border-[#3a4052] bg-[#0d0f14]" : "border-[#262b3a] bg-[#11141b]"
+        frame.vazio ? "border-dashed border-borda-forte bg-fundo" : "border-borda-forte bg-painel"
       }`}
     >
       <div className="px-7 pt-5">
@@ -50,7 +50,7 @@ export function PostItNo({ data, selected }: NodeProps) {
   return (
     <div
       className={`w-full h-full rounded-[3px] px-2.5 py-2 shadow-md shadow-black/40 cursor-pointer ${
-        selected ? "ring-2 ring-indigo-400 ring-offset-2 ring-offset-[#11141b]" : ""
+        selected ? "ring-2 ring-indigo-400 ring-offset-2 ring-offset-painel" : ""
       }`}
       style={{ backgroundColor: COR_DO_POSTIT[postit.cor] }}
       title={postit.texto}
@@ -79,7 +79,7 @@ export function AreaNo({ data }: NodeProps) {
   return (
     <div
       className={`w-full h-full rounded-lg px-4 py-2 ${
-        destaque ? "bg-amber-300/15 border border-amber-300/40" : "bg-[#161922] border border-[#222735]"
+        destaque ? "bg-amber-300/15 border border-amber-300/40" : "bg-elevado border border-borda-forte"
       }`}
     >
       <span className={`text-xs font-semibold ${destaque ? "text-amber-200" : "text-zinc-400"}`}>{titulo}</span>

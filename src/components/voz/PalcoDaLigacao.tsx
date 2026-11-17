@@ -48,9 +48,9 @@ export function PalcoDaLigacao({ ligacao, onOpenStoryInKanban, onEnviarDecisoes 
   }
 
   return (
-    <div className="col-span-7 flex flex-col justify-between bg-[#0b0c0f] overflow-y-auto p-5 space-y-4">
+    <div className="col-span-7 flex flex-col justify-between bg-fundo overflow-y-auto p-5 space-y-4">
       <div className="space-y-4">
-        <div className="flex items-center justify-between border-b border-[#1f2430] pb-3">
+        <div className="flex items-center justify-between border-b border-borda pb-3">
           <div className="flex items-center gap-2 text-xs min-w-0">
             <Sparkles className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
             <span className="font-mono text-indigo-400 font-semibold truncate">{item.code}</span>
@@ -63,7 +63,7 @@ export function PalcoDaLigacao({ ligacao, onOpenStoryInKanban, onEnviarDecisoes 
               <button
                 type="button"
                 onClick={() => onOpenStoryInKanban(item.code)}
-                className="px-2 py-1 rounded bg-[#161920] border border-[#262b38] hover:border-indigo-500/50 text-[11px] font-mono text-zinc-300 flex items-center gap-1 cursor-pointer"
+                className="px-2 py-1 rounded bg-elevado border border-borda-forte hover:border-indigo-500/50 text-[11px] font-mono text-zinc-300 flex items-center gap-1 cursor-pointer"
               >
                 <span>Inspecionar Código/Tasks</span>
                 <ArrowUpRight className="w-3 h-3" />
@@ -73,7 +73,7 @@ export function PalcoDaLigacao({ ligacao, onOpenStoryInKanban, onEnviarDecisoes 
               type="button"
               onClick={() => ligacao.goToAgendaIndex(ligacao.currentIndex - 1)}
               disabled={ligacao.currentIndex === 0}
-              className="p-1 rounded bg-[#161920] border border-[#262b38] text-zinc-300 disabled:opacity-35 cursor-pointer"
+              className="p-1 rounded bg-elevado border border-borda-forte text-zinc-300 disabled:opacity-35 cursor-pointer"
             >
               <SkipBack className="w-3.5 h-3.5" />
             </button>
@@ -81,14 +81,14 @@ export function PalcoDaLigacao({ ligacao, onOpenStoryInKanban, onEnviarDecisoes 
               type="button"
               onClick={() => ligacao.goToAgendaIndex(ligacao.currentIndex + 1)}
               disabled={ligacao.currentIndex === ligacao.agenda.length - 1}
-              className="p-1 rounded bg-[#161920] border border-[#262b38] text-zinc-300 disabled:opacity-35 cursor-pointer"
+              className="p-1 rounded bg-elevado border border-borda-forte text-zinc-300 disabled:opacity-35 cursor-pointer"
             >
               <SkipForward className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
 
-        <div className="p-4 rounded-xl bg-[#111318] border border-[#1f2430] space-y-3">
+        <div className="p-4 rounded-xl bg-painel border border-borda space-y-3">
           <div className="flex items-center justify-between text-[11px] font-mono text-zinc-400">
             <span className="flex items-center gap-2">
               <span
@@ -120,7 +120,7 @@ export function PalcoDaLigacao({ ligacao, onOpenStoryInKanban, onEnviarDecisoes 
               {item.summaryPoints.map((ponto, i) => (
                 <div
                   key={i}
-                  className="p-2.5 rounded-lg bg-[#0b0c0f] border border-[#1f2430] text-[11px] text-zinc-300 leading-snug"
+                  className="p-2.5 rounded-lg bg-fundo border border-borda text-[11px] text-zinc-300 leading-snug"
                 >
                   {ponto}
                 </div>
@@ -138,7 +138,7 @@ export function PalcoDaLigacao({ ligacao, onOpenStoryInKanban, onEnviarDecisoes 
             className={`px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-1.5 border cursor-pointer ${
               ligacao.isListeningUser
                 ? "bg-amber-500/20 border-amber-400 text-amber-200 animate-pulse"
-                : "bg-[#161920] border-[#262b38] text-zinc-200 hover:border-indigo-500/50"
+                : "bg-elevado border-borda-forte text-zinc-200 hover:border-indigo-500/50"
             }`}
           >
             {ligacao.isListeningUser ? (
@@ -166,7 +166,7 @@ export function PalcoDaLigacao({ ligacao, onOpenStoryInKanban, onEnviarDecisoes 
           <button
             type="button"
             onClick={() => ligacao.handleUserSpokenResponse("Me explica os cenários Gherkin desse ponto")}
-            className="px-3 py-1.5 rounded-md bg-[#161920] hover:bg-[#1c2029] border border-[#262b38] text-zinc-300 text-xs flex items-center gap-1.5 cursor-pointer"
+            className="px-3 py-1.5 rounded-md bg-elevado hover:bg-ativo border border-borda-forte text-zinc-300 text-xs flex items-center gap-1.5 cursor-pointer"
           >
             <Volume2 className="w-3.5 h-3.5 text-sky-400" />
             <span>“Ler Cenários Gherkin”</span>
@@ -192,7 +192,7 @@ export function PalcoDaLigacao({ ligacao, onOpenStoryInKanban, onEnviarDecisoes 
               <button
                 type="button"
                 onClick={copiarDecisoes}
-                className="px-1.5 py-0.5 rounded bg-[#161920] border border-[#262b38] text-zinc-300 hover:text-white flex items-center gap-1 cursor-pointer"
+                className="px-1.5 py-0.5 rounded bg-elevado border border-borda-forte text-zinc-300 hover:text-zinc-50 flex items-center gap-1 cursor-pointer"
                 title="Copia as decisões da ligação em Markdown, para colar no Claude ou no mapa"
               >
                 <ClipboardCopy className="w-3 h-3" />
@@ -202,7 +202,7 @@ export function PalcoDaLigacao({ ligacao, onOpenStoryInKanban, onEnviarDecisoes 
                 <button
                   type="button"
                   onClick={() => onEnviarDecisoes(ligacao.decisoesEmMarkdown())}
-                  className="px-1.5 py-0.5 rounded bg-[#161920] border border-[#262b38] text-zinc-300 hover:text-white flex items-center gap-1 cursor-pointer"
+                  className="px-1.5 py-0.5 rounded bg-elevado border border-borda-forte text-zinc-300 hover:text-zinc-50 flex items-center gap-1 cursor-pointer"
                   title="Cola as decisões no terminal integrado sem executar nada; revise e envie ao Claude"
                 >
                   <TerminalSquare className="w-3 h-3" />
@@ -217,7 +217,7 @@ export function PalcoDaLigacao({ ligacao, onOpenStoryInKanban, onEnviarDecisoes 
                 key={i}
                 className={`px-3 py-2 rounded-lg border text-xs flex items-start justify-between gap-3 ${
                   fala.speaker === "IA"
-                    ? "bg-[#111318] border-[#1f2430] text-zinc-300"
+                    ? "bg-painel border-borda text-zinc-300"
                     : "bg-indigo-950/25 border-indigo-500/30 text-indigo-200"
                 }`}
               >
@@ -236,7 +236,7 @@ export function PalcoDaLigacao({ ligacao, onOpenStoryInKanban, onEnviarDecisoes 
 
       <form
         onSubmit={handleManualSubmit}
-        className="flex items-center gap-2 bg-[#111318] border border-[#262b38] rounded-lg px-3 py-2"
+        className="flex items-center gap-2 bg-painel border border-borda-forte rounded-lg px-3 py-2"
       >
         <MessageSquare className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
         <input

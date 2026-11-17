@@ -10,7 +10,7 @@ function tamanhoGuardado(chave: string, min: number, max: number, padrao: number
 
 export function useParticoes() {
   const [leftOpen, setLeftOpen] = useState<boolean>(true);
-  const [rightOpen, setRightOpen] = useState<boolean>(true);
+  const [rightOpen, setRightOpen] = useState<boolean>(false);
   const [bottomOpen, setBottomOpen] = useState<boolean>(false);
 
   const [leftWidth, setLeftWidth] = useState<number>(() => tamanhoGuardado("dt-left-width", 180, 420, 232));

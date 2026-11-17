@@ -53,7 +53,7 @@ export function StoryMapEmGrade({ storyMap, revisao, arquivo }: Props) {
   const colunas = storyMap.atividades.length;
   return (
     <div className="flex-1 min-h-0 flex flex-col">
-      <div className="px-4 pt-3 pb-2 border-b border-[#181b24] text-[11px] text-zinc-400 leading-relaxed">
+      <div className="px-4 pt-3 pb-2 border-b border-borda text-[11px] text-zinc-400 leading-relaxed">
         As atividades de quem usa em cima, da esquerda para a direita, e uma onda por linha
         {arquivo && <span className="text-zinc-600"> · {arquivo}</span>}
         {revisao.size > 0 && (
@@ -90,12 +90,12 @@ export function StoryMapEmGrade({ storyMap, revisao, arquivo }: Props) {
             <tbody key={fatia.rotulo}>
               <tr>
                 <th colSpan={colunas} className="pt-3 pb-0.5 text-left text-[11px] font-semibold text-zinc-300">
-                  <span className="sticky left-0 inline-block border-b border-[#2a2f3d] pb-0.5 pr-2">{fatia.rotulo}</span>
+                  <span className="sticky left-0 inline-block border-b border-borda-forte pb-0.5 pr-2">{fatia.rotulo}</span>
                 </th>
               </tr>
               <tr>
                 {fatia.celulas.map((itens, c) => (
-                  <td key={c} className="align-top rounded-md bg-[#0f1117] p-1.5">
+                  <td key={c} className="align-top rounded-md bg-painel p-1.5">
                     <div className="space-y-1.5 min-h-[28px]">
                       {itens.map((t) => (
                         <Cartao key={t} texto={t} revisado={revisao.get(/^C\d+/.exec(t)?.[0] ?? "")} />

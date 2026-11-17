@@ -1,21 +1,15 @@
-// A partição esquerda: as sessões do Claude, os arquivos sendo editados, as pastas que a onda
-// mexeu e os documentos do projeto.
+// A árvore de arquivos da aba Código: os arquivos sendo editados, as pastas que a onda mexeu e
+// os documentos do projeto.
 
 import { useState } from "react";
 import { ChevronDown, ChevronRight, FileText, Folder, RefreshCw } from "lucide-react";
-import type { LiveFolderGroup, LiveModifiedFileEntry, SessaoAoVivo, VaultFileEntry } from "../../services/tauriBridge";
+import type { LiveFolderGroup, LiveModifiedFileEntry, VaultFileEntry } from "../../services/tauriBridge";
 import { getFileDotStyle } from "../../lib/arquivos";
-import { ListaDeSessoes } from "../sessoes/ListaDeSessoes";
 
 interface Props {
   leftWidth: number;
   nomeDaPasta: string;
   refreshLiveWorktree: () => void;
-  sessoes: SessaoAoVivo[];
-  carregandoSessoes: boolean;
-  repoPath: string | null;
-  sessaoEscolhida: string | null;
-  escolherSessao: (s: SessaoAoVivo) => void;
   dirtyCount: number;
   dirtyFilesList: LiveModifiedFileEntry[];
   inspectedFilePath: string;
@@ -29,11 +23,6 @@ export function LateralDaPasta({
   leftWidth,
   nomeDaPasta,
   refreshLiveWorktree,
-  sessoes,
-  carregandoSessoes,
-  repoPath,
-  sessaoEscolhida,
-  escolherSessao,
   dirtyCount,
   dirtyFilesList,
   inspectedFilePath,
@@ -46,9 +35,9 @@ export function LateralDaPasta({
   return (
     <aside
       style={{ width: `${leftWidth}px` }}
-      className="bg-[#0d0f14] flex flex-col shrink-0 select-none overflow-hidden"
+      className="bg-fundo flex flex-col shrink-0 select-none overflow-hidden"
     >
-      <div className="h-8 px-3 border-b border-[#181b24] flex items-center justify-between text-[11px] text-zinc-400">
+      <div className="h-8 px-3 border-b border-borda flex items-center justify-between text-[11px] text-zinc-400">
         <span className="font-medium text-zinc-300 truncate">
           Pasta · {nomeDaPasta}
         </span>
@@ -56,25 +45,17 @@ export function LateralDaPasta({
           type="button"
           onClick={refreshLiveWorktree}
           title="Atualizar leitura da pasta"
-          className="p-1 rounded hover:bg-[#181c26] text-zinc-500 hover:text-zinc-300 cursor-pointer"
+          className="p-1 rounded hover:bg-elevado text-zinc-500 hover:text-zinc-300 cursor-pointer"
         >
           <RefreshCw className="w-3 h-3" />
         </button>
       </div>
 
       <div className="flex-1 overflow-y-auto py-2 px-1.5 space-y-4">
-        <ListaDeSessoes
-          sessoes={sessoes}
-          carregando={carregandoSessoes}
-          pastaAtual={repoPath}
-          escolhida={sessaoEscolhida}
-          onEscolher={escolherSessao}
-        />
-
-        {/* Seção 1: Editando Agora (Com ponto luminoso minimalista, sem cortar o nome!) */}
+        {/* Os arquivos sendo editados agora */}
         <div>
           <div className="px-2 pb-1 flex items-center justify-between text-[10px] font-medium uppercase tracking-wider text-zinc-500">
-            <span>Ativos Agora ({dirtyCount})</span>
+            <span>Editando agora ({dirtyCount})</span>
             <span className="flex items-center gap-1 text-[9px] text-zinc-500 normal-case">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
               editando
@@ -97,8 +78,8 @@ export function LateralDaPasta({
                     title={`${f.path} (${dot.label})`}
                     className={`w-full text-left px-2 py-1 rounded flex items-center justify-between gap-2 text-xs cursor-pointer transition ${
                       active
-                        ? "bg-[#1c212e] text-white"
-                        : "text-zinc-300 hover:bg-[#141821]"
+                        ? "bg-ativo text-zinc-50"
+                        : "text-zinc-300 hover:bg-elevado"
                     }`}
                   >
                     <div className="flex items-center gap-2 min-w-0">
@@ -145,7 +126,7 @@ export function LateralDaPasta({
                         [group.folder]: !isCollapsed,
                       }))
                     }
-                    className="w-full text-left px-2 py-1 rounded hover:bg-[#141821] flex items-center justify-between gap-1.5 text-xs text-zinc-400 cursor-pointer"
+                    className="w-full text-left px-2 py-1 rounded hover:bg-elevado flex items-center justify-between gap-1.5 text-xs text-zinc-400 cursor-pointer"
                   >
                     <div className="flex items-center gap-1.5 min-w-0">
                       {isCollapsed ? (
@@ -170,7 +151,7 @@ export function LateralDaPasta({
                   </button>
 
                   {!isCollapsed && (
-                    <div className="pl-4 ml-2.5 border-l border-[#1c202b] space-y-0.5 my-0.5">
+                    <div className="pl-4 ml-2.5 border-l border-borda space-y-0.5 my-0.5">
                       {group.files.map((f) => {
                         const active = inspectedFilePath === f.path;
                         const dot = getFileDotStyle(
@@ -184,8 +165,8 @@ export function LateralDaPasta({
                             onClick={() => handleOpenFile(f.path)}
                             className={`w-full text-left px-2 py-1 rounded flex items-center justify-between gap-1.5 text-[11px] font-mono cursor-pointer transition ${
                               active
-                                ? "bg-[#1c212e] text-white"
-                                : "text-zinc-400 hover:bg-[#141821] hover:text-zinc-200"
+                                ? "bg-ativo text-zinc-50"
+                                : "text-zinc-400 hover:bg-elevado hover:text-zinc-200"
                             }`}
                           >
                             <div className="flex items-center gap-1.5 min-w-0">
@@ -213,7 +194,7 @@ export function LateralDaPasta({
         {/* Seção 3: Documentos de Produto */}
         <div>
           <div className="px-2 pb-1 text-[10px] font-medium uppercase tracking-wider text-zinc-500">
-            Docs & Specs
+            Documentos
           </div>
           <div className="space-y-0.5">
             {(docs.length > 0
@@ -241,8 +222,8 @@ export function LateralDaPasta({
                 onClick={() => handleOpenFile(doc.path)}
                 className={`w-full text-left px-2 py-1 rounded flex items-center gap-2 text-[11px] font-mono cursor-pointer transition ${
                   inspectedFilePath === doc.path
-                    ? "bg-[#1c212e] text-white"
-                    : "text-zinc-400 hover:bg-[#141821] hover:text-zinc-200"
+                    ? "bg-ativo text-zinc-50"
+                    : "text-zinc-400 hover:bg-elevado hover:text-zinc-200"
                 }`}
               >
                 <FileText className="w-3 h-3 text-indigo-400 shrink-0" />

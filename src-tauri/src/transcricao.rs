@@ -194,6 +194,15 @@ pub fn ler_o_novo(caminho: &Path, c: &mut Conversa) -> std::io::Result<()> {
     ler_o_novo_com_limite(caminho, c, PRIMEIRA_LEITURA_MAXIMA)
 }
 
+/// Só o fim da conversa (os últimos `bytes`), lido de uma vez e sem guardar nada. A primeira
+/// linha sai cortada e é ignorada. Serve para o passo atual de um subagente.
+pub fn ler_o_fim(caminho: &Path, bytes: u64) -> Conversa {
+    let tamanho = std::fs::metadata(caminho).map(|m| m.len()).unwrap_or(0);
+    let mut c = Conversa { aceita_subagente: true, deslocamento: tamanho.saturating_sub(bytes), ..Conversa::default() };
+    let _ = ler_o_novo(caminho, &mut c);
+    c
+}
+
 fn ler_o_novo_com_limite(caminho: &Path, c: &mut Conversa, limite: u64) -> std::io::Result<()> {
     let mut arquivo = File::open(caminho)?;
     let tamanho = arquivo.metadata()?.len();

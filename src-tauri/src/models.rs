@@ -250,6 +250,23 @@ pub struct SessaoAoVivo {
     pub pr_urls: Vec<String>,
     /// Os workflows em segundo plano da sessão, com os agentes que estão rodando.
     pub workflows: Vec<WorkflowAoVivo>,
+    /// Os subagentes que mexeram na última hora, do mais recente para o mais antigo.
+    pub subagents: Vec<SubagenteAoVivo>,
+}
+
+/// Um subagente que a sessão lançou (ver `subagentes.rs`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SubagenteAoVivo {
+    pub id: String,
+    pub agent_type: String,
+    pub description: String,
+    /// 1 quando foi o agente principal que lançou.
+    pub depth: u64,
+    pub background: bool,
+    pub running: bool,
+    pub activity_secs_ago: Option<u64>,
+    /// O passo atual, só de quem roda.
+    pub last_action: Option<AcaoDaSessao>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

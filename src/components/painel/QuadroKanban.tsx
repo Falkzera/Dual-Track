@@ -34,7 +34,7 @@ export function QuadroKanban({
   const naFila = syncedStories.filter((s) => s.column === "BACKLOG").length;
   return (
     <div className="flex-1 flex flex-col min-h-0">
-      <div className="h-8 px-4 border-b border-[#181b24] flex items-center justify-between text-xs shrink-0">
+      <div className="h-8 px-4 border-b border-borda flex items-center justify-between text-xs shrink-0">
         <div className="flex items-center gap-2 min-w-0">
           <span className="font-medium text-zinc-200 truncate">Kanban de {projeto}</span>
           <span className="text-zinc-600">·</span>
@@ -50,7 +50,7 @@ export function QuadroKanban({
       <div className="flex-1 p-3 overflow-auto">
         <AvisoDeConflito conflitos={conflitos} />
         {syncedStories.length === 0 && (
-          <div className="mb-3 p-3 rounded-md border border-[#1d222e] bg-[#0f1117] text-xs text-zinc-400">
+          <div className="mb-3 p-3 rounded-md border border-borda bg-painel text-xs text-zinc-400">
             Nenhuma onda nas worktrees deste projeto (o diário em coverage/onda-*) e nenhuma fila no mapa (os itens
             &quot;- **Onda N · título** (agora): Cxx título&quot; da seção As ondas por tema).{" "}
             {sessoesNaPasta.length > 0 && (
@@ -75,9 +75,9 @@ export function QuadroKanban({
             return (
               <div
                 key={col.id}
-                className="bg-[#0f1117] border border-[#1a1e28] rounded-lg flex flex-col overflow-hidden"
+                className="bg-painel border border-borda rounded-lg flex flex-col overflow-hidden"
               >
-                <div className="px-2 py-2 border-b border-[#181b24] flex items-start justify-between gap-1.5">
+                <div className="px-2 py-2 border-b border-borda flex items-start justify-between gap-1.5">
                   <div className="flex items-start gap-1.5 min-w-0">
                     <span
                       className={`w-2 h-2 mt-[3px] shrink-0 rounded-full ${col.dotColor}`}
@@ -116,8 +116,8 @@ export function QuadroKanban({
                         onClick={() => onAbrirCartao(story)}
                         className={`p-3 rounded-md border transition cursor-pointer ${
                           isSelected
-                            ? "bg-[#161a24] border-indigo-500/60"
-                            : "bg-[#12151c] border-[#1d222e] hover:border-[#2c3345]"
+                            ? "bg-elevado border-indigo-500/60"
+                            : "bg-painel border-borda hover:border-borda-forte"
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2 mb-1.5">
@@ -149,7 +149,7 @@ export function QuadroKanban({
                         </p>
 
                         {story.tasks.length > 0 && (
-                        <div className="w-full h-1 bg-[#1b202c] rounded-full overflow-hidden mb-2">
+                        <div className="w-full h-1 bg-ativo rounded-full overflow-hidden mb-2">
                           <div
                             className={`h-full transition-all ${
                               progressPct === 100

@@ -17,6 +17,7 @@ import { X } from "lucide-react";
 import type { Frame } from "../../lib/requisitos/quadro";
 import { layoutDoQuadro, type DadosPostIt } from "./layoutDoQuadro";
 import { COR_DO_POSTIT, TIPOS_DE_NO } from "./nos";
+import { useTemaDaTela } from "../painel/useAjustes";
 
 /** O frame a centralizar; `vez` muda a cada pedido, para o mesmo frame poder ser pedido de novo. */
 export interface Foco {
@@ -29,16 +30,20 @@ interface Props {
   foco: Foco | null;
 }
 
-function corNoMapa(n: Node): string {
-  if (n.type === "postit") return COR_DO_POSTIT[(n.data as DadosPostIt).postit.cor];
-  return n.type === "frame" ? "#1d2230" : "transparent";
-}
+const CORES = {
+  escuro: { frame: "#1d2230", pontos: "#1b1f2b", mascara: "rgba(11,12,15,0.72)", fundo: "#0e1015" },
+  claro: { frame: "#d4d4d8", pontos: "#d4d4d8", mascara: "rgba(246,246,247,0.72)", fundo: "#ffffff" },
+};
 
 function Quadro({ frames, foco }: Props) {
   const { nos, arestas } = useMemo(() => layoutDoQuadro(frames), [frames]);
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>(nos);
   const [escolhido, setEscolhido] = useState<DadosPostIt | null>(null);
   const { fitView } = useReactFlow();
+  const tema = useTemaDaTela();
+  const cores = CORES[tema];
+  const corNoMapa = (n: Node) =>
+    n.type === "postit" ? COR_DO_POSTIT[(n.data as DadosPostIt).postit.cor] : n.type === "frame" ? cores.frame : "transparent";
 
   useEffect(() => setNodes(nos), [nos, setNodes]);
 
@@ -67,16 +72,16 @@ function Quadro({ frames, foco }: Props) {
         fitViewOptions={foco ? { nodes: [{ id: `frame-${foco.id}` }], padding: 0.06 } : { padding: 0.04 }}
         minZoom={0.04}
         maxZoom={2}
-        colorMode="dark"
+        colorMode={tema === "claro" ? "light" : "dark"}
         proOptions={{ hideAttribution: true }}
       >
-        <Background gap={28} color="#1b1f2b" />
+        <Background gap={28} color={cores.pontos} />
         <Controls showInteractive={false} />
-        <MiniMap pannable zoomable nodeColor={corNoMapa} maskColor="rgba(11,12,15,0.72)" style={{ backgroundColor: "#0e1015" }} />
+        <MiniMap pannable zoomable nodeColor={corNoMapa} maskColor={cores.mascara} style={{ backgroundColor: cores.fundo }} />
       </ReactFlow>
 
       {escolhido && (
-        <aside className="absolute top-3 right-3 w-80 max-h-[calc(100%-24px)] overflow-y-auto rounded-lg border border-[#262b3a] bg-[#11141b]/95 p-4 shadow-2xl">
+        <aside className="absolute top-3 right-3 w-80 max-h-[calc(100%-24px)] overflow-y-auto rounded-lg border border-borda-forte bg-painel/95 p-4 shadow-2xl">
           <div className="flex items-start justify-between gap-2 mb-2">
             <div className="text-[11px] text-zinc-500">
               {escolhido.frame.titulo} · {escolhido.grupo}

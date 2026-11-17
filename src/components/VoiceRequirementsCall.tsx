@@ -25,9 +25,9 @@ export function VoiceRequirementsCall({
   const secs = String(ligacao.callSeconds % 60).padStart(2, "0");
 
   return (
-    <div className="flex flex-col h-full bg-[#0b0c0f] text-zinc-200 select-none rounded-lg border border-[#1a1e28] overflow-hidden">
+    <div className="flex flex-col h-full bg-fundo text-zinc-200 select-none rounded-lg border border-borda overflow-hidden">
       {/* Motor de voz local (VoxCPM2-8bit) */}
-      <div className="px-4 py-2 bg-[#0e1118] border-b border-[#1b202c] flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div className="px-4 py-2 bg-fundo border-b border-borda flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2.5">
           <span
             className={`w-2 h-2 rounded-full ${
@@ -44,7 +44,7 @@ export function VoiceRequirementsCall({
 
         <div className="flex items-center gap-2">
           {voxStatus && (
-            <span className="px-2 py-0.5 rounded bg-[#141822] border border-[#222838] font-mono text-[10px] text-zinc-300">
+            <span className="px-2 py-0.5 rounded bg-elevado border border-borda-forte font-mono text-[10px] text-zinc-300">
               {voxStatus.generating
                 ? `Pré-gerando na GPU (${voxStatus.cached_count}/${voxStatus.total_agenda})...`
                 : `Cache 48kHz: ${voxStatus.cached_count}/${voxStatus.total_agenda} prontos`}
@@ -54,7 +54,7 @@ export function VoiceRequirementsCall({
           <button
             type="button"
             onClick={ligacao.tocarAmostraOriginal}
-            className="px-2.5 py-0.5 rounded bg-[#161b26] hover:bg-[#1e2534] border border-[#262d40] text-indigo-300 text-[11px] font-medium flex items-center gap-1.5 cursor-pointer transition"
+            className="px-2.5 py-0.5 rounded bg-elevado hover:bg-ativo border border-borda-forte text-indigo-300 text-[11px] font-medium flex items-center gap-1.5 cursor-pointer transition"
             title="Tocar a amostra de referência da voz"
           >
             <Play className="w-3 h-3 fill-indigo-400 text-indigo-400" />
@@ -64,7 +64,7 @@ export function VoiceRequirementsCall({
       </div>
 
       {/* Controles da ligação */}
-      <div className="px-4 py-3 bg-[#111318] border-b border-[#1f2430] flex flex-wrap items-center justify-between gap-3">
+      <div className="px-4 py-3 bg-painel border-b border-borda flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div
             className={`w-8 h-8 rounded-lg flex items-center justify-center border relative ${
@@ -74,7 +74,7 @@ export function VoiceRequirementsCall({
                   : isListeningUser
                     ? "bg-amber-500/20 border-amber-400 text-amber-300"
                     : "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
-                : "bg-[#161920] border-[#262b38] text-zinc-400"
+                : "bg-elevado border-borda-forte text-zinc-400"
             }`}
           >
             <PhoneCall className="w-4 h-4" />
@@ -125,7 +125,7 @@ export function VoiceRequirementsCall({
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1 bg-[#0b0c0f] border border-[#1f2430] rounded-md px-2 py-1 text-[11px]">
+          <div className="flex items-center gap-1 bg-fundo border border-borda rounded-md px-2 py-1 text-[11px]">
             <span className="text-zinc-500">Ritmo:</span>
             {[1.0, 1.05, 1.15, 1.25].map((ritmo) => (
               <button
@@ -146,7 +146,7 @@ export function VoiceRequirementsCall({
           <button
             type="button"
             onClick={ligacao.alternarMudo}
-            className="p-1.5 rounded-md bg-[#0b0c0f] border border-[#1f2430] text-zinc-300 hover:border-zinc-700 cursor-pointer"
+            className="p-1.5 rounded-md bg-fundo border border-borda text-zinc-300 hover:border-zinc-700 cursor-pointer"
             title={ligacao.muted ? "Ativar som da Narradora" : "Mutar voz da Narradora"}
           >
             {ligacao.muted ? (

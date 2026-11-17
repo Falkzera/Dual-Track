@@ -9,6 +9,7 @@
 
 use crate::avisos;
 use crate::git;
+use crate::subagentes;
 use crate::models::{AcaoDaSessao, ArquivoDaSessao, SessaoAoVivo};
 use crate::telemetry::agora;
 use crate::transcricao::{self, Conversa};
@@ -269,6 +270,7 @@ pub fn arquivo_na_tela(caminho: &str, raiz: &Path, agora: u64, quando: Option<u6
 pub fn montar(r: &Registro, caminho: Option<&Path>, conversa: &Conversa, atividade: Option<u64>, agora: u64) -> SessaoAoVivo {
     let (raiz, repositorio, branch) = info_da_pasta(Path::new(&r.cwd));
     let workflows = caminho.map(|c| workflows::workflows_da_sessao(c, &raiz, agora)).unwrap_or_default();
+    let subagents = caminho.map(|c| subagentes::da_sessao(c, &raiz, agora)).unwrap_or_default();
     SessaoAoVivo {
         pid: r.pid,
         session_id: r.session_id.clone(),
@@ -296,6 +298,7 @@ pub fn montar(r: &Registro, caminho: Option<&Path>, conversa: &Conversa, ativida
             .collect(),
         pr_urls: conversa.prs.clone(),
         workflows,
+        subagents,
     }
 }
 

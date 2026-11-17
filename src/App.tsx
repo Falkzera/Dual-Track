@@ -10,12 +10,13 @@ import {
 } from "./services/tauriBridge";
 import { cartoesDaFoto, gherkinDaHistoria, rotuloDaOnda } from "./lib/telemetria";
 import { montarPautaDaOnda } from "./lib/voz/pauta";
-import { sessaoEmFoco, sessoesDaPasta } from "./lib/sessoes";
+import { sessoesDaPasta } from "./lib/sessoes";
 import { ondaNoutraPasta } from "./lib/pastas";
 import { GavetaInferior, type AbaDaGaveta } from "./components/GavetaInferior";
 import { useSessoes } from "./components/sessoes/useSessoes";
 import { useConflitos } from "./components/sessoes/useConflitos";
-import { PainelDaSessao } from "./components/sessoes/PainelDaSessao";
+import { VisaoDasSessoes } from "./components/sessoes/VisaoDasSessoes";
+import { useAjustes } from "./components/painel/useAjustes";
 import type { TerminalIntegradoHandle } from "./components/TerminalIntegrado";
 import { DraculaCodeViewer } from "./components/DraculaCodeViewer";
 import { VoiceRequirementsCall } from "./components/VoiceRequirementsCall";
@@ -41,7 +42,7 @@ import { useNaoFaz } from "./components/painel/useNaoFaz";
 const cliEngine: CliEngine = "claude";
 
 export function App() {
-  // Navegação única e minimalista (sem duplicar botões)
+  const { ajustes, mudar: mudarAjustes } = useAjustes();
   const [centerMode, setCenterMode] = useState<CenterStageMode>("kanban");
   const [rightMode, setRightMode] = useState<RightPaneMode>("historia");
   const [bottomMode, setBottomMode] = useState<AbaDaGaveta>("terminal");
@@ -195,7 +196,7 @@ export function App() {
 
   return (
     <div
-      className={`h-screen w-screen overflow-hidden flex flex-col bg-[#0b0c0f] text-zinc-200 font-sans antialiased ${
+      className={`h-screen w-screen overflow-hidden flex flex-col bg-fundo text-zinc-200 font-sans antialiased ${
         draggingDivider ? "select-none cursor-col-resize" : "select-none"
       }`}
     >
@@ -207,8 +208,9 @@ export function App() {
         setSessaoEscolhida={setSessaoEscolhida}
         setSelectedStoryCode={setSelectedStoryCode}
         sessoes={sessoes}
-        sessoesNaPasta={sessoesNaPasta}
         onEscolherSessao={escolherSessao}
+        ajustes={ajustes}
+        mudarAjustes={mudarAjustes}
         nomeDaPasta={nomeDaPasta}
         bottomMode={bottomMode}
         setBottomMode={setBottomMode}
@@ -224,40 +226,8 @@ export function App() {
 
       <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
         <div className="flex-1 flex min-h-0 overflow-hidden">
-          {particoes.leftOpen && (
-            <>
-              <LateralDaPasta
-                leftWidth={particoes.leftWidth}
-                nomeDaPasta={nomeDaPasta}
-                refreshLiveWorktree={refreshLiveWorktree}
-                sessoes={sessoes}
-                carregandoSessoes={carregandoSessoes}
-                repoPath={repoPath}
-                sessaoEscolhida={sessaoEscolhida}
-                escolherSessao={escolherSessao}
-                dirtyCount={dirtyCount}
-                dirtyFilesList={dirtyFilesList}
-                inspectedFilePath={inspectedFilePath}
-                handleOpenFile={handleOpenFile}
-                rotulo={rotulo}
-                folderGroups={folderGroups}
-                docs={docs}
-              />
-
-              {/* DIVISÓRIA ARRASTÁVEL ESQUERDA */}
-              <div
-                onMouseDown={() => setDraggingDivider("left")}
-                onDoubleClick={() => particoes.setLeftWidth(232)}
-                title="Arraste para redimensionar a coluna esquerda (Duplo-clique para resetar)"
-                className={`w-1 cursor-col-resize shrink-0 transition-colors ${
-                  draggingDivider === "left" ? "bg-indigo-500" : "bg-[#181b24] hover:bg-indigo-500/60"
-                }`}
-              />
-            </>
-          )}
-
           {/* O palco central: um modo por vez */}
-          <main className="flex-1 flex flex-col min-w-[300px] bg-[#0b0c0f] overflow-hidden">
+          <main className="flex-1 flex flex-col min-w-[300px] bg-fundo overflow-hidden">
             {centerMode === "kanban" && (
               <QuadroKanban
                 projeto={worktreeAtual?.repo_name || nomeDaPasta}
@@ -276,26 +246,56 @@ export function App() {
             )}
 
             {centerMode === "sessoes" && (
-              <div className="flex-1 min-h-0">
-                <PainelDaSessao
-                  sessao={sessaoEmFoco(sessoes, repoPath, sessaoEscolhida)}
-                  daPasta={sessoesNaPasta}
-                  carregando={carregandoSessoes}
-                  conflitos={conflitos}
-                  onEscolher={escolherSessao}
-                  onAbrirArquivo={(caminho, raiz) => {
-                    if (raiz && raiz !== repoPath) {
-                      setRepoPath(raiz);
-                      setSelectedStoryCode("");
-                    }
-                    setCodeViewMode("diff");
-                    handleOpenFile(caminho);
-                  }}
-                />
-              </div>
+              <VisaoDasSessoes
+                sessoes={sessoes}
+                carregando={carregandoSessoes}
+                pastaAtual={repoPath}
+                escolhida={sessaoEscolhida}
+                conflitos={conflitos}
+                onEscolher={escolherSessao}
+                onFechar={() => setSessaoEscolhida(null)}
+                onAbrirArquivo={(caminho, raiz) => {
+                  if (raiz && raiz !== repoPath) {
+                    setRepoPath(raiz);
+                    setSelectedStoryCode("");
+                  }
+                  setCodeViewMode("diff");
+                  handleOpenFile(caminho, true);
+                }}
+              />
             )}
 
-            {centerMode === "codigo" && visor}
+            {centerMode === "codigo" && (
+              <div className="flex-1 flex min-h-0">
+                {particoes.leftOpen && (
+                  <>
+                    <LateralDaPasta
+                      leftWidth={particoes.leftWidth}
+                      nomeDaPasta={nomeDaPasta}
+                      refreshLiveWorktree={refreshLiveWorktree}
+                      dirtyCount={dirtyCount}
+                      dirtyFilesList={dirtyFilesList}
+                      inspectedFilePath={inspectedFilePath}
+                      handleOpenFile={handleOpenFile}
+                      rotulo={rotulo}
+                      folderGroups={folderGroups}
+                      docs={docs}
+                    />
+
+                    {/* DIVISÓRIA ARRASTÁVEL ESQUERDA */}
+                    <div
+                      onMouseDown={() => setDraggingDivider("left")}
+                      onDoubleClick={() => particoes.setLeftWidth(232)}
+                      title="Arraste para redimensionar a coluna esquerda (Duplo-clique para resetar)"
+                      className={`w-1 cursor-col-resize shrink-0 transition-colors ${
+                        draggingDivider === "left" ? "bg-indigo-500" : "bg-elevado hover:bg-indigo-500/60"
+                      }`}
+                    />
+                  </>
+                )}
+                {visor}
+              </div>
+            )}
 
             {centerMode === "voz" && (
               <div className="flex-1 overflow-y-auto p-4">
@@ -320,7 +320,7 @@ export function App() {
             )}
           </main>
 
-          {particoes.rightOpen && (
+          {particoes.rightOpen && (centerMode === "kanban" || centerMode === "testes") && (
             <PainelDireito
               draggingDivider={draggingDivider}
               setDraggingDivider={setDraggingDivider}
@@ -333,6 +333,7 @@ export function App() {
               syncedStories={syncedStories}
               setSelectedStoryCode={setSelectedStoryCode}
               inspectedFilePath={inspectedFilePath}
+              onFechar={() => setRightOpen(false)}
               visor={visor}
               inspetor={
                 <InspetorDaHistoria
@@ -356,7 +357,7 @@ export function App() {
             onDoubleClick={() => particoes.setBottomHeight(220)}
             title="Arraste para ajustar a altura do painel inferior"
             className={`h-1 cursor-row-resize shrink-0 transition-colors ${
-              draggingDivider === "bottom" ? "bg-indigo-500" : "bg-[#181b24] hover:bg-indigo-500/60"
+              draggingDivider === "bottom" ? "bg-indigo-500" : "bg-elevado hover:bg-indigo-500/60"
             }`}
           />
         )}

@@ -9,6 +9,7 @@ pub mod readonly_terminal;
 pub mod rules;
 pub mod sessoes;
 pub mod story_map;
+pub mod subagentes;
 pub mod telemetry;
 pub mod test_logs;
 pub mod test_monitor;
@@ -90,6 +91,12 @@ async fn list_conflicts_command(repo_path: Option<String>) -> Result<Vec<Arquivo
 #[tauri::command]
 async fn list_sessions_command() -> Result<Vec<SessaoAoVivo>, String> {
     bloqueante(sessoes::sessoes_abertas).await
+}
+
+/// Os ajustes de aviso da tela. Não toca disco: só guarda os dois valores na memória.
+#[tauri::command]
+fn set_avisos_command(avisar: bool, som: bool) {
+    vigia::ajustar_avisos(avisar, som);
 }
 
 #[tauri::command(async)]
@@ -282,6 +289,7 @@ pub fn run() {
             check_guardrail_command,
             list_worktrees_command,
             list_sessions_command,
+            set_avisos_command,
             list_conflicts_command,
             list_vault_files_command,
             read_markdown_command,

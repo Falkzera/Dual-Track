@@ -30,7 +30,7 @@ export function LimitesDoAgente({ doesNotList, setDoesNotList }: Props) {
       {doesNotList.length === 0 && <p className="text-xs text-zinc-500 mb-2">Nenhum limite nesta máquina.</p>}
       <ul className="space-y-1.5 text-xs text-zinc-300 mb-3">
         {doesNotList.map((item, i) => (
-          <li key={`${i}-${item}`} className="px-2.5 py-2 rounded bg-[#13161f] border border-[#1e2330] flex items-start gap-2">
+          <li key={`${i}-${item}`} className="px-2.5 py-2 rounded bg-painel border border-borda flex items-start gap-2">
             {/\[bloqueia:/i.test(item) ? (
               <Lock className="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5" />
             ) : (
@@ -54,7 +54,7 @@ export function LimitesDoAgente({ doesNotList, setDoesNotList }: Props) {
           value={nova}
           onChange={(e) => setNova(e.target.value)}
           placeholder="Novo limite (ex: Não usa lib de animação [bloqueia: gsap, framer-motion])"
-          className="flex-1 bg-[#13161f] border border-[#232836] rounded px-3 py-1.5 text-xs text-zinc-100 focus:outline-none focus:border-indigo-500"
+          className="flex-1 bg-painel border border-borda-forte rounded px-3 py-1.5 text-xs text-zinc-100 focus:outline-none focus:border-indigo-500"
         />
         <button
           type="submit"
