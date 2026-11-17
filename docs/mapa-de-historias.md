@@ -8,7 +8,7 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 - **A revisão.** O esforço vai de `E` (um dia de trabalho com agentes) a `EE` (dois ou três dias) e `EEE` (uma semana ou mais). O valor de negócio vai de `$` a `$$$`, e o valor para quem usa, de `♥` a `♥♥♥`. A confiança é verde quando sabemos fazer, amarela quando há uma dúvida a tirar e vermelha quando a incerteza é grande. **O `$` e o `♥` são do dono, e os desta versão são uma proposta que ele ainda não confirmou.**
 - **As ondas 1 a 5 foram registradas depois de feitas**, a partir do git e do roteiro, e não passaram pelo sequenciador. Da onda 8 em diante, até 3 cartões por onda, no máximo 1 vermelho, nunca 3 amarelos ou vermelhos juntos, esforço somado até 5, pelo menos 4 `$` e 4 `♥` por onda, e o cartão que depende de outro vem depois dele (RN-04).
 - **Feita quer dizer na main** (RN-01). Os branches ainda estão empilhados no local, sem remoto, e a onda que tem commit e não entrou na main diz isso no estado.
-- **Os cenários de uma onda são escritos quando ela é a próxima.** Hoje, a onda 9, que ainda não tem os dela. Cada cenário vira um teste com o nome dele.
+- **Os cenários de uma onda são escritos quando ela é a próxima.** Hoje, a onda 9. Cada cenário vira um teste com o nome dele.
 - **A trilha de cada história.** É crítica quando grava no projeto observado, mexe na ponte entre a tela e o Rust ou traz dependência nova. É leve quando é só tela, com até 5 cenários.
 
 ## A revisão das funcionalidades
@@ -41,13 +41,14 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | C24 | Decidir o que construir | A confiança da onda. A coluna Confiança da tabela das ondas se refaz quando um cartão muda de cor | O2, F11 | `E` | `$` | `♥` | verde | 8 |
 | C25 | Orquestrar as sessões | Nome, cor e grupo por sessão, guardados no app e nunca no projeto | O3, F4 | `EE` | `$$` | `♥♥` | verde | 9 |
 | C26 | Orquestrar as sessões | As sessões encerradas. A sessão fechada fica algumas horas na lista, com "retomar aqui" no terminal | O3, F4 | `E` | `$$` | `♥♥` | verde | 9 |
-| C27 | Começar | O código e o terminal claros no tema claro | O5, F8 | `E` | `$` | `♥♥` | verde | 9 |
+| C27 | Começar | O código e o terminal no tema da tela. Claros no tema claro, e o código colorido pela gramática do VS Code | O5, F8, F15 | `E` | `$` | `♥♥` | verde | 9 |
 | C28 | Orquestrar as sessões | As abas de terminal. Uma por sessão ou worktree, para orquestrar de dentro do app | O3, F4 | `EE` | `$$$` | `♥♥♥` | verde | 10 |
 | C29 | Orquestrar as sessões | O mapa das sessões. Todas num canvas com zoom, agrupadas, com a que espera pulsando | O3, F4 | `EE` | `$$` | `♥♥` | amarela, o dono pediu tela enxuta e não disse se quer o canvas (D3) | 10 |
 | C30 | Orquestrar as sessões | Os eventos do Claude na hora. Os hooks avisam no instante em vez da leitura a cada poucos segundos | O3 | `EE` | `$$` | `♥♥` | amarela, o servidor local de hooks é novo | depois |
 | C31 | Acompanhar a entrega | Uma worktree por cartão. "Começar história" cria a worktree e abre o Claude nela com o contexto | O4, F0 | `EE` | `$$$` | `♥♥♥` | verde | depois |
 | C32 | Decidir o que construir | A reunião vira histórias. O áudio transcrito no Mac, anonimizado e rascunhado em histórias com as falas | O2 | `EEE` | `$$$` | `♥♥` | vermelha, a extração sem inventar fala ainda não foi provada | depois |
 | C33 | Acompanhar a entrega | A rastreabilidade gerada. Cenário, teste, PR e estado, saídos do diário | O4 | `EE` | `$$` | `♥♥` | verde | depois |
+| C34 | Orquestrar as sessões | O motor do Ghostty no terminal. O ghostty-web, o leitor de terminal do Ghostty em WebAssembly, no lugar do xterm.js | O3, F15 | `E` | `$` | `♥♥` | amarela, o ghostty-web ainda amadurece, e o teste num branch à parte diz se a troca vale | depois |
 
 ## As ondas
 
@@ -64,7 +65,7 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | 9 · As sessões arrumadas | C25, C26, C27 | 4 | 5 | 6 | verdes | só os cartões |
 | 10 · Orquestrar de dentro | C28, C29 | 4 | 5 | 5 | 1 amarela | só os cartões |
 
-**A fila.** Onda 9, depois 10. Os cartões C30 a C33 vêm do roteiro e ainda não têm onda, porque o dono não falou deles nestas conversas. Pegar cartão fora da fila é decisão do dono, escrita aqui com o motivo.
+**A fila.** Onda 9, depois 10. Os cartões C30 a C33 vêm do roteiro e ainda não têm onda, porque o dono não falou deles nestas conversas. O C34 espera o resultado do teste do ghostty-web. Pegar cartão fora da fila é decisão do dono, escrita aqui com o motivo.
 
 ## O story map
 
@@ -167,3 +168,106 @@ Cenário: a onda volta a verdes quando o último cartão incerto fica verde
 Fora do escopo: impedir de salvar a onda fora das regras do sequenciador, que só avisa.
 
 Fora do escopo da onda 8: o mapa das sessões (C29) e as abas de terminal (C28).
+
+## Onda 9 · As sessões arrumadas
+
+Com várias sessões rodando, o dono acha cada uma pelo nome e pela cor que deu, retoma a que fechou sem querer e lê o código e o terminal no mesmo tema da tela.
+
+### H9.1 · Nome, cor e grupo por sessão (C25) · trilha leve
+
+Como dono, quero dar nome, cor e grupo às sessões, para achar de relance a que importa quando várias rodam juntas.
+
+- Origem: O3, F4 · RNF-03, RNF-09
+- O nome, a cor e o grupo ficam guardados no aparelho, como os ajustes, e nunca no projeto.
+
+```gherkin
+Cenário: o nome dado à sessão aparece no lugar do título
+  Dado a sessão "abc" com o título "Refatorar o login"
+  Quando o dono dá a ela o nome "Login"
+  Então o cartão dela mostra "Login"
+  E o título "Refatorar o login" fica embaixo do nome
+
+Cenário: as sessões do mesmo grupo ficam juntas, antes das worktrees
+  Dado as sessões "a" e "b" na worktree principal e a "c" noutra worktree
+  Quando o dono põe a "a" e a "c" no grupo "Pagamento"
+  Então a lista mostra primeiro o grupo "Pagamento", com a "a" e a "c"
+  E a "b" continua no grupo da worktree dela
+
+Cenário: o que o dono escolheu volta quando o painel abre de novo
+  Dado que o dono deu à sessão "abc" o nome "Login", a cor rosa e o grupo "Pagamento"
+  Quando o painel é aberto de novo
+  Então a sessão "abc" volta com o nome "Login", a cor rosa e o grupo "Pagamento"
+
+Cenário: o guardado quebrado não derruba a tela
+  Dado o guardado das sessões com um texto que não é JSON
+  Quando o painel lê o guardado
+  Então nenhuma sessão tem nome, cor ou grupo
+```
+
+Fora do escopo: o nome na notificação do macOS, que nasce no Rust; levar o nome para outra máquina.
+
+### H9.2 · As sessões encerradas (C26) · trilha crítica
+
+Como dono, quero ver as sessões que terminaram há pouco e retomar uma no terminal, para não perder a conversa que fechei sem querer.
+
+- Origem: O3, F4 · RNF-03, RNF-04
+- Encerrada é a conversa do projeto aberto que mexeu nas últimas 8 horas e que nenhum processo aberto do Claude registra.
+
+```gherkin
+Cenário: a conversa recente sem processo aberto é uma sessão encerrada
+  Dado a conversa "abc" na pasta do projeto aberto, mexida há 2 horas, com o título "Arrumar o login"
+  E nenhuma sessão aberta com o id "abc"
+  Quando o painel procura as sessões encerradas
+  Então a "abc" aparece encerrada, com o título "Arrumar o login" e a pasta do projeto
+
+Cenário: a sessão aberta e a conversa velha não entram nas encerradas
+  Dado a conversa "aberta", de uma sessão com processo vivo, e a conversa "velha", mexida há 9 horas
+  Quando o painel procura as sessões encerradas
+  Então nenhuma das duas aparece
+
+Cenário: a conversa da pasta vizinha não entra
+  Dado o projeto aberto em "/p/app" e a conversa "vizinha", da pasta "/p/app-velho", mexida há 1 hora
+  Quando o painel procura as sessões encerradas
+  Então a "vizinha" não aparece
+
+Cenário: retomar aqui deixa o comando no terminal, à espera do Enter
+  Dado a sessão encerrada "abc", que rodava na pasta "/p/app"
+  Quando o dono clica em "Retomar aqui"
+  Então o terminal integrado recebe "cd '/p/app' && claude --resume abc" sem executar
+```
+
+Fora do escopo: apagar a conversa, retomar sozinho sem o Enter do dono, as sessões de outros projetos.
+
+### H9.3 · O código e o terminal no tema da tela (C27) · trilha crítica
+
+Como dono, quero o código e o terminal claros no tema claro, e o código colorido como no VS Code, para ler sem trocar de olho entre o escuro e o claro.
+
+- Origem: O5, F8, F15 · RNF-09
+- Trilha crítica porque traz uma dependência nova, o Shiki, que colore o código com as gramáticas e o tema Dracula do próprio VS Code.
+
+```gherkin
+Cenário: no tema claro, o código usa o Dracula claro
+  Dado o tema claro e a variante Classic escolhida para o escuro
+  Quando o dono abre um arquivo na aba Código
+  Então o código aparece com as cores do Alucard, o Dracula claro
+
+Cenário: o código é colorido pela gramática do VS Code
+  Dado o arquivo "src/App.tsx" com a linha "const total = soma(1, 2)"
+  Quando o painel colore o arquivo com o Dracula Classic
+  Então "const" sai na cor das palavras-chave do Dracula
+  E "soma" sai na cor das funções
+
+Cenário: o arquivo de linguagem desconhecida aparece sem cor e sem erro
+  Dado o arquivo "notas.xyz" com a linha "nada aqui"
+  Quando o painel colore o arquivo
+  Então a linha aparece inteira, na cor do texto do tema
+
+Cenário: no tema claro, o terminal é claro
+  Dado o tema claro
+  Quando o terminal integrado abre ou o tema muda com ele aberto
+  Então o fundo do terminal é claro, o texto é escuro e o branco do ANSI fica legível no fundo claro
+```
+
+Fora do escopo: editar o código na aba Código (quem escreve é o terminal), o Monaco, que fica para o diff por história, e trocar o xterm.js, que é o C34.
+
+Fora do escopo da onda 9: as abas de terminal (C28) e o mapa das sessões (C29).

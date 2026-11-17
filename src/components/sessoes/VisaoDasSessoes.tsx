@@ -1,13 +1,17 @@
 // A aba Sessões: as sessões do Claude abertas no projeto, em cartões agrupados por worktree, e
-// o detalhe da escolhida ao lado. As quietas há mais de 1 h ficam recolhidas no fim. Um clique
+// o detalhe da escolhida ao lado. As quietas há mais de 1 h e as encerradas nas últimas 8 h ficam
+// recolhidas no fim. Os grupos que o dono deu vêm antes das worktrees. Um clique
 // no cartão leva o painel inteiro (Kanban, código e terminal) para a worktree da sessão.
 
 import { useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import type { ArquivoEmComum, SessaoAoVivo } from "../../services/tauriBridge";
-import { agruparPorPasta, estadoVisivel, sessaoQuieta } from "../../lib/sessoes";
+import { estadoVisivel, sessaoQuieta } from "../../lib/sessoes";
+import { agruparSessoes } from "../../lib/sessoesArrumadas";
 import { CartaoDaSessao } from "./CartaoDaSessao";
 import { PainelDaSessao } from "./PainelDaSessao";
+import { SessoesEncerradas } from "./SessoesEncerradas";
+import { useArrumacoes } from "./useArrumacoes";
 
 interface Props {
   sessoes: SessaoAoVivo[];
@@ -18,6 +22,8 @@ interface Props {
   onEscolher: (sessao: SessaoAoVivo) => void;
   onFechar: () => void;
   onAbrirArquivo: (caminho: string, raiz?: string) => void;
+  /** Deixa o comando no terminal integrado, sem executar. */
+  onRetomar: (comando: string) => void;
 }
 
 function contar(sessoes: SessaoAoVivo[]) {
@@ -29,22 +35,23 @@ function contar(sessoes: SessaoAoVivo[]) {
   ].filter((c) => c.n > 0);
 }
 
-export function VisaoDasSessoes({ sessoes, carregando, pastaAtual, escolhida, conflitos, onEscolher, onFechar, onAbrirArquivo }: Props) {
+export function VisaoDasSessoes({ sessoes, carregando, pastaAtual, escolhida, conflitos, onEscolher, onFechar, onAbrirArquivo, onRetomar }: Props) {
   const [quietasAbertas, setQuietasAbertas] = useState(false);
+  const { arrumacoes } = useArrumacoes();
   const ativas = sessoes.filter((s) => !sessaoQuieta(s));
   const quietas = sessoes.filter(sessaoQuieta);
   const emFoco = sessoes.find((s) => s.session_id === escolhida) ?? null;
 
   const grupos = (lista: SessaoAoVivo[]) =>
-    agruparPorPasta(lista, pastaAtual).map((grupo) => (
+    agruparSessoes(lista, pastaAtual, arrumacoes).map((grupo) => (
       <section key={grupo.chave} className="space-y-2">
-        <h3 className="text-[11px] text-zinc-400" title={grupo.chave}>
+        <h3 className="text-[11px] text-zinc-400" title={grupo.chave.startsWith("grupo:") ? "Grupo que você deu" : grupo.chave}>
           <span className="font-mono font-medium text-zinc-300">{grupo.rotulo}</span>
           <span className="text-zinc-600"> · {grupo.sessoes.length === 1 ? "1 sessão" : `${grupo.sessoes.length} sessões`}</span>
         </h3>
         <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))] items-start">
           {grupo.sessoes.map((s) => (
-            <CartaoDaSessao key={s.session_id || s.pid} sessao={s} escolhida={s.session_id === escolhida} onEscolher={() => onEscolher(s)} />
+            <CartaoDaSessao key={s.session_id || s.pid} sessao={s} arrumacao={arrumacoes[s.session_id]} escolhida={s.session_id === escolhida} onEscolher={() => onEscolher(s)} />
           ))}
         </div>
       </section>
@@ -87,6 +94,8 @@ export function VisaoDasSessoes({ sessoes, carregando, pastaAtual, escolhida, co
             {quietasAbertas && <div className="opacity-60 space-y-6">{grupos(quietas)}</div>}
           </div>
         )}
+
+        <SessoesEncerradas abertas={new Set(sessoes.map((s) => s.session_id))} onRetomar={onRetomar} />
       </div>
 
       {emFoco && (

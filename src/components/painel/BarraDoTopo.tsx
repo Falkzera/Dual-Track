@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import type { LiveWorktreeSnapshot, SessaoAoVivo, WorktreeEntry } from "../../services/tauriBridge";
 import { esperandoVoce } from "../../lib/sessoes";
+import { useArrumacoes } from "../sessoes/useArrumacoes";
 import { rotuloDoPasso } from "../../lib/telemetria";
 import type { AbaDaGaveta } from "../GavetaInferior";
 import { MODO_DEMONSTRACAO, visaoDoModo, type CenterStageMode, type Visao } from "./tipos";
@@ -69,6 +70,7 @@ export function BarraDoTopo({
   mudarAjustes,
 }: Props) {
   const esperando = esperandoVoce(sessoes);
+  const { arrumacoes } = useArrumacoes();
   const { bottomOpen, setBottomOpen, setCommandPaletteOpen } = particoes;
   // Cada visão lembra a última aba aberta nela.
   const visao = visaoDoModo(centerMode);
@@ -186,7 +188,7 @@ export function BarraDoTopo({
             type="button"
             onClick={() => onEscolherSessao(esperando[0])}
             title={`Esperando você (clique para ir à mais recente):\n${esperando
-              .map((s) => `${s.worktree_name}: ${s.waiting_for || "você"}`)
+              .map((s) => `${arrumacoes[s.session_id]?.nome || s.worktree_name}: ${s.waiting_for || "você"}`)
               .join("\n")}`}
             className="h-7 px-2 rounded-md border flex items-center gap-1 text-[11px] font-mono cursor-pointer bg-amber-500/10 text-amber-300 border-amber-500/40 hover:bg-amber-500/20"
           >

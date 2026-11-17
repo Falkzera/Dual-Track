@@ -1,6 +1,7 @@
 pub mod avisos;
 pub mod conflitos;
 pub mod diary;
+pub mod encerradas;
 pub mod files;
 pub mod git;
 pub mod models;
@@ -22,7 +23,7 @@ pub mod worktree_files;
 
 use models::{
     ArquivoEmComum, GuardrailCheckResult, InterviewBiasLintResult, LiveWorktreeSnapshot, OrbStackAndTestsSnapshot,
-    SessaoAoVivo, TerminalCommandResponse, VaultFileEntry, WaveFeatureInput, WaveValidationResult,
+    SessaoAoVivo, SessaoEncerrada, TerminalCommandResponse, VaultFileEntry, WaveFeatureInput, WaveValidationResult,
     WorktreeEntry,
 };
 use std::path::PathBuf;
@@ -117,6 +118,12 @@ async fn list_conflicts_command(repo_path: Option<String>) -> Result<Vec<Arquivo
 #[tauri::command]
 async fn list_sessions_command() -> Result<Vec<SessaoAoVivo>, String> {
     bloqueante(sessoes::sessoes_abertas).await
+}
+
+/// As sessões do projeto aberto que terminaram nas últimas horas, para retomar no terminal.
+#[tauri::command(async)]
+async fn list_closed_sessions_command() -> Result<Vec<SessaoEncerrada>, String> {
+    bloqueante(encerradas::sessoes_encerradas).await
 }
 
 /// Os ajustes de aviso da tela. Não toca disco: só guarda os dois valores na memória.
@@ -327,6 +334,7 @@ pub fn run() {
             open_folder_command,
             reopen_project_command,
             list_sessions_command,
+            list_closed_sessions_command,
             set_avisos_command,
             list_conflicts_command,
             list_vault_files_command,

@@ -8,6 +8,8 @@ import type { ArquivoEmComum, SessaoAoVivo } from "../../services/tauriBridge";
 import { estadoVisivel, resumoDaAcao, tempoCurto } from "../../lib/sessoes";
 import { BlocoDoWorkflow } from "./BlocoDoWorkflow";
 import { AvisoDeConflito } from "./AvisoDeConflito";
+import { ArrumarSessao } from "./ArrumarSessao";
+import { useArrumacoes } from "./useArrumacoes";
 
 interface Props {
   sessao: SessaoAoVivo;
@@ -30,6 +32,7 @@ export function PainelDaSessao({ sessao, conflitos, onFechar, onAbrirArquivo }: 
   const estado = estadoVisivel(sessao);
   const dentro = sessao.edited_files.filter((f) => f.inside_worktree);
   const fora = sessao.edited_files.length - dentro.length;
+  const nome = useArrumacoes().arrumacoes[sessao.session_id]?.nome;
 
   return (
     <div className="p-4 space-y-5">
@@ -47,7 +50,8 @@ export function PainelDaSessao({ sessao, conflitos, onFechar, onAbrirArquivo }: 
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
-        <h2 className="text-sm font-medium text-zinc-100 leading-snug">{sessao.title || "Sessão ainda sem título"}</h2>
+        <h2 className="text-sm font-medium text-zinc-100 leading-snug">{nome || sessao.title || "Sessão ainda sem título"}</h2>
+        {nome && sessao.title && <p className="text-[11px] text-zinc-500">{sessao.title}</p>}
         <p className="text-[11px] font-mono text-zinc-500 truncate" title={sessao.folder}>
           {sessao.worktree_name}
           {sessao.branch ? ` · ${sessao.branch}` : ""}
@@ -55,6 +59,8 @@ export function PainelDaSessao({ sessao, conflitos, onFechar, onAbrirArquivo }: 
       </header>
 
       <AvisoDeConflito conflitos={conflitos} />
+
+      {sessao.session_id && <ArrumarSessao sessao={sessao} />}
 
       <Bloco titulo="O seu último pedido">
         <p className="text-xs text-zinc-300 leading-relaxed">{sessao.last_prompt || "Ainda nenhum."}</p>

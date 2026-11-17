@@ -1,353 +1,27 @@
-import React, { useEffect, useRef, useState } from "react";
+// O visualizador da aba Código: o arquivo, o diff ou o diário, com o número das linhas, o fundo
+// do diff e a linha marcada de uma referência. As cores vêm do Shiki (`lib/codigo.ts`), com as
+// gramáticas do VS Code e o Dracula da variante escolhida; no tema claro, o Alucard.
+
+import { useEffect, useRef, useState } from "react";
 import { Check, Copy, Palette, Radio } from "lucide-react";
-import { CodeViewMode } from "../services/tauriBridge";
+import type { ThemedToken } from "shiki";
+import type { CodeViewMode } from "../services/tauriBridge";
 import { tomDaLinha } from "../lib/diff";
+import { PALETAS, colorir, linguagemDoArquivo, varianteNaTela, type VarianteDoCodigo } from "../lib/codigo";
+import { useTemaDaTela } from "./painel/useAjustes";
 
-export type DraculaVariantId =
-  | "van-helsing"
-  | "classic"
-  | "blade"
-  | "morbius"
-  | "alucard";
+const CHAVE_DA_VARIANTE = "dt-dracula-variant";
+// ponytail: o arquivo maior que isso aparece sem cor, porque colorir dezenas de milhares de
+// linhas a cada leitura trava a tela; colorir só o trecho à vista se um dia fizer falta.
+const LINHAS_COLORIDAS = 5000;
 
-interface DraculaPalette {
-  id: DraculaVariantId;
-  name: string;
-  bg: string;
-  headerBg: string;
-  gutterBg: string;
-  border: string;
-  fg: string;
-  comment: string;
-  keyword: string; // Pink
-  cyan: string; // Types / Builtins
-  green: string; // Functions / Methods
-  yellow: string; // Strings
-  purple: string; // Constants / Numbers / Booleans
-  orange: string; // Params / Props
-  lineNum: string;
-  selection: string;
-}
-
-export const DRACULA_THEMES: Record<DraculaVariantId, DraculaPalette> = {
-  "van-helsing": {
-    id: "van-helsing",
-    name: "Dracula · Van Helsing",
-    bg: "#0b0d12",
-    headerBg: "#11141c",
-    gutterBg: "#0e1017",
-    border: "#1f2433",
-    fg: "#f8f8f2",
-    comment: "#7082b6",
-    keyword: "#ff80bf",
-    cyan: "#80ffea",
-    green: "#8aff80",
-    yellow: "#ffff80",
-    purple: "#9580ff",
-    orange: "#ffca80",
-    lineNum: "#4b5678",
-    selection: "#252b3d",
-  },
-  classic: {
-    id: "classic",
-    name: "Dracula · Classic",
-    bg: "#282a36",
-    headerBg: "#21222c",
-    gutterBg: "#242631",
-    border: "#44475a",
-    fg: "#f8f8f2",
-    comment: "#6272a4",
-    keyword: "#ff79c6",
-    cyan: "#8be9fd",
-    green: "#50fa7b",
-    yellow: "#f1fa8c",
-    purple: "#bd93f9",
-    orange: "#ffb86c",
-    lineNum: "#6272a4",
-    selection: "#44475a",
-  },
-  blade: {
-    id: "blade",
-    name: "Dracula · Blade",
-    bg: "#10161c",
-    headerBg: "#151d24",
-    gutterBg: "#121920",
-    border: "#22303c",
-    fg: "#f8f8f2",
-    comment: "#638296",
-    keyword: "#ff80bf",
-    cyan: "#70f5e2",
-    green: "#68fa9b",
-    yellow: "#f1fa8c",
-    purple: "#a68cff",
-    orange: "#ffb86c",
-    lineNum: "#466073",
-    selection: "#1e2b36",
-  },
-  morbius: {
-    id: "morbius",
-    name: "Dracula · Morbius",
-    bg: "#161019",
-    headerBg: "#1e1522",
-    gutterBg: "#19121c",
-    border: "#322338",
-    fg: "#f8f8f2",
-    comment: "#8b6f9c",
-    keyword: "#ff79c6",
-    cyan: "#8be9fd",
-    green: "#50fa7b",
-    yellow: "#f1fa8c",
-    purple: "#c792ea",
-    orange: "#ffb86c",
-    lineNum: "#654d73",
-    selection: "#2c1e33",
-  },
-  alucard: {
-    id: "alucard",
-    name: "Dracula · Alucard (Light)",
-    bg: "#fffbeb",
-    headerBg: "#f5efe0",
-    gutterBg: "#f9f4e6",
-    border: "#e2dbc7",
-    fg: "#1f1f1f",
-    comment: "#6c664b",
-    keyword: "#a3144d",
-    cyan: "#036a96",
-    green: "#14710a",
-    yellow: "#846e15",
-    purple: "#644ac9",
-    orange: "#a34d14",
-    lineNum: "#968e70",
-    selection: "#e8e1cc",
-  },
-};
-
-const KEYWORDS = new Set([
-  "import",
-  "from",
-  "export",
-  "default",
-  "const",
-  "let",
-  "var",
-  "function",
-  "async",
-  "await",
-  "return",
-  "if",
-  "else",
-  "for",
-  "of",
-  "in",
-  "while",
-  "switch",
-  "case",
-  "break",
-  "continue",
-  "type",
-  "interface",
-  "class",
-  "extends",
-  "implements",
-  "new",
-  "try",
-  "catch",
-  "finally",
-  "throw",
-  "typeof",
-  "void",
-  "delete",
-  "pub",
-  "fn",
-  "struct",
-  "enum",
-  "impl",
-  "use",
-  "mod",
-  "match",
-  "mut",
-  "where",
-]);
-
-const TEST_AND_BDD_WORDS = new Set([
-  "describe",
-  "test",
-  "it",
-  "expect",
-  "beforeEach",
-  "afterEach",
-  "beforeAll",
-  "afterAll",
-  "vi",
-  "Dado",
-  "Quando",
-  "Então",
-  "E",
-]);
-
-const CONSTANTS_AND_BOOLEANS = new Set([
-  "true",
-  "false",
-  "null",
-  "undefined",
-  "NaN",
-  "Infinity",
-  "Some",
-  "None",
-  "Ok",
-  "Err",
-]);
-
-function highlightLineTokens(
-  line: string,
-  palette: DraculaPalette
-): React.ReactNode {
-  const trimmed = line.trimStart();
-
-  // Metadados de Git Diff (@@ ... @@, diff --git, commit ...)
-  if (trimmed.startsWith("@@") && trimmed.includes("@@")) {
-    return (
-      <span style={{ color: palette.purple, fontWeight: 600 }}>
-        {line}
-      </span>
-    );
+function varianteGuardada(): VarianteDoCodigo {
+  try {
+    const v = localStorage.getItem(CHAVE_DA_VARIANTE);
+    return v && v in PALETAS ? (v as VarianteDoCodigo) : "van-helsing";
+  } catch {
+    return "van-helsing";
   }
-  if (
-    trimmed.startsWith("diff --git") ||
-    trimmed.startsWith("index ") ||
-    trimmed.startsWith("--- ") ||
-    trimmed.startsWith("+++ ") ||
-    trimmed.startsWith("commit ")
-  ) {
-    return (
-      <span style={{ color: palette.cyan, fontWeight: 600 }}>
-        {line}
-      </span>
-    );
-  }
-
-  // Comentários de linha inteira (//, #, <!--, /*, *)
-  if (
-    trimmed.startsWith("//") ||
-    trimmed.startsWith("/*") ||
-    trimmed.startsWith("*") ||
-    trimmed.startsWith("<!--")
-  ) {
-    return (
-      <span style={{ color: palette.comment, fontStyle: "italic" }}>
-        {line}
-      </span>
-    );
-  }
-
-  // Cabeçalhos Markdown (#, ##, ###)
-  if (
-    trimmed.startsWith("# ") ||
-    trimmed.startsWith("## ") ||
-    trimmed.startsWith("### ")
-  ) {
-    return (
-      <span style={{ color: palette.keyword, fontWeight: 700 }}>
-        {line}
-      </span>
-    );
-  }
-
-  // Regex que separa comentários finais, strings ("...", '...', `...`), palavras/identificadores, números e pontuação
-  const tokenRegex =
-    /(\/\/.*$|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b[A-Za-z_À-ÿ][A-Za-z0-9_À-ÿ]*\b|\b\d+(?:\.\d+)?\b|[{}()[\].,:;=<>&|+-/*?!]+)/g;
-
-  const parts: React.ReactNode[] = [];
-  let lastIndex = 0;
-  let match: RegExpExecArray | null;
-
-  while ((match = tokenRegex.exec(line)) !== null) {
-    if (match.index > lastIndex) {
-      parts.push(line.slice(lastIndex, match.index));
-    }
-
-    const token = match[0];
-    const nextChar = line.slice(tokenRegex.lastIndex, tokenRegex.lastIndex + 1);
-    const key = `${match.index}-${token}`;
-
-    if (token.startsWith("//")) {
-      parts.push(
-        <span key={key} style={{ color: palette.comment, fontStyle: "italic" }}>
-          {token}
-        </span>
-      );
-    } else if (
-      token.startsWith('"') ||
-      token.startsWith("'") ||
-      token.startsWith("`")
-    ) {
-      parts.push(
-        <span key={key} style={{ color: palette.yellow }}>
-          {token}
-        </span>
-      );
-    } else if (KEYWORDS.has(token)) {
-      parts.push(
-        <span key={key} style={{ color: palette.keyword, fontWeight: 500 }}>
-          {token}
-        </span>
-      );
-    } else if (TEST_AND_BDD_WORDS.has(token)) {
-      parts.push(
-        <span key={key} style={{ color: palette.cyan, fontWeight: 600 }}>
-          {token}
-        </span>
-      );
-    } else if (CONSTANTS_AND_BOOLEANS.has(token) || /^\d/.test(token)) {
-      parts.push(
-        <span key={key} style={{ color: palette.purple }}>
-          {token}
-        </span>
-      );
-    } else if (/^[A-Z][A-Z0-9_]{2,}$/.test(token)) {
-      parts.push(
-        <span key={key} style={{ color: palette.purple }}>
-          {token}
-        </span>
-      );
-    } else if (/^[A-Z][A-Za-z0-9_]*$/.test(token)) {
-      parts.push(
-        <span key={key} style={{ color: palette.cyan, fontStyle: "italic" }}>
-          {token}
-        </span>
-      );
-    } else if (nextChar === "(") {
-      parts.push(
-        <span key={key} style={{ color: palette.green }}>
-          {token}
-        </span>
-      );
-    } else if (/^[{}()[\].,:;=<>&|+-/*?!]+$/.test(token)) {
-      const isOperator = /^[=<>&|+-/*?!]+$/.test(token);
-      parts.push(
-        <span
-          key={key}
-          style={{ color: isOperator ? palette.keyword : palette.fg }}
-        >
-          {token}
-        </span>
-      );
-    } else {
-      parts.push(
-        <span key={key} style={{ color: palette.fg }}>
-          {token}
-        </span>
-      );
-    }
-
-    lastIndex = tokenRegex.lastIndex;
-  }
-
-  if (lastIndex < line.length) {
-    parts.push(line.slice(lastIndex));
-  }
-
-  return parts;
 }
 
 interface DraculaCodeViewerProps {
@@ -376,23 +50,45 @@ export function DraculaCodeViewer({
   fillHeight = false,
   linhaMarcada,
 }: DraculaCodeViewerProps) {
-  const [variant, setVariant] = useState<DraculaVariantId>(() => {
-    const saved = localStorage.getItem("dt-dracula-variant") as DraculaVariantId;
-    return saved && DRACULA_THEMES[saved] ? saved : "van-helsing";
-  });
+  const [escolhida, setEscolhida] = useState<VarianteDoCodigo>(varianteGuardada);
   const [copied, setCopied] = useState(false);
-
-  const palette = DRACULA_THEMES[variant];
+  const tema = useTemaDaTela();
+  const variant = varianteNaTela(escolhida, tema);
+  const palette = PALETAS[variant];
   const lines = (code || "").split("\n");
+  const linguagem = linguagemDoArquivo(filePath, viewMode);
   const marcada = useRef<HTMLTableRowElement | null>(null);
   // A linha marcada vai para o meio da tela quando o arquivo termina de carregar.
   useEffect(() => {
     marcada.current?.scrollIntoView({ block: "center" });
   }, [linhaMarcada, filePath, lines.length]);
 
-  function handleChangeVariant(v: DraculaVariantId) {
-    setVariant(v);
-    localStorage.setItem("dt-dracula-variant", v);
+  // As cores chegam depois do texto. Enquanto o Shiki colore a versão nova, cada linha que não
+  // mudou fica com a cor da anterior, para a tela não piscar a cada leitura do arquivo.
+  const [cores, setCores] = useState<{ variante: VarianteDoCodigo; linhas: ThemedToken[][] }>({ variante: variant, linhas: [] });
+  useEffect(() => {
+    if (lines.length > LINHAS_COLORIDAS) return setCores({ variante: variant, linhas: [] });
+    let valendo = true;
+    colorir(code || "", linguagem, variant)
+      .then((linhas) => valendo && setCores({ variante: variant, linhas }))
+      .catch(() => undefined);
+    return () => {
+      valendo = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [code, linguagem, variant]);
+  const coresDaLinha = (idx: number, line: string) => {
+    const pedacos = cores.variante === variant ? cores.linhas[idx] : undefined;
+    return pedacos && pedacos.map((p) => p.content).join("") === line ? pedacos : null;
+  };
+
+  function handleChangeVariant(v: VarianteDoCodigo) {
+    setEscolhida(v);
+    try {
+      localStorage.setItem(CHAVE_DA_VARIANTE, v);
+    } catch {
+      // Sem guardar: vale até fechar o app.
+    }
   }
 
   function handleCopy() {
@@ -411,7 +107,6 @@ export function DraculaCodeViewer({
         borderColor: palette.border,
       }}
     >
-      {/* Barra Minimalista do Editor Dracula (Sem semáforos falsos de janela) */}
       <div
         className="px-3 h-9 border-b flex items-center justify-between gap-2 text-xs font-sans shrink-0"
         style={{
@@ -500,33 +195,30 @@ export function DraculaCodeViewer({
             </button>
           )}
 
-          <div
-            className="flex items-center gap-1 px-1.5 py-0.5 rounded border"
-            style={{
-              backgroundColor: palette.bg,
-              borderColor: palette.border,
-            }}
-          >
-            <Palette className="w-3 h-3" style={{ color: palette.keyword }} />
-            <select
-              value={variant}
-              onChange={(e) =>
-                handleChangeVariant(e.target.value as DraculaVariantId)
-              }
-              className="bg-transparent text-[11px] font-medium focus:outline-none cursor-pointer"
-              style={{ color: palette.fg }}
+          {/* No tema claro o código é sempre o Alucard; a escolha vale para o escuro. */}
+          {tema === "escuro" && (
+            <div
+              className="flex items-center gap-1 px-1.5 py-0.5 rounded border"
+              style={{ backgroundColor: palette.bg, borderColor: palette.border }}
             >
-              {Object.values(DRACULA_THEMES).map((t) => (
-                <option
-                  key={t.id}
-                  value={t.id}
-                  style={{ backgroundColor: "#18181b", color: "#f4f4f5" }}
-                >
-                  {t.name.replace("Dracula · ", "")}
-                </option>
-              ))}
-            </select>
-          </div>
+              <Palette className="w-3 h-3" style={{ color: palette.keyword }} />
+              <select
+                value={variant}
+                onChange={(e) => handleChangeVariant(e.target.value as VarianteDoCodigo)}
+                title="As cores do código no tema escuro"
+                className="bg-transparent text-[11px] font-medium focus:outline-none cursor-pointer"
+                style={{ color: palette.fg }}
+              >
+                {(Object.keys(PALETAS) as VarianteDoCodigo[])
+                  .filter((id) => id !== "alucard")
+                  .map((id) => (
+                    <option key={id} value={id} style={{ backgroundColor: "#18181b", color: "#f4f4f5" }}>
+                      {PALETAS[id].nome}
+                    </option>
+                  ))}
+              </select>
+            </div>
+          )}
 
           <button
             type="button"
@@ -544,7 +236,6 @@ export function DraculaCodeViewer({
         </div>
       </div>
 
-      {/* Área de Código com Numeração de Linhas e Syntax Highlighting Dracula */}
       <div
         className={`overflow-auto font-mono text-xs ${
           fillHeight ? "flex-1 min-h-0" : maxHeightClass
@@ -584,7 +275,18 @@ export function DraculaCodeViewer({
                     className="pl-3.5 pr-4 py-0.5 whitespace-pre align-top leading-relaxed"
                     style={{ color: palette.fg }}
                   >
-                    {highlightLineTokens(line, palette)}
+                    {coresDaLinha(idx, line)?.map((p, i) => (
+                      <span
+                        key={i}
+                        style={{
+                          color: p.color,
+                          fontStyle: (p.fontStyle ?? 0) & 1 ? "italic" : undefined,
+                          fontWeight: (p.fontStyle ?? 0) & 2 ? 600 : undefined,
+                        }}
+                      >
+                        {p.content}
+                      </span>
+                    )) ?? line}
                   </td>
                 </tr>
               );

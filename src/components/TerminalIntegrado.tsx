@@ -11,6 +11,8 @@ import {
   isTauriEnvironment,
   redimensionarTerminal,
 } from "../services/tauriBridge";
+import { temaDoTerminal } from "../lib/aparencia";
+import { useTemaDaTela } from "./painel/useAjustes";
 
 export interface TerminalIntegradoHandle {
   /**
@@ -57,6 +59,9 @@ export function TerminalIntegrado({
   const [estado, setEstado] = useState<"abrindo" | "aberto" | "fechado" | "indisponivel">("abrindo");
   const [geracao, setGeracao] = useState(0);
   const [erro, setErro] = useState<string | null>(null);
+  const tema = useTemaDaTela();
+  const temaRef = useRef(tema);
+  temaRef.current = tema;
   const onAtencaoRef = useRef(onAtencao);
   onAtencaoRef.current = onAtencao;
 
@@ -122,7 +127,7 @@ export function TerminalIntegrado({
       cursorBlink: true,
       scrollback: 5000,
       allowProposedApi: true,
-      theme: { background: "#0b0d12", foreground: "#e4e4e7", cursor: "#a5b4fc", selectionBackground: "#312e81" },
+      theme: temaDoTerminal(temaRef.current),
     });
     const ajuste = new FitAddon();
     term.loadAddon(ajuste);
@@ -188,6 +193,11 @@ export function TerminalIntegrado({
     // A sessão fica na pasta em que abriu; trocar de worktree não mata um Claude rodando.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [geracao, ativado]);
+
+  // O tema troca com o terminal aberto, sem matar o shell.
+  useEffect(() => {
+    if (termRef.current) termRef.current.options.theme = temaDoTerminal(tema);
+  }, [tema]);
 
   useEffect(() => {
     if (visivel && ajusteRef.current && caixaRef.current?.offsetParent !== null) {

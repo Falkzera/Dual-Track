@@ -254,6 +254,23 @@ pub struct SessaoAoVivo {
     pub subagents: Vec<SubagenteAoVivo>,
 }
 
+/// Uma sessão do Claude Code do projeto aberto que terminou há pouco (ver `encerradas.rs`).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct SessaoEncerrada {
+    pub session_id: String,
+    /// A pasta em que ela começou, de onde o `claude --resume` a acha.
+    pub folder: String,
+    pub worktree_root: String,
+    pub worktree_name: String,
+    pub branch: String,
+    pub title: String,
+    pub last_prompt: String,
+    /// Há quanto tempo a conversa mexeu pela última vez.
+    pub secs_ago: Option<u64>,
+    /// A pasta de config do Claude Code da conversa; vazia quando é a padrão.
+    pub config_dir: String,
+}
+
 /// Um subagente que a sessão lançou (ver `subagentes.rs`).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SubagenteAoVivo {

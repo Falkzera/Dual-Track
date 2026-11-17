@@ -133,6 +133,22 @@ export interface SessaoAoVivo {
   subagents?: SubagenteAoVivo[];
 }
 
+/** Uma sessão do Claude Code do projeto aberto que terminou há pouco (ver `encerradas.rs`). */
+export interface SessaoEncerrada {
+  session_id: string;
+  /** A pasta em que ela começou, de onde o `claude --resume` a acha. */
+  folder: string;
+  worktree_root: string;
+  worktree_name: string;
+  branch: string;
+  title: string;
+  last_prompt: string;
+  /** Há quanto tempo a conversa mexeu pela última vez. */
+  secs_ago: number | null;
+  /** A pasta de config do Claude Code da conversa; vazia quando é a padrão. */
+  config_dir: string;
+}
+
 /** Um subagente que a sessão lançou. */
 export interface SubagenteAoVivo {
   id: string;
@@ -277,6 +293,16 @@ export async function listSessions(): Promise<SessaoAoVivo[]> {
   if (!isTauriEnvironment()) return [];
   try {
     return await invoke<SessaoAoVivo[]>("list_sessions_command");
+  } catch {
+    return [];
+  }
+}
+
+/** As sessões do projeto aberto que terminaram há pouco. */
+export async function listarEncerradas(): Promise<SessaoEncerrada[]> {
+  if (!isTauriEnvironment()) return [];
+  try {
+    return await invoke<SessaoEncerrada[]>("list_closed_sessions_command");
   } catch {
     return [];
   }

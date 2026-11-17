@@ -5,6 +5,7 @@
 import type { SessaoAoVivo } from "../../services/tauriBridge";
 import { arvoreDaSessao } from "../../lib/arvoreDaSessao";
 import { estadoVisivel, tempoCurto } from "../../lib/sessoes";
+import { CORES_DA_SESSAO, tituloDaSessao, type Arrumacao } from "../../lib/sessoesArrumadas";
 
 const COR_DO_ESTADO: Record<string, { barra: string; selo: string }> = {
   "Esperando você": { barra: "bg-amber-400", selo: "bg-amber-500/15 text-amber-300" },
@@ -15,25 +16,29 @@ const COR_PARADA = { barra: "bg-zinc-600", selo: "bg-elevado text-zinc-400" };
 
 interface Props {
   sessao: SessaoAoVivo;
+  /** O nome, a cor e o grupo que o dono deu. */
+  arrumacao?: Arrumacao;
   escolhida: boolean;
   onEscolher: () => void;
 }
 
-export function CartaoDaSessao({ sessao, escolhida, onEscolher }: Props) {
+export function CartaoDaSessao({ sessao, arrumacao, escolhida, onEscolher }: Props) {
   const estado = estadoVisivel(sessao);
   const cor = COR_DO_ESTADO[estado.rotulo] ?? COR_PARADA;
   const arvore = arvoreDaSessao(sessao);
+  const { titulo, subtitulo } = tituloDaSessao(sessao, arrumacao);
 
   return (
     <button
       type="button"
       onClick={onEscolher}
       title={estado.dica}
-      className={`w-full text-left rounded-lg border bg-painel overflow-hidden cursor-pointer transition ${
+      className={`relative w-full text-left rounded-lg border bg-painel overflow-hidden cursor-pointer transition ${
         escolhida ? "border-indigo-500/70 ring-1 ring-indigo-500/40" : "border-borda hover:border-borda-forte"
       }`}
     >
       <div className={`h-0.5 ${cor.barra}`} />
+      {arrumacao?.cor && <span className={`absolute left-0 inset-y-0 w-1 ${CORES_DA_SESSAO[arrumacao.cor]}`} />}
       <div className="p-3 space-y-2">
         <div className="flex items-center gap-2 text-[10px] min-w-0">
           <span className={`shrink-0 px-1.5 py-0.5 rounded font-medium ${cor.selo}`}>{estado.rotulo}</span>
@@ -45,12 +50,8 @@ export function CartaoDaSessao({ sessao, escolhida, onEscolher }: Props) {
         </div>
 
         <div>
-          <div className="text-[13px] font-medium text-zinc-100 leading-snug line-clamp-1">
-            {sessao.title || sessao.last_prompt || "Sessão ainda sem título"}
-          </div>
-          {sessao.title && sessao.last_prompt && (
-            <p className="mt-0.5 text-[11px] text-zinc-500 leading-snug line-clamp-2">{sessao.last_prompt}</p>
-          )}
+          <div className="text-[13px] font-medium text-zinc-100 leading-snug line-clamp-1">{titulo}</div>
+          {subtitulo && <p className="mt-0.5 text-[11px] text-zinc-500 leading-snug line-clamp-2">{subtitulo}</p>}
         </div>
 
         <div className="rounded-md bg-elevado px-2.5 py-1.5">

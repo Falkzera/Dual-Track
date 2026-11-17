@@ -15,7 +15,9 @@ React 19 com TypeScript e Tailwind 4. A regra de negócio fica em `src/lib`, em 
 | `lib/arquivos.ts` | O ponto colorido de cada arquivo mexido (novo, editando, salvo) |
 | `lib/pastas.ts` | A pasta da primeira leitura (a guardada, menos quando ela não tem onda e outra worktree tem) e o aviso da onda andando noutra worktree do mesmo repositório |
 | `lib/arvoreDaSessao.ts` | A árvore do cartão da sessão: o passo do agente principal e quem ele pôs para trabalhar (os que rodam primeiro, dos terminados os 3 mais recentes) |
-| `lib/aparencia.ts` | Os ajustes da tela (tema claro, escuro ou como o macOS, notificação e som), com o padrão no que faltar |
+| `lib/aparencia.ts` | Os ajustes da tela (tema claro, escuro ou como o macOS, notificação e som), com o padrão no que faltar, e as cores do terminal em cada tema |
+| `lib/codigo.ts` | As cores da aba Código: as variantes do Dracula, o Alucard no tema claro, a linguagem de cada arquivo e o Shiki, que colore com as gramáticas e o tema Dracula do VS Code. O Shiki só carrega quando a aba colore o primeiro arquivo, e cada linguagem quando aparece |
+| `lib/sessoesArrumadas.ts` | O nome, a cor e o grupo que o dono dá a cada sessão (guardados no aparelho, com o que não vale jogado fora), os grupos dele antes das worktrees e o comando que retoma uma sessão encerrada na pasta em que ela começou |
 | `lib/sessoes.ts` | O estado da sessão do Claude em palavras (a que espera diz o que espera de você), o tempo curto, o verbo de cada ação, as sessões do projeto aberto (de qualquer worktree dele) e o agrupamento por worktree |
 | `lib/diagnostico.ts` | O diagnóstico do projeto aberto (git, CLAUDE.md, produto, mapa, os oito frames do quadro e os cenários) e o pedido para o Claude ler o projeto e escrever o que falta no formato que o painel lê, sem código |
 | `components/projeto/` | O projeto aberto: as boas-vindas (abrir pasta e os recentes), o menu do canto esquerdo do topo (abrir outra pasta, recentes, diagnóstico, tutorial e a worktree lida), o diagnóstico, o tutorial em seis passos (`ComoUsar`, que abre sozinho na primeira vez) e a `Janela` por cima da tela |
@@ -25,21 +27,22 @@ React 19 com TypeScript e Tailwind 4. A regra de negócio fica em `src/lib`, em 
 | `lib/voz/pauta.ts` | A pauta da ligação montada a partir das histórias |
 | `lib/voz/reconhecedor.ts` | O reconhecimento de voz do WebKit |
 | `components/voz/` | A ligação: o hook com a lógica, a pauta e o palco |
-| `components/sessoes/` | A aba Sessões: um cartão por sessão aberta no projeto, agrupado por worktree, com a árvore dos agentes (o jeito de mostrar veio do vAgents), as quietas há mais de 1 h recolhidas no fim e o detalhe da escolhida ao lado. Um clique leva o painel para a worktree da sessão. A leitura é a cada 3 s |
-| `components/TerminalIntegrado.tsx` | O PTY com xterm.js e os botões do Claude, do Codex e do `agy` |
+| `components/sessoes/` | A aba Sessões: um cartão por sessão aberta no projeto, agrupado por worktree, com a árvore dos agentes (o jeito de mostrar veio do vAgents), as quietas há mais de 1 h recolhidas no fim e o detalhe da escolhida ao lado. Um clique leva o painel para a worktree da sessão. A leitura é a cada 3 s. No detalhe, o nome, a cor e o grupo da sessão (`ArrumarSessao`), que todos os lugares leem do mesmo guardado (`useArrumacoes`), e no fim as encerradas nas últimas 8 h, lidas a cada 30 s com a aba aberta, com o "Retomar aqui" que deixa o `claude --resume` no terminal (`SessoesEncerradas`) |
+| `components/TerminalIntegrado.tsx` | O PTY com xterm.js e os botões do Claude, do Codex e do `agy`. As cores seguem o tema da tela, e trocar o tema não mata o shell |
 | `components/GavetaInferior.tsx` | Terminal, leitura rápida, limites do agente e a pasta lida. Fica montada mesmo escondida, para o terminal não morrer |
 | `components/OrbStackTestQueueView.tsx` | A fila de testes |
-| `components/DraculaCodeViewer.tsx` | O visualizador de código |
+| `components/DraculaCodeViewer.tsx` | O visualizador de código, com as cores de `lib/codigo.ts`. Enquanto a versão nova é colorida, a linha que não mudou fica com a cor de antes |
 | `data/` | As histórias e a pauta de exemplo da Onda 30, usadas só no modo navegador |
 
 ## Regras
 
-- Leitura periódica sempre com a guarda de "já estou lendo".
+- Leitura periódica sempre com a guarda de "já estou lendo", uma por montagem do efeito. Uma guarda só, presa na leitura da montagem que já saiu (o StrictMode monta duas vezes), deixa a nova sem ler até a volta seguinte.
 - Nada de estado verde sem fonte: status desconhecido aparece como desconhecido.
 - Callback de áudio, microfone ou PTY confere se ainda vale (a fala atual, a ligação de pé, a tela montada) antes de agir.
 
 ## Decisões recentes
 
+- 2026-11-17: a onda 9 do mapa. O código e o terminal seguem o tema da tela (no claro, o Alucard e as cores do terminal claro do VS Code), e o código passou a ser colorido pelo Shiki, com as gramáticas do VS Code, no lugar do destacador escrito à mão. Um fork do VS Code ou do Ghostty não roda dentro da janela do Tauri; o Monaco fica para o diff por história, e o ghostty-web é o C34. As sessões ganharam nome, cor e grupo, guardados no aparelho, e as encerradas há pouco, com o "Retomar aqui" colado no terminal sem executar.
 - 2026-11-17: o painel passou a acompanhar o projeto que a pessoa abre, como no VS Code, e não mais todas as pastas com sessão do Claude na máquina. Ao abrir, o diagnóstico diz o que falta e o pedido para o Claude fica no terminal, para a pessoa enviar; o painel não escreve os documentos sozinho. O tutorial abre na primeira vez.
 
 - 2026-11-13: o Kanban passou a vir da telemetria; a ligação passou a usar `lib/voz`; o terminal virou PTY.

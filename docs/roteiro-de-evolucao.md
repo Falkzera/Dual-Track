@@ -41,14 +41,14 @@ O backlog é o mapa de histórias (`docs/mapa-de-historias.md`): os cartões, as
 - **O diário das trilhas paralelas.** As trilhas gravam em `coverage/trilha-<nome>/<parte>/`, com outro formato, e o painel só lê `coverage/onda-<N>/`.
 
 **O desenvolvimento à vista**
-- Diff por história, lado a lado, com comentário por linha, que vira instrução para o agente daquela worktree.
+- Diff por história, lado a lado, com comentário por linha, que vira instrução para o agente daquela worktree. O editor de diff do Monaco (o editor do VS Code, que roda na janela do Tauri) em modo só leitura faz isso pronto, ao custo de alguns MB no app.
 - O workflow grava o relatório do Playwright e do Vitest (`--reporter=json`) no diário, e o painel lê o resultado de cada teste em vez de adivinhar pelo log.
 - Rodar a suíte da história numa VM limpa do OrbStack, por um botão no cartão, com o resultado na fila de testes.
 - Observar a pasta em vez de perguntar a cada poucos segundos (o crate `notify` no Rust).
 
 ## Dívidas conhecidas
 
-- `DraculaCodeViewer.tsx` (597), `OrbStackTestQueueView.tsx` (488), `services/tauriBridge.ts` (473) e `data/initialProject.ts` (632, só as histórias de exemplo da Onda 30) passam do limite de 400 linhas. O `App.tsx` está em 400, no limite.
+- `OrbStackTestQueueView.tsx` (488), `services/tauriBridge.ts` (499) e `data/initialProject.ts` (632, só as histórias de exemplo da Onda 30) passam do limite de 400 linhas. O `App.tsx` está em 400, no limite.
 - A oportunidade que entra no contexto do agente vai vazia. O mapa já liga cada cartão a uma oportunidade pela origem, mas o contexto ainda não lê. A visão e o "para quem" já vêm do documento de produto.
 - Os comandos `validate_wave_command` e `lint_interview_command` do Rust ficaram sem uso na tela desde que a aba Escopo saiu. Saem na próxima mudança do backend, junto com as regras deles em `rules.rs`.
 - O quadro lê o documento de produto num arquivo só. A pasta `docs/produto/`, para quando ele passar de 400 linhas, ainda não é lida.

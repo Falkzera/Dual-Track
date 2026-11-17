@@ -276,7 +276,7 @@ export function App() {
                 escolhida={sessaoEscolhida}
                 conflitos={conflitos}
                 onEscolher={escolherSessao}
-                onFechar={() => setSessaoEscolhida(null)}
+                onFechar={() => setSessaoEscolhida(null)} onRetomar={colarNoTerminal}
                 onAbrirArquivo={(caminho, raiz) => {
                   if (raiz && raiz !== repoPath) {
                     setRepoPath(raiz);

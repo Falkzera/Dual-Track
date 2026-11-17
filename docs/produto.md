@@ -57,6 +57,7 @@ As falas literais, com a grafia de quem escreveu. O trecho cortado está marcado
 - **F12** "o objetivo memso é tipo, eu pegar um projeto aleatorio ja feito ou em desenvolvimneto, consegui abrir a pasta dele a partir do dual track, o dual track fazer o diagnostico e a leitura ( a partir da IA que o usuario tiver, no meu caso o claude code) [...] seguir os principios do desenvolvimento de software e ajustar a parte do acompanhamento de projetos construindo os documentos necessários"
 - **F13** "fonte briefing f1b, ao clicar, eu queria de fato trackear esse arquivo e pegar a parte do trecho em que fala isso, ou seja, deixar tudo bem conectado!!!"
 - **F14** "estou vendo que falta o proprio dual track, seguir a suas proprias recomendações de desenvolvimentos, engenharia de requisitos e tudo mais"
+- **F15** "tem como aprimorarmos isso com um fork do vscode? na parte do código? na aba do código no caso? pra ficar de fato bem bacana? e na parte do terminal, um fork do ghostty?"
 
 ## Problema declarado
 
