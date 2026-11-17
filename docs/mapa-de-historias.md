@@ -1,0 +1,167 @@
+# Dual-Track · mapa de histórias
+
+As funcionalidades revisadas, as ondas, o story map e as histórias da próxima onda, com os cenários. Para quem é o app e por quê, ver `docs/produto.md` (as falas F, as oportunidades O, as regras de negócio RN e os requisitos não funcionais RNF estão lá).
+
+## Como se usa
+
+- **Cada cartão (C01 em diante) se pendura numa oportunidade** do `docs/produto.md` (O1 a O5) e numa fala do dono (F).
+- **A revisão.** O esforço vai de `E` (um dia de trabalho com agentes) a `EE` (dois ou três dias) e `EEE` (uma semana ou mais). O valor de negócio vai de `$` a `$$$`, e o valor para quem usa, de `♥` a `♥♥♥`. A confiança é verde quando sabemos fazer, amarela quando há uma dúvida a tirar e vermelha quando a incerteza é grande. **O `$` e o `♥` são do dono, e os desta versão são uma proposta que ele ainda não confirmou.**
+- **As ondas 1 a 5 foram registradas depois de feitas**, a partir do git e do roteiro, e não passaram pelo sequenciador. Da onda 8 em diante, até 3 cartões por onda, no máximo 1 vermelho, nunca 3 amarelos ou vermelhos juntos, esforço somado até 5, pelo menos 4 `$` e 4 `♥` por onda, e o cartão que depende de outro vem depois dele (RN-04).
+- **Feita quer dizer na main** (RN-01). Os branches ainda estão empilhados no local, sem remoto, e a onda que tem commit e não entrou na main diz isso no estado.
+- **Os cenários de uma onda são escritos quando ela é a próxima.** Hoje, a onda 8. Cada cenário vira um teste com o nome dele.
+- **A trilha de cada história.** É crítica quando grava no projeto observado, mexe na ponte entre a tela e o Rust ou traz dependência nova. É leve quando é só tela, com até 5 cenários.
+
+## A revisão das funcionalidades
+
+| Cartão | Atividade | O que é | Origem | E | $ | ♥ | Confiança | Onda |
+|---|---|---|---|---|---|---|---|---|
+| C01 | Por baixo | A onda lida do projeto. A onda vem do diário, as histórias do mapa e os arquivos de cada história do git, sem nada fixo de uma onda | O4, F2 | `EE` | `$$$` | `♥♥` | verde | 1 |
+| C02 | Orquestrar as sessões | O terminal integrado. Um terminal de verdade na pasta lida, que abre o Claude com o contexto da história, e a leitura rápida que só aceita leitura | O3, F0 | `EE` | `$$$` | `♥♥♥` | verde | 1 |
+| C03 | Acompanhar a entrega | O Kanban da onda. Seis colunas, da fila à feita, com os cenários no estado que o diário registrou | O4, F2 | `EE` | `$$$` | `♥♥♥` | verde | 1 |
+| C04 | Acompanhar a entrega | Os testes. A fila de testes e o resultado de cada um | O4 | `EE` | `$$` | `♥♥` | verde | 2 |
+| C05 | Acompanhar a entrega | O código de cada história. A árvore de arquivos e o que mudou em cada um | O4, F0 | `E` | `$$` | `♥♥` | verde | 2 |
+| C06 | Decidir o que construir | A ligação de validação. A narradora lê a pauta das histórias e as decisões vão para o terminal | O2 | `EEE` | `$` | `♥♥` | amarela, o microfone dentro do app ainda não foi testado | 2 |
+| C07 | Decidir o que construir | As duas visões. O topo troca entre Requisitos e Desenvolvimento | O1, F2 | `E` | `$$` | `♥♥♥` | verde | 3 |
+| C08 | Decidir o que construir | O quadro dos artefatos. Os frames da oficina de discovery, desenhados a partir do produto e do mapa | O2, F2, F3 | `EE` | `$$` | `♥♥♥` | verde | 3 |
+| C09 | Decidir o que construir | O Diamante. As quatro fases, com o que existe e o que falta em cada uma | O1, F2 | `E` | `$$` | `♥♥` | verde | 3 |
+| C10 | Por baixo | Seguir a onda. O painel vai para a worktree em que a onda anda | O4, F6 | `E` | `$$` | `♥♥` | verde | 4 |
+| C11 | Decidir o que construir | O story map com os valores. A tabela em tela cheia, com E, $ e ♥ e a cor da confiança | O2, F7 | `E` | `$$` | `♥♥♥` | verde | 4 |
+| C12 | Acompanhar a entrega | O Kanban do projeto. As histórias de todas as worktrees e a fila do mapa | O4, F6 | `EE` | `$$$` | `♥♥♥` | verde | 4 |
+| C13 | Orquestrar as sessões | O aviso. A notificação quando uma sessão espera ou termina, o sino e o número no Dock | O3, F4 | `EE` | `$$$` | `♥♥♥` | verde | 5 |
+| C14 | Orquestrar as sessões | As sessões em cartões. Um cartão por sessão, com a árvore dos subagentes e dos agentes de workflow | O3, F4, F5, F8 | `EE` | `$$` | `♥♥♥` | verde | 5 |
+| C15 | Começar | A tela enxuta e o tema. Menos coisa à vista, a engrenagem dos ajustes e o tema claro | O5, F8 | `E` | `$` | `♥♥` | verde | 5 |
+| C16 | Começar | Abrir a pasta. A pasta do projeto se abre como no VS Code, e o painel acompanha o git, as branches, as worktrees e as sessões dela | O1, F10 | `EE` | `$$$` | `♥♥♥` | verde | 6 |
+| C17 | Começar | O diagnóstico. O que o projeto tem e o que falta, e o pedido ao Claude para montar o que falta | O1, F12 | `EE` | `$$$` | `♥♥♥` | amarela, ainda não rodou num projeto sem documentos (P2) | 6 |
+| C18 | Começar | O tutorial. Os passos de quem abre o Dual-Track pela primeira vez | O1, F9 | `E` | `$` | `♥♥` | verde | 6 |
+| C19 | Decidir o que construir | O cartão por inteiro. O clique no cartão mostra o que ele é, de onde veio e as histórias, e deixa corrigir esforço, valores, confiança, atividade e onda | O2, F11 | `EE` | `$$$` | `♥♥♥` | verde | 7 |
+| C20 | Decidir o que construir | As fontes conectadas. A fonte de um post-it ou cartão mostra o trecho de onde veio, e a matriz CSD sai um cartão por linha | O2, F13 | `E` | `$$` | `♥♥♥` | verde | 7 |
+| C21 | Por baixo | Os documentos do próprio Dual-Track. O produto e este mapa, no formato que ele recomenda | O2, F14 | `E` | `$` | `♥` | verde | 7 |
+| C22 | Decidir o que construir | Abrir na linha. A referência abre o documento na aba Código, na linha do trecho | O2, F13 | `E` | `$$` | `♥♥♥` | verde | 8 |
+| C23 | Decidir o que construir | Criar e apagar cartão. Um cartão novo ou apagado mexe na revisão, no story map e na conta da onda | O2, F11 | `EE` | `$$` | `♥♥` | amarela, falta decidir o que fazer com o cartão citado numa história | 8 |
+| C24 | Decidir o que construir | A confiança da onda. A coluna Confiança da tabela das ondas se refaz quando um cartão muda de cor | O2, F11 | `E` | `$` | `♥` | verde | 8 |
+| C25 | Orquestrar as sessões | Nome, cor e grupo por sessão, guardados no app e nunca no projeto | O3, F4 | `EE` | `$$` | `♥♥` | verde | 9 |
+| C26 | Orquestrar as sessões | As sessões encerradas. A sessão fechada fica algumas horas na lista, com "retomar aqui" no terminal | O3, F4 | `E` | `$$` | `♥♥` | verde | 9 |
+| C27 | Começar | O código e o terminal claros no tema claro | O5, F8 | `E` | `$` | `♥♥` | verde | 9 |
+| C28 | Orquestrar as sessões | As abas de terminal. Uma por sessão ou worktree, para orquestrar de dentro do app | O3, F4 | `EE` | `$$$` | `♥♥♥` | verde | 10 |
+| C29 | Orquestrar as sessões | O mapa das sessões. Todas num canvas com zoom, agrupadas, com a que espera pulsando | O3, F4 | `EE` | `$$` | `♥♥` | amarela, o dono pediu tela enxuta e não disse se quer o canvas (D3) | 10 |
+| C30 | Orquestrar as sessões | Os eventos do Claude na hora. Os hooks avisam no instante em vez da leitura a cada poucos segundos | O3 | `EE` | `$$` | `♥♥` | amarela, o servidor local de hooks é novo | depois |
+| C31 | Acompanhar a entrega | Uma worktree por cartão. "Começar história" cria a worktree e abre o Claude nela com o contexto | O4, F0 | `EE` | `$$$` | `♥♥♥` | verde | depois |
+| C32 | Decidir o que construir | A reunião vira histórias. O áudio transcrito no Mac, anonimizado e rascunhado em histórias com as falas | O2 | `EEE` | `$$$` | `♥♥` | vermelha, a extração sem inventar fala ainda não foi provada | depois |
+| C33 | Acompanhar a entrega | A rastreabilidade gerada. Cenário, teste, PR e estado, saídos do diário | O4 | `EE` | `$$` | `♥♥` | verde | depois |
+
+## As ondas
+
+| Onda | Cartões | E | $ | ♥ | Confiança | Estado |
+|---|---|---|---|---|---|---|
+| 1 · O painel lê a onda | C01, C02, C03 | 6 | 9 | 8 | verdes | feita, na main (561308b) |
+| 2 · Testes, código e voz | C04, C05, C06 | 6 | 5 | 6 | 1 amarela | feita, na main (561308b) |
+| 3 · A visão de requisitos | C07, C08, C09 | 4 | 6 | 8 | verdes | feita no branch, sem merge (12fdb74, d91de68, ca54db8) |
+| 4 · O projeto inteiro | C10, C11, C12 | 4 | 7 | 8 | verdes | feita no branch, sem merge (2feb791, 9feaa3a, 702eedf) |
+| 5 · As sessões à vista | C13, C14, C15 | 5 | 6 | 8 | verdes | feita no branch, sem merge (73b18b9, 482fbf5, 2b4cfe6) |
+| 6 · Abrir o projeto | C16, C17, C18 | 5 | 7 | 8 | 1 amarela | feita no branch, sem merge (720a38e), à espera da validação do dono |
+| 7 · Os requisitos conectados | C19, C20, C21 | 4 | 6 | 7 | verdes | feita no branch, sem merge (da59687), à espera da validação do dono |
+| 8 · Tudo conectado | C22, C23, C24 | 4 | 5 | 6 | 1 amarela | cenários escritos |
+| 9 · As sessões arrumadas | C25, C26, C27 | 4 | 5 | 6 | verdes | só os cartões |
+| 10 · Orquestrar de dentro | C28, C29 | 4 | 5 | 5 | 1 amarela | só os cartões |
+
+**A fila.** Onda 8, depois 9 e 10. Os cartões C30 a C33 vêm do roteiro e ainda não têm onda, porque o dono não falou deles nestas conversas. Pegar cartão fora da fila é decisão do dono, escrita aqui com o motivo.
+
+## O story map
+
+| | Começar | Decidir o que construir | Orquestrar as sessões | Acompanhar a entrega | Por baixo |
+|---|---|---|---|---|---|
+| **Tarefas** | abrir a pasta · ver o que falta · aprender a usar · ajustar a tela | ver as fases · ver a oficina · ver e corrigir os cartões · ir à fonte · validar por voz | ver quem espera · ver os agentes · conversar no terminal | ver o Kanban · ver os testes · ver o código | ler a onda · seguir a worktree |
+| **Onda 1** | | | C02 terminal | C03 Kanban da onda | C01 onda lida |
+| **Onda 2** | | C06 ligação | | C04 testes · C05 código | |
+| **Onda 3** | | C07 duas visões · C08 quadro · C09 Diamante | | | |
+| **Onda 4** | | C11 story map com valores | | C12 Kanban do projeto | C10 seguir a onda |
+| **Onda 5** | C15 tela enxuta | | C13 aviso · C14 sessões em cartões | | |
+| **Onda 6** | C16 abrir a pasta · C17 diagnóstico · C18 tutorial | | | | |
+| **Onda 7** | | C19 cartão por inteiro · C20 fontes conectadas | | | C21 os próprios documentos |
+| **Onda 8** | | C22 abrir na linha · C23 criar e apagar cartão · C24 confiança da onda | | | |
+| **Onda 9** | C27 código claro | | C25 nome e cor · C26 encerradas | | |
+| **Onda 10** | | | C28 abas de terminal · C29 mapa das sessões | | |
+
+## Onda 8 · Tudo conectado
+
+O que o dono pediu e ficou de fora da onda 7. A fonte leva ao documento na linha certa, e o mapa ganha e perde cartões pela tela, com a conta da onda sempre refeita.
+
+### H8.1 · Abrir o documento na linha da referência (C22) · trilha leve
+
+Como dono, quero que a referência abra o documento na linha do trecho, para ler o contexto inteiro de onde o requisito veio.
+
+- Origem: O2, F13 · RNF-08
+
+```gherkin
+Cenário: a referência abre o documento na linha do trecho
+  Dado um cartão com a origem F19, definida na linha 133 do docs/produto.md do projeto aberto
+  Quando o dono abre o trecho do F19 no documento
+  Então a aba Código mostra o docs/produto.md com a linha 133 à vista e marcada
+
+Cenário: a referência de um ADR abre o arquivo do ADR
+  Dado a origem ADR-0002 de uma história
+  Quando o dono abre o trecho do ADR-0002 no documento
+  Então a aba Código mostra o arquivo do ADR-0002
+
+Cenário: a referência que não se acha não abre nada
+  Dado a origem X99, que nenhum documento define
+  Quando o dono olha a referência
+  Então ela aparece como não encontrada e não há como abrir documento por ela
+```
+
+Fora do escopo: editar o documento pela aba Código, abrir arquivo de fora da pasta lida.
+
+### H8.2 · Criar e apagar um cartão (C23) · trilha crítica
+
+Como dono, quero criar um cartão numa onda e apagar o que não faz mais sentido, para o mapa refletir o que eu decidi e não só o que a IA sugeriu.
+
+- Origem: O2, F11 · RN-04, RN-05 · RNF-03
+
+```gherkin
+Cenário: o cartão novo entra na revisão, no story map e na conta da onda
+  Dado o mapa com os cartões até o C33 e a onda 10 com 2 cartões
+  Quando o dono cria o cartão "Atalho para abrir a pasta" na atividade Começar, na onda 10, com esforço E
+  Então a revisão ganha a linha do C34
+  E a célula Começar da onda 10 no story map ganha "C34"
+  E a linha da onda 10 em As ondas passa a ter C34 e o esforço somado com ele
+
+Cenário: apagar um cartão sem história tira o cartão dos três lugares
+  Dado o cartão C29, que nenhuma história cita
+  Quando o dono apaga o C29
+  Então ele sai da revisão, da célula do story map e da linha da onda 10
+  E o resto do arquivo fica igual
+
+Cenário: o cartão citado numa história não é apagado sem aviso
+  Dado o cartão C22, citado na história H8.1
+  Quando o dono pede para apagar o C22
+  Então a tela mostra onde ele é citado e não grava nada até o dono confirmar
+
+Cenário: o arquivo que mudou desde a leitura não é gravado
+  Dado que o Claude mudou o mapa depois que a tela o leu
+  Quando o dono salva um cartão novo
+  Então nada é gravado e a tela pede para reler o mapa
+```
+
+Fora do escopo: renumerar os cartões, apagar a história H, mover o cartão arrastando no story map.
+
+### H8.3 · A confiança da onda refeita (C24) · trilha leve
+
+Como dono, quero que a coluna Confiança da tabela das ondas mude quando mudo a cor de um cartão, para a onda não mostrar uma conta velha.
+
+- Origem: O2, F11 · RN-03, RN-04
+
+```gherkin
+Cenário: um cartão amarelo muda a confiança da onda
+  Dado a onda 9 com C25, C26 e C27 verdes e a confiança "verdes"
+  Quando o dono muda a confiança do C26 para amarela
+  Então a confiança da onda 9 fica "1 amarela"
+
+Cenário: a onda volta a verdes quando o último cartão incerto fica verde
+  Dado a onda 8 com o C23 amarelo e a confiança "1 amarela"
+  Quando o dono muda a confiança do C23 para verde
+  Então a confiança da onda 8 fica "verdes"
+```
+
+Fora do escopo: impedir de salvar a onda fora das regras do sequenciador, que só avisa.
+
+Fora do escopo da onda 8: o mapa das sessões (C29) e as abas de terminal (C28).

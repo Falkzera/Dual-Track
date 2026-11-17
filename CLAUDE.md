@@ -1,6 +1,6 @@
 # CLAUDE.md · Dual-Track Studio
 
-Aplicativo de desktop (Tauri v2: Rust em `src-tauri/`, React 19 com TypeScript e Tailwind 4 em `src/`) que acompanha o desenvolvimento feito com agentes num outro repositório. O que ele é e como roda está no README. O que vem a seguir está em `docs/roteiro-de-evolucao.md`.
+Aplicativo de desktop (Tauri v2: Rust em `src-tauri/`, React 19 com TypeScript e Tailwind 4 em `src/`) que acompanha o desenvolvimento feito com agentes num outro repositório. O que ele é e como roda está no README. Para quem ele é e por quê está em `docs/produto.md`, e o que vem a seguir, em cartões e ondas, está em `docs/mapa-de-historias.md`, no mesmo formato que o painel recomenda aos outros projetos (abrir este repositório no próprio app mostra o diagnóstico, o quadro e o story map dele). As ideias ainda sem cartão e as dívidas ficam em `docs/roteiro-de-evolucao.md`.
 
 ## Comandos
 
