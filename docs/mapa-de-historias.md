@@ -8,7 +8,7 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 - **A revisão.** O esforço vai de `E` (um dia de trabalho com agentes) a `EE` (dois ou três dias) e `EEE` (uma semana ou mais). O valor de negócio vai de `$` a `$$$`, e o valor para quem usa, de `♥` a `♥♥♥`. A confiança é verde quando sabemos fazer, amarela quando há uma dúvida a tirar e vermelha quando a incerteza é grande. **O `$` e o `♥` são do dono, e os desta versão são uma proposta que ele ainda não confirmou.**
 - **As ondas 1 a 5 foram registradas depois de feitas**, a partir do git e do roteiro, e não passaram pelo sequenciador. Da onda 8 em diante, até 3 cartões por onda, no máximo 1 vermelho, nunca 3 amarelos ou vermelhos juntos, esforço somado até 5, pelo menos 4 `$` e 4 `♥` por onda, e o cartão que depende de outro vem depois dele (RN-04).
 - **Feita quer dizer na main** (RN-01). Os branches ainda estão empilhados no local, sem remoto, e a onda que tem commit e não entrou na main diz isso no estado.
-- **Os cenários de uma onda são escritos quando ela é a próxima.** Hoje, a onda 8. Cada cenário vira um teste com o nome dele.
+- **Os cenários de uma onda são escritos quando ela é a próxima.** Hoje, a onda 9, que ainda não tem os dela. Cada cenário vira um teste com o nome dele.
 - **A trilha de cada história.** É crítica quando grava no projeto observado, mexe na ponte entre a tela e o Rust ou traz dependência nova. É leve quando é só tela, com até 5 cenários.
 
 ## A revisão das funcionalidades
@@ -37,7 +37,7 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | C20 | Decidir o que construir | As fontes conectadas. A fonte de um post-it ou cartão mostra o trecho de onde veio, e a matriz CSD sai um cartão por linha | O2, F13 | `E` | `$$` | `♥♥♥` | verde | 7 |
 | C21 | Por baixo | Os documentos do próprio Dual-Track. O produto e este mapa, no formato que ele recomenda | O2, F14 | `E` | `$` | `♥` | verde | 7 |
 | C22 | Decidir o que construir | Abrir na linha. A referência abre o documento na aba Código, na linha do trecho | O2, F13 | `E` | `$$` | `♥♥♥` | verde | 8 |
-| C23 | Decidir o que construir | Criar e apagar cartão. Um cartão novo ou apagado mexe na revisão, no story map e na conta da onda | O2, F11 | `EE` | `$$` | `♥♥` | amarela, falta decidir o que fazer com o cartão citado numa história | 8 |
+| C23 | Decidir o que construir | Criar e apagar cartão. Um cartão novo ou apagado mexe na revisão, no story map e na conta da onda | O2, F11 | `EE` | `$$` | `♥♥` | verde | 8 |
 | C24 | Decidir o que construir | A confiança da onda. A coluna Confiança da tabela das ondas se refaz quando um cartão muda de cor | O2, F11 | `E` | `$` | `♥` | verde | 8 |
 | C25 | Orquestrar as sessões | Nome, cor e grupo por sessão, guardados no app e nunca no projeto | O3, F4 | `EE` | `$$` | `♥♥` | verde | 9 |
 | C26 | Orquestrar as sessões | As sessões encerradas. A sessão fechada fica algumas horas na lista, com "retomar aqui" no terminal | O3, F4 | `E` | `$$` | `♥♥` | verde | 9 |
@@ -60,11 +60,11 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | 5 · As sessões à vista | C13, C14, C15 | 5 | 6 | 8 | verdes | feita no branch, sem merge (73b18b9, 482fbf5, 2b4cfe6) |
 | 6 · Abrir o projeto | C16, C17, C18 | 5 | 7 | 8 | 1 amarela | feita no branch, sem merge (720a38e), à espera da validação do dono |
 | 7 · Os requisitos conectados | C19, C20, C21 | 4 | 6 | 7 | verdes | feita no branch, sem merge (da59687), à espera da validação do dono |
-| 8 · Tudo conectado | C22, C23, C24 | 4 | 5 | 6 | 1 amarela | cenários escritos |
+| 8 · Tudo conectado | C22, C23, C24 | 4 | 5 | 6 | verdes | feita no branch, sem merge (d53d5e2), à espera da validação do dono |
 | 9 · As sessões arrumadas | C25, C26, C27 | 4 | 5 | 6 | verdes | só os cartões |
 | 10 · Orquestrar de dentro | C28, C29 | 4 | 5 | 5 | 1 amarela | só os cartões |
 
-**A fila.** Onda 8, depois 9 e 10. Os cartões C30 a C33 vêm do roteiro e ainda não têm onda, porque o dono não falou deles nestas conversas. Pegar cartão fora da fila é decisão do dono, escrita aqui com o motivo.
+**A fila.** Onda 9, depois 10. Os cartões C30 a C33 vêm do roteiro e ainda não têm onda, porque o dono não falou deles nestas conversas. Pegar cartão fora da fila é decisão do dono, escrita aqui com o motivo.
 
 ## O story map
 
@@ -143,6 +143,8 @@ Cenário: o arquivo que mudou desde a leitura não é gravado
 ```
 
 Fora do escopo: renumerar os cartões, apagar a história H, mover o cartão arrastando no story map.
+
+Decidido na construção, e o dono pode mudar: as linhas que citam o cartão apagado aparecem na confirmação e ficam como estão, para o dono arrumar se quiser. Com isso o C23 passou de amarelo a verde.
 
 ### H8.3 · A confiança da onda refeita (C24) · trilha leve
 
