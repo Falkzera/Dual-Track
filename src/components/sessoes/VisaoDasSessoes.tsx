@@ -95,7 +95,7 @@ export function VisaoDasSessoes({ sessoes, carregando, pastaAtual, escolhida, co
           </div>
         )}
 
-        <SessoesEncerradas abertas={new Set(sessoes.map((s) => s.session_id))} onRetomar={onRetomar} />
+        <SessoesEncerradas pasta={pastaAtual} abertas={new Set(sessoes.map((s) => s.session_id))} onRetomar={onRetomar} />
       </div>
 
       {emFoco && (

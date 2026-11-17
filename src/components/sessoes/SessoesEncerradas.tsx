@@ -1,6 +1,7 @@
 // As sessões do projeto que terminaram nas últimas 8 horas, recolhidas no fim da aba Sessões.
 // "Retomar aqui" deixa o `claude --resume` no terminal integrado, e o dono confere e dá o Enter.
-// A lista é lida a cada 30 s, só com a aba aberta.
+// A lista é lida a cada 30 s, só com a aba aberta, e de novo na hora em que a pasta lida muda
+// (outro projeto ou outra worktree), para não sobrar a lista do projeto de antes.
 
 import { useEffect, useState } from "react";
 import { ChevronDown, ChevronRight, History } from "lucide-react";
@@ -9,13 +10,14 @@ import { tempoCurto } from "../../lib/sessoes";
 import { comandoParaRetomar } from "../../lib/sessoesArrumadas";
 import { useArrumacoes } from "./useArrumacoes";
 
-function useEncerradas(intervaloMs = 30_000) {
+function useEncerradas(pasta: string | null, intervaloMs = 30_000) {
   const [lista, setLista] = useState<SessaoEncerrada[]>([]);
   useEffect(() => {
     // A guarda é de cada montagem: uma guarda só, presa na leitura da montagem que já saiu,
     // deixava a nova sem ler até a volta seguinte, 30 s depois.
     let montado = true;
     let lendo = false;
+    setLista([]);
     async function ler() {
       if (lendo) return;
       lendo = true;
@@ -32,20 +34,22 @@ function useEncerradas(intervaloMs = 30_000) {
       montado = false;
       window.clearInterval(id);
     };
-  }, [intervaloMs]);
+  }, [pasta, intervaloMs]);
   return lista;
 }
 
 interface Props {
+  /** A pasta que o painel lê: mudou, a lista é relida. */
+  pasta: string | null;
   /** Os ids das sessões abertas agora: a que acabou de reabrir sai da lista na hora. */
   abertas: Set<string>;
   onRetomar: (comando: string) => void;
 }
 
-export function SessoesEncerradas({ abertas, onRetomar }: Props) {
+export function SessoesEncerradas({ pasta, abertas, onRetomar }: Props) {
   const [aberta, setAberta] = useState(false);
   const { arrumacoes } = useArrumacoes();
-  const lista = useEncerradas().filter((s) => !abertas.has(s.session_id));
+  const lista = useEncerradas(pasta).filter((s) => !abertas.has(s.session_id));
   if (lista.length === 0) return null;
 
   return (

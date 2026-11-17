@@ -211,7 +211,7 @@ Fora do escopo: o nome na notificação do macOS, que nasce no Rust; levar o nom
 Como dono, quero ver as sessões que terminaram há pouco e retomar uma no terminal, para não perder a conversa que fechei sem querer.
 
 - Origem: O3, F4 · RNF-03, RNF-04
-- Encerrada é a conversa do projeto aberto que mexeu nas últimas 8 horas e que nenhum processo aberto do Claude registra.
+- Encerrada é a conversa do projeto aberto que mexeu nas últimas 8 horas, que nenhum processo aberto do Claude registra e cuja pasta ainda existe.
 
 ```gherkin
 Cenário: a conversa recente sem processo aberto é uma sessão encerrada
@@ -229,6 +229,11 @@ Cenário: a conversa da pasta vizinha não entra
   Dado o projeto aberto em "/p/app" e a conversa "vizinha", da pasta "/p/app-velho", mexida há 1 hora
   Quando o painel procura as sessões encerradas
   Então a "vizinha" não aparece
+
+Cenário: a conversa de uma pasta que não existe mais não entra
+  Dado a conversa "apagada", da worktree "/p/app/.claude/worktrees/x", que já foi apagada
+  Quando o painel procura as sessões encerradas
+  Então a "apagada" não aparece, porque o "Retomar aqui" não teria para onde ir
 
 Cenário: retomar aqui deixa o comando no terminal, à espera do Enter
   Dado a sessão encerrada "abc", que rodava na pasta "/p/app"

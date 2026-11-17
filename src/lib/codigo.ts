@@ -21,6 +21,7 @@ export interface Paleta {
   yellow: string;
   purple: string;
   orange: string;
+  red: string;
   lineNum: string;
   selection: string;
 }
@@ -40,6 +41,7 @@ export const PALETAS: Record<VarianteDoCodigo, Paleta> = {
     yellow: "#ffff80",
     purple: "#9580ff",
     orange: "#ffca80",
+    red: "#ff5555",
     lineNum: "#4b5678",
     selection: "#252b3d",
   },
@@ -57,6 +59,7 @@ export const PALETAS: Record<VarianteDoCodigo, Paleta> = {
     yellow: "#f1fa8c",
     purple: "#bd93f9",
     orange: "#ffb86c",
+    red: "#ff5555",
     lineNum: "#6272a4",
     selection: "#44475a",
   },
@@ -74,6 +77,7 @@ export const PALETAS: Record<VarianteDoCodigo, Paleta> = {
     yellow: "#f1fa8c",
     purple: "#a68cff",
     orange: "#ffb86c",
+    red: "#ff5555",
     lineNum: "#466073",
     selection: "#1e2b36",
   },
@@ -91,6 +95,7 @@ export const PALETAS: Record<VarianteDoCodigo, Paleta> = {
     yellow: "#f1fa8c",
     purple: "#c792ea",
     orange: "#ffb86c",
+    red: "#ff5555",
     lineNum: "#654d73",
     selection: "#2c1e33",
   },
@@ -108,6 +113,7 @@ export const PALETAS: Record<VarianteDoCodigo, Paleta> = {
     yellow: "#846e15",
     purple: "#644ac9",
     orange: "#a34d14",
+    red: "#cb3a2a",
     lineNum: "#968e70",
     selection: "#e8e1cc",
   },
@@ -134,9 +140,11 @@ async function temaDaVariante(variante: VarianteDoCodigo) {
   const { default: dracula } = await import("shiki/themes/dracula.mjs");
   const de = PALETAS.classic;
   const para = PALETAS[variante];
-  const chaves = ["bg", "fg", "comment", "keyword", "cyan", "green", "yellow", "purple", "orange", "selection"] as const;
+  const chaves = ["bg", "fg", "comment", "keyword", "cyan", "green", "yellow", "purple", "orange", "red", "selection"] as const;
+  // Duas cores do tema são quase o amarelo e o ciano: as aspas das strings e as da chave do JSON.
+  const pares: [string, string][] = [...chaves.map((k) => [de[k], para[k]] as [string, string]), ["#e9f284", para.yellow], ["#8be9fe", para.cyan]];
   let texto = JSON.stringify(dracula);
-  for (const k of chaves) texto = texto.replace(new RegExp(de[k], "gi"), para[k]);
+  for (const [velha, nova] of pares) texto = texto.replace(new RegExp(velha, "gi"), nova);
   return { ...JSON.parse(texto), name: `dracula-${variante}`, type: variante === "alucard" ? "light" : "dark" };
 }
 
