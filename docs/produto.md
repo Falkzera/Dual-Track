@@ -4,7 +4,7 @@ Para quem é, que problema resolve, o que é e o que não é, que premissas falt
 
 | Data | O que mudou |
 |---|---|
-| 2026-11-17 | Primeira versão, montada a partir das falas do dono nas conversas de 2026-11-16 e 2026-11-17, do discovery antigo da pasta `.orchestrator/`, do README, do roteiro e do histórico do git. Tudo o que não tem fala do dono está marcado como suposição ou proposta |
+| 2026-11-17 | Primeira versão, montada a partir das falas do dono nas conversas de 2026-11-16 e 2026-11-17, do discovery antigo da pasta `.orchestrator/` (apagada depois; o git guarda, em `git show 3dcfdfa:.orchestrator/`), do README, do roteiro e do histórico do git. Tudo o que não tem fala do dono está marcado como suposição ou proposta |
 
 **Evidência de hoje: uma pessoa, o próprio dono (n=1).** O Dual-Track nasceu para o uso dele, em vários projetos ao mesmo tempo. Ninguém mais foi ouvido.
 

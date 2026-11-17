@@ -69,6 +69,5 @@ O topo troca entre duas visões do mesmo projeto.
 - `src-tauri/src/`: o backend. Ver `src-tauri/src/agent.md`.
 - `src/`: a interface. Ver `src/agent.md`.
 - `scripts/`: o servidor de voz. Ver `scripts/agent.md`.
-- `.orchestrator/`: o discovery do próprio Dual-Track (matriz CSD, personas, árvore, limites e ondas).
 - `docs/produto.md` e `docs/mapa-de-historias.md`: o produto e o backlog do próprio Dual-Track (cartões, ondas, story map e cenários), no formato que ele lê.
 - `docs/roteiro-de-evolucao.md`: as notas dos cartões ainda sem história, as ideias ainda sem cartão e as dívidas conhecidas.
