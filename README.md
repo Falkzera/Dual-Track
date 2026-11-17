@@ -1,6 +1,6 @@
 # Dual-Track Studio
 
-Aplicativo de desktop local (Tauri v2, Rust e React) para acompanhar o desenvolvimento feito com agentes de IA. Ele junta, numa janela, o terminal onde se conversa com o Claude Code, o Codex ou o Antigravity CLI, o Kanban da onda que está sendo construída e a vista dos arquivos que cada história mexeu. O método por trás está em `BLUEPRINT_ORQUESTRADOR_IA_FIRST.md`, e o que vem a seguir está em `docs/roteiro-de-evolucao.md`.
+Aplicativo de desktop local (Tauri v2, Rust e React) para acompanhar o desenvolvimento feito com agentes de IA. Ele junta, numa janela, o terminal onde se conversa com o Claude Code, o Codex ou o Antigravity CLI, o Kanban da onda que está sendo construída e a vista dos arquivos que cada história mexeu. O método por trás está em `BLUEPRINT_ORQUESTRADOR_IA_FIRST.md`, e o que vem a seguir está no mapa de histórias, `docs/mapa-de-historias.md`.
 
 ## Como o painel acha o projeto
 
@@ -14,6 +14,19 @@ Como no VS Code, abre-se a pasta do projeto, e o painel acompanha tudo o que rod
 - A onda vem do diário do workflow, `coverage/onda-<N>/`, onde cada passo grava `<história>-<n>-<papel>.inicio` (o commit em que começou) e `.json` (o que devolveu). A onda fecha com `final` e `fechamento` (este com o PR).
 - As histórias vêm do mapa (`docs/02-mapa-de-historias.md` ou `docs/mapa-de-historias.md`), nos cabeçalhos `### <onda>.<n> Título (Cxx)` ou `### H<onda>.<n> · Título (Cxx)`, com tarefas `- [ ]`/`- [x]` e cenários `- **Dado** ...` ou num bloco gherkin com `Cenário:`.
 - Os arquivos de cada história vêm do git, entre o commit em que ela começou e o último que ela gravou.
+
+O quadro dos requisitos lê as seções do documento de produto (`docs/produto.md` ou `docs/00-produto.md`) e do mapa pelo título, e as tabelas e listas viram post-its. A seção que falta vira frame vazio, com o aviso de onde ela deveria estar.
+
+| Frame | De onde vem |
+|---|---|
+| 01 · Matriz CSD | `## Matriz CSD` (Certezas, Suposições, Dúvidas) |
+| 02 · Falas e síntese | `## A primeira conversa`, `## Evidências` ou `## Falas` |
+| 03 · Persona e job stories | `## Para quem` ou `## Persona` e `## Job stories` |
+| 04 · Árvore de oportunidades | `## Resultado e oportunidades`: o resultado no topo, as oportunidades abaixo e o que atende cada uma pendurado nela |
+| 05 · Mapa de premissas | `## Premissas`: o quadrante pela importância e pela evidência, a cor pelo tipo (desejo, factibilidade, viabilidade) |
+| 06 · Lean Inception | `## Visão`, `## É, não é, faz, não faz`, a revisão das funcionalidades do mapa (esforço, valor e confiança de cada cartão) e as ondas |
+| 07 · Story map | `## O story map` do mapa: as atividades em cima e uma onda por linha |
+| 08 · Métricas | `## Métricas` |
 
 ## Como rodar
 
@@ -58,4 +71,4 @@ O topo troca entre duas visões do mesmo projeto.
 - `scripts/`: o servidor de voz. Ver `scripts/agent.md`.
 - `.orchestrator/`: o discovery do próprio Dual-Track (matriz CSD, personas, árvore, limites e ondas).
 - `docs/produto.md` e `docs/mapa-de-historias.md`: o produto e o backlog do próprio Dual-Track (cartões, ondas, story map e cenários), no formato que ele lê.
-- `docs/roteiro-de-evolucao.md`: as ideias ainda sem cartão e as dívidas conhecidas.
+- `docs/roteiro-de-evolucao.md`: as notas dos cartões ainda sem história, as ideias ainda sem cartão e as dívidas conhecidas.

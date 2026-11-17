@@ -156,7 +156,7 @@ As importantes e sem evidência são as primeiras a testar.
 | RN-04 | A onda tem até 3 cartões, esforço somado até 5 (E vale 1, EE vale 2, EEE vale 3), pelo menos 4 $ e 4 ♥ e no máximo 1 vermelho | Sequenciador da Lean Inception | H8.2, H8.3 |
 | RN-05 | O painel grava no mapa só a edição que a pessoa salvou, só as linhas que ela muda e só se o arquivo não mudou desde a leitura | CLAUDE.md, regra 2, F11 | H8.2 |
 | RN-06 | Só reabre um projeto que já foi aberto pela janela de escolher pasta | Segurança da ponte com a tela | Teste do projeto aberto |
-| RN-07 | A sessão sem trabalhar e sem mudar de estado há mais de 1 h fica quieta e sai do sino e do Dock | Roteiro, S.1 | Teste das sessões |
+| RN-07 | A sessão sem trabalhar e sem mudar de estado há mais de 1 h fica quieta e sai do sino e do Dock | C13 | Teste das sessões |
 
 ## Requisitos não funcionais
 
