@@ -124,12 +124,15 @@ pub fn telemetria_da_historia(
                     "ja-passa" | "verde" => "PASSED",
                     _ => "PENDING",
                 };
-                cenario(id, i, &c.cenario, status, &c.motivo, c.testes.clone())
+                // O diário guarda o nome do cenário; o Dado, Quando e Então vêm do mapa.
+                let do_mapa = do_mapa.and_then(|h| h.cenarios.iter().find(|m| !m.nome.is_empty() && m.nome.trim() == c.cenario.trim()));
+                let texto = do_mapa.map_or(c.cenario.as_str(), |m| m.texto.as_str());
+                cenario(id, i, &c.cenario, texto, status, &c.motivo, c.testes.clone())
             })
             .collect()
     } else {
         do_mapa
-            .map(|h| h.cenarios.iter().enumerate().map(|(i, c)| cenario(id, i, c, "PENDING", "", Vec::new())).collect())
+            .map(|h| h.cenarios.iter().enumerate().map(|(i, c)| cenario(id, i, &c.nome, &c.texto, "PENDING", "", Vec::new())).collect())
             .unwrap_or_default()
     };
 
@@ -194,9 +197,9 @@ pub fn telemetria_da_historia(
     }
 }
 
-fn cenario(id: &str, i: usize, texto: &str, status: &str, motivo: &str, testes: Vec<String>) -> LiveParsedScenario {
+fn cenario(id: &str, i: usize, nome: &str, texto: &str, status: &str, motivo: &str, testes: Vec<String>) -> LiveParsedScenario {
     let (dado, quando, entao) = story_map::dividir_gherkin(texto);
-    let curto: String = dado.chars().take(58).collect();
+    let curto: String = if nome.is_empty() { dado.chars().take(58).collect() } else { nome.to_string() };
     LiveParsedScenario {
         id: format!("gh-{}-{}", id, i + 1),
         title: format!("Cenário {}.{} · {}", id, i + 1, curto),

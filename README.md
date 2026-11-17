@@ -10,7 +10,7 @@ O painel lê repositórios git e as worktrees deles, só lendo.
 - O repositório padrão é o produto de teste (o Falcão Questões). Outro repositório entra pela variável `DUAL_TRACK_REPO`, ou só abrindo o Claude nele.
 - A pasta lida é escolhida no topo da tela ou na lista de sessões. Na primeira vez, a sugerida é a que tem o diário de onda mais recente.
 - A onda vem do diário do workflow, `coverage/onda-<N>/`, onde cada passo grava `<história>-<n>-<papel>.inicio` (o commit em que começou) e `.json` (o que devolveu). A onda fecha com `final` e `fechamento` (este com o PR).
-- As histórias vêm do mapa (`docs/02-mapa-de-historias.md` ou `docs/mapa-de-historias.md`), nos cabeçalhos `### <onda>.<n> Título (Cxx)`, com tarefas `- [ ]`/`- [x]` e cenários `- **Dado** ...`.
+- As histórias vêm do mapa (`docs/02-mapa-de-historias.md` ou `docs/mapa-de-historias.md`), nos cabeçalhos `### <onda>.<n> Título (Cxx)` ou `### H<onda>.<n> · Título (Cxx)`, com tarefas `- [ ]`/`- [x]` e cenários `- **Dado** ...` ou num bloco gherkin com `Cenário:`.
 - Os arquivos de cada história vêm do git, entre o commit em que ela começou e o último que ela gravou.
 
 ## Como rodar
@@ -34,13 +34,13 @@ O topo troca entre duas visões do mesmo projeto.
 
 - **Diamante**: o Diamante Duplo com as quatro fases (descobrir, definir, desenvolver, entregar), os frames de cada uma, quantos itens os documentos têm e o que falta. Um clique abre o frame no Quadro.
 - **Quadro**: os frames de uma oficina de discovery, desenhados com o React Flow: matriz CSD, falas e síntese, persona e job stories, árvore de oportunidades, mapa de premissas, Lean Inception, story map e métricas. Seção que falta nos documentos vira frame vazio com o aviso de onde ela deveria estar. Para mudar um artefato, pede-se ao Claude no terminal, e o quadro se atualiza em segundos.
-- **Story map**: a tabela do story map do mapa, com as atividades em cima e uma fatia por linha.
+- **Story map**: a tabela do story map do mapa, com as atividades em cima e uma onda por linha. O cartão que está na revisão das funcionalidades mostra o esforço (E), o valor de negócio ($) e o valor para quem usa (♥), com a cor da confiança.
 - **Ligação**: a ligação de validação. A narradora lê a pauta montada a partir das histórias, a pessoa aprova, ajusta ou pede detalhe falando, e as decisões podem ir para o terminal. A voz vem de um servidor local (`scripts/voxcpm_tts_server.py`, porta 5219, VoxCPM2 no MLX), que o app sobe se encontrar o ambiente `~/.venvs/mlx-audio`.
 
 **Desenvolvimento**, lida do git, do diário da onda e das sessões do Claude:
 
 - **Sessões**: o que cada sessão do Claude está fazendo na pasta lida, se trabalhando, esperando você ou parada, com o seu último pedido, a última fala do Claude, as ações recentes e os arquivos que ela escreveu (um clique abre o diff). Quando duas sessões rodam na mesma pasta, os arquivos de cada uma vêm da conversa dela, porque o git não sabe quem escreveu o quê.
-- **Kanban do projeto** com seis colunas: fila, teste (vermelho), construção, revisão e conserto, validação humana (PR aberto) e feita (PR na main). Entram as histórias da onda de cada worktree do repositório, com o nome da worktree no cartão, e na fila os cartões das ondas que o mapa marca como "agora" ou "em seguida" (a seção As ondas por tema). Um clique leva o painel para a pasta do cartão. O inspetor da história mostra tarefas, cenários com o estado que o diário registrou e os commits.
+- **Kanban do projeto** com seis colunas: fila, teste (vermelho), construção, revisão e conserto, validação humana (PR aberto) e feita (PR na main). Entram as histórias da onda de cada worktree do repositório, com o nome da worktree no cartão, e na fila os cartões das ondas que o mapa marca como "agora" ou "em seguida" (a seção As ondas por tema) ou, sem ela, os das ondas ainda não feitas da tabela de As ondas. Um clique leva o painel para a pasta do cartão. O inspetor da história mostra tarefas, cenários com o estado que o diário registrou e os commits.
 - **Testes e OrbStack**: as VMs e os contêineres do OrbStack, os testes rodando agora na worktree, os logs que o Claude Code deixou no scratchpad dela e os comandos e cenários do diário.
 - **Código**: o arquivo, o diff ou o commit que o agente mexeu, seguindo o último arquivo gravado.
 

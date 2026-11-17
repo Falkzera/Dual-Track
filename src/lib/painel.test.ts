@@ -64,8 +64,15 @@ describe("o Kanban a partir da foto da worktree", () => {
   });
 
   it("dado o passo que já terminou, então o topo não o mostra como se ainda rodasse", () => {
-    expect(rotuloDoPasso("Onda 31", "cenarios", ["cenarios"])).toBe("Onda 31 · cenarios (feito)");
-    expect(rotuloDoPasso("Onda 31", "31.1-1-teste", ["cenarios"])).toBe("Onda 31 · 31.1-1-teste");
+    expect(rotuloDoPasso("Onda 31", "cenarios", ["cenarios"])).toBe("Onda 31 · os cenários (feito)");
+    expect(rotuloDoPasso("Onda 31", "31.1-1-teste", ["cenarios"])).toBe("Onda 31 · 31.1 no teste");
+  });
+
+  it("dado o nome do passo no diário, então o topo diz em palavras a história e o passo", () => {
+    expect(rotuloDoPasso("Onda 0", "0.3-2-construcao", [])).toBe("Onda 0 · 0.3 no código");
+    expect(rotuloDoPasso("Onda 0", "0.1-3-revisao-seguranca", [])).toBe("Onda 0 · 0.1 na revisão de segurança");
+    expect(rotuloDoPasso("Onda 0", "fechamento", [])).toBe("Onda 0 · o fechamento");
+    expect(rotuloDoPasso("Onda 0", "outro-passo", [])).toBe("Onda 0 · outro-passo");
   });
 
   it("acha a história do passo em andamento", () => {

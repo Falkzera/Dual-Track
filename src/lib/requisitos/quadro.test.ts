@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contextoDoProduto, montarQuadro, storyMapDoMapa, type Frame } from "./quadro";
+import { contextoDoProduto, montarQuadro, revisaoDoMapa, storyMapDoMapa, type Frame } from "./quadro";
 
 // Fictício, no formato real dos documentos de produto e do mapa.
 const PRODUTO = {
@@ -174,6 +174,44 @@ describe("o quadro dos requisitos lido dos documentos", () => {
     expect(persona.grupos.flatMap((g) => g.itens)).toEqual([]);
     expect(persona.aviso).toContain("docs/produto.md");
     expect(frame(semProduto, "07").vazio).toBe(false);
+  });
+});
+
+// O formato de outro projeto: a revisão em "A revisão das funcionalidades" e as ondas sem a
+// coluna "O que entrega", com o título na própria coluna da onda.
+const MAPA_DA_REVISAO = {
+  arquivo: "docs/mapa-de-historias.md",
+  texto: `## A revisão das funcionalidades
+
+| Cartão | Atividade | O que é | Origem | E | $ | ♥ | Confiança | Onda |
+|---|---|---|---|---|---|---|---|---|
+| C03 | Jogar | O tabuleiro que manda. O maior espaço da tela | PR7 | \`EE\` | \`$$\` | \`♥♥♥\` | verde, o protótipo já faz | 0 |
+| C07 | Por baixo | As linhas até o fim da teoria. Cada variante estendida | O1 | \`EE\` | \`$$\` | \`♥♥♥\` | amarela, precisa de teste | 2 |
+
+## As ondas
+
+| Onda | Cartões | E | $ | ♥ | Confiança | Estado |
+|---|---|---|---|---|---|---|
+| 0 · No ar com o catálogo | C01, C02, C03 | 5 | 6 | 6 | verdes | cenários escritos |
+`,
+};
+
+describe("a revisão das funcionalidades com outro título", () => {
+  it("dado a seção A revisão das funcionalidades, então o frame 06 tem os cartões com E, $ e ♥ e o sequenciador tem a onda", () => {
+    const inception = frame(montarQuadro(null, MAPA_DA_REVISAO), "06");
+    const revisao = inception.grupos.find((g) => g.titulo === "Funcionalidades revisadas")?.itens ?? [];
+    expect(revisao.map((i) => [i.texto, i.cor])).toEqual([
+      ["C03 O tabuleiro que manda. O maior espaço da tela", "verde"],
+      ["C07 As linhas até o fim da teoria. Cada variante estendida", "amarelo"],
+    ]);
+    expect(revisao[0].detalhe).toContain("EE · $$ · ♥♥♥");
+    expect(textos(inception, "Sequenciador")).toEqual(["Onda 0 · No ar com o catálogo"]);
+  });
+
+  it("dado a revisão, então cada cartão do story map acha o seu esforço, valor e confiança pelo código", () => {
+    const revisao = revisaoDoMapa(MAPA_DA_REVISAO);
+    expect(revisao.get("C07")).toMatchObject({ esforco: "EE", valor: "$$", amor: "♥♥♥", cor: "amarelo", titulo: "As linhas até o fim da teoria" });
+    expect(revisaoDoMapa(null).size).toBe(0);
   });
 });
 

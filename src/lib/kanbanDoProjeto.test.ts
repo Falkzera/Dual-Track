@@ -64,6 +64,33 @@ describe("o Kanban do projeto", () => {
     expect(cartoes[2]).toMatchObject({ waveNumber: 39, worktreePath: "", activeAgent: "agora" });
   });
 
+  it("dado o mapa com as ondas numa tabela, então a fila tem os cartões das ondas que não estão feitas, com o título da revisão", () => {
+    const mapa = `## A revisão das funcionalidades
+
+| Cartão | Atividade | O que é | E | $ | ♥ | Confiança | Onda |
+|---|---|---|---|---|---|---|---|
+| C04 | Jogar | Treinar a linha. Escolher a abertura | EE | $$$ | ♥♥♥ | verde | 1 |
+
+## As ondas
+
+| Onda | Cartões | E | $ | ♥ | Confiança | Estado |
+|---|---|---|---|---|---|---|
+| 0 · No ar | C01, C02 | 5 | 6 | 6 | verdes | feita (#3) |
+| 1 · Treinar a linha | C04, C05 | 4 | 7 | 9 | verdes | cenários escritos |
+`;
+    expect(filaDoMapa(mapa)).toEqual([
+      {
+        numero: 1,
+        titulo: "Treinar a linha",
+        quando: "cenários escritos",
+        cartoes: [
+          { codigo: "C04", titulo: "Treinar a linha" },
+          { codigo: "C05", titulo: "C05" },
+        ],
+      },
+    ]);
+  });
+
   it("dado a mesma história em duas worktrees, então fica a mais adiantada", () => {
     const fotos = [foto("/r", "39", [["39.1", "C37", "BACKLOG"]]), foto("/r/w", "39", [["39.1", "C37", "QA_REVIEW"]])];
     expect(cartoesDoProjeto(fotos, []).map((c) => [c.code, c.column, c.worktreePath])).toEqual([["39.1 (C37)", "QA_REVIEW", "/r/w"]]);

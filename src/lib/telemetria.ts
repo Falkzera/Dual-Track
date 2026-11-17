@@ -90,8 +90,25 @@ export function historiaDoPasso(passo: string): string | null {
  * O texto do passo no topo. Sem passo rodando, o Rust manda o último que terminou; antes
  * ele aparecia igual ao que está rodando, e "Onda 31 · cenarios" parecia ainda em curso.
  */
+/** Os papéis dos passos do diário, em palavras. */
+const PAPEL_DO_PASSO: Record<string, string> = {
+  teste: "no teste",
+  construcao: "no código",
+  revisao: "na revisão",
+  "revisao-seguranca": "na revisão de segurança",
+  conserto: "no conserto",
+  plano: "o plano",
+  cenarios: "os cenários",
+  final: "a verificação final",
+  fechamento: "o fechamento",
+};
+
+/** "0.3-2-construcao" vira "0.3 no código"; o passo da onda inteira, como "fechamento", vira "o fechamento". */
 export function rotuloDoPasso(rotulo: string, passo: string, terminados: string[]): string {
-  return terminados.includes(passo) ? `${rotulo} · ${passo} (feito)` : `${rotulo} · ${passo}`;
+  const daHistoria = /^(\d+\.\d+)-\d+-(.+)$/.exec(passo);
+  const papel = daHistoria ? PAPEL_DO_PASSO[daHistoria[2]] : PAPEL_DO_PASSO[passo];
+  const texto = papel ? (daHistoria ? `${daHistoria[1]} ${papel}` : papel) : passo;
+  return `${rotulo} · ${texto}${terminados.includes(passo) ? " (feito)" : ""}`;
 }
 
 export function rotuloDaOnda(foto: LiveWorktreeSnapshot | null): string {

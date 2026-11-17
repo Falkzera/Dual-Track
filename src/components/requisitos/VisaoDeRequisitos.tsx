@@ -3,7 +3,7 @@
 // para o quadro guardar o frame em foco e a leitura não recomeçar.
 
 import { useMemo, useState } from "react";
-import { montarQuadro, storyMapDoMapa } from "../../lib/requisitos/quadro";
+import { montarQuadro, revisaoDoMapa, storyMapDoMapa } from "../../lib/requisitos/quadro";
 import { MODO_DEMONSTRACAO, type CenterStageMode } from "../painel/tipos";
 import { useDocumentosDoProjeto } from "./useDocumentosDoProjeto";
 import { Diamante } from "./Diamante";
@@ -24,6 +24,7 @@ export function VisaoDeRequisitos({ modo, repoPath, setCenterMode }: Props) {
   const { produto, mapa, lido } = useDocumentosDoProjeto(repoPath);
   const frames = useMemo(() => montarQuadro(produto, mapa), [produto, mapa]);
   const storyMap = useMemo(() => storyMapDoMapa(mapa), [mapa]);
+  const revisao = useMemo(() => revisaoDoMapa(mapa), [mapa]);
   const [foco, setFoco] = useState<Foco | null>(null);
 
   if (MODO_DEMONSTRACAO) {
@@ -44,7 +45,7 @@ export function VisaoDeRequisitos({ modo, repoPath, setCenterMode }: Props) {
       />
     );
   }
-  if (modo === "storymap") return <StoryMapEmGrade storyMap={storyMap} arquivo={mapa?.arquivo ?? null} />;
+  if (modo === "storymap") return <StoryMapEmGrade storyMap={storyMap} revisao={revisao} arquivo={mapa?.arquivo ?? null} />;
   return (
     <div className="flex-1 min-h-0 relative">
       <QuadroDeRequisitos frames={frames} foco={foco} />

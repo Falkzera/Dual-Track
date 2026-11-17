@@ -167,7 +167,7 @@ export function QuadroKanban({
                           </span>
                           {story.tasks.length > 0 && (
                             <span className="shrink-0">
-                              {doneTasks}/{story.tasks.length} tasks
+                              {doneTasks}/{story.tasks.length} tarefas
                             </span>
                           )}
                         </div>

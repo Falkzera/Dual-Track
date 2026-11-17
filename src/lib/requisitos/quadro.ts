@@ -231,16 +231,58 @@ function corDaConfianca(confianca: string): Cor {
   return "cinza";
 }
 
-function revisao(secao: Secao | null): Grupo[] {
+/** Um cartão da revisão das funcionalidades: o esforço (E), o valor de negócio ($), o valor
+ *  para quem usa (♥) e a confiança, que dá a cor. */
+export interface CartaoRevisado {
+  codigo: string;
+  titulo: string;
+  oQueE: string;
+  atividade: string;
+  esforco: string;
+  valor: string;
+  amor: string;
+  confianca: string;
+  onda: string;
+  cor: Cor;
+}
+
+const SECAO_DA_REVISAO = /^(o )?backlog|^(a )?revisao das funcionalidades/;
+
+function cartoesRevisados(secao: Secao | null): CartaoRevisado[] {
   const tabela = secao && tabelas(secao.corpo).find((t) => coluna(t[0], /cartao/) >= 0);
   if (!tabela) return [];
   const [cab, ...linhas] = tabela;
   const [cC, cA, cQ, cE, cD, cV, cConf, cO] = [/cartao/, /atividade/, /o que e/, /^e$/, /^\$$/, /^♥$/, /confianca/, /^onda/].map((p) => coluna(cab, p));
-  const valor = (l: string[], c: number) => (c >= 0 ? limpo(l[c] ?? "") : "");
-  const itens = linhas.map((l, i) => {
-    const notas = [valor(l, cE), valor(l, cD), valor(l, cV)].filter(Boolean).join(" · ");
-    const detalhe = [valor(l, cA), `${notas} · confiança ${valor(l, cConf) || "?"} · onda ${valor(l, cO) || "?"}`].filter(Boolean).join("\n");
-    return postIt(`06-f${i}`, `${valor(l, cC)} ${valor(l, cQ)}`.trim(), corDaConfianca(valor(l, cConf)), detalhe);
+  return linhas.map((l) => {
+    const valor = (c: number) => (c >= 0 ? limpo(l[c] ?? "") : "");
+    const oQueE = valor(cQ);
+    return {
+      codigo: valor(cC),
+      titulo: oQueE.split(". ")[0].replace(/\.$/, ""),
+      oQueE,
+      atividade: valor(cA),
+      esforco: valor(cE),
+      valor: valor(cD),
+      amor: valor(cV),
+      confianca: valor(cConf),
+      onda: valor(cO),
+      cor: corDaConfianca(valor(cConf)),
+    };
+  });
+}
+
+/** Os cartões revisados do mapa, pelo código (C01...). Vazio quando o mapa não tem a revisão. */
+export function revisaoDoMapa(mapa: Doc | null): Map<string, CartaoRevisado> {
+  return new Map(cartoesRevisados(acharSecao(mapa, SECAO_DA_REVISAO)).map((c) => [c.codigo, c]));
+}
+
+function revisao(secao: Secao | null): Grupo[] {
+  const cartoes = cartoesRevisados(secao);
+  if (!cartoes.length) return [];
+  const itens = cartoes.map((c, i) => {
+    const notas = [c.esforco, c.valor, c.amor].filter(Boolean).join(" · ");
+    const detalhe = [c.atividade, `${notas} · confiança ${c.confianca || "?"} · onda ${c.onda || "?"}`].filter(Boolean).join("\n");
+    return postIt(`06-f${i}`, `${c.codigo} ${c.oQueE}`.trim(), c.cor, detalhe);
   });
   return [{ titulo: "Funcionalidades revisadas", itens }];
 }
@@ -248,12 +290,12 @@ function revisao(secao: Secao | null): Grupo[] {
 function sequenciador(secao: Secao | null): Grupo[] {
   if (!secao) return [];
   const itens = tabelas(secao.corpo)
-    .filter((t) => coluna(t[0], /^onda/) >= 0 && coluna(t[0], /entrega/) >= 0)
+    .filter((t) => coluna(t[0], /^onda/) >= 0 && (coluna(t[0], /entrega/) >= 0 || coluna(t[0], /cartoes/) >= 0))
     .flatMap((t) => {
       const [cab, ...linhas] = t;
       const [cO, cE] = [coluna(cab, /^onda/), coluna(cab, /entrega/)];
       return linhas.map((l) => ({
-        texto: `Onda ${limpo(l[cO] ?? "")} · ${limpo(l[cE] ?? "")}`,
+        texto: [`Onda ${limpo(l[cO] ?? "")}`, cE >= 0 ? limpo(l[cE] ?? "") : ""].filter(Boolean).join(" · "),
         detalhe: cab.map((h, c) => (c !== cO && c !== cE && limpo(l[c] ?? "") ? `${limpo(h)}: ${limpo(l[c])}` : "")).filter(Boolean).join("\n"),
       }));
     })
@@ -308,7 +350,7 @@ export function montarQuadro(produto: Doc | null, mapa: Doc | null): Frame[] {
   const prem = P(/^premissas/, "## Premissas");
   const visao = P(/^visao\b/, "## Visão");
   const limites = P(/^(e, nao e|e e nao e)|nao faz/, "## É, não é, faz, não faz");
-  const backlog = M(/^(o )?backlog/, "## O backlog");
+  const backlog = M(SECAO_DA_REVISAO, "## O backlog ou ## A revisão das funcionalidades");
   const ondas = M(/^(as )?ondas\b/, "## As ondas");
   const metricas = P(/^metricas/, "## Métricas");
   const a = arvore(oport.secao);

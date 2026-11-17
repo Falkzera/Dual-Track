@@ -5,6 +5,8 @@
 import type { LiveWorktreeSnapshot } from "../services/tauriBridge";
 import type { UserStoryCard } from "../types";
 import { COLUNAS_DO_KANBAN, cartoesDaFoto } from "./telemetria";
+import { acharSecao, limpo, semAcento, tabelas } from "./requisitos/markdown";
+import { revisaoDoMapa } from "./requisitos/quadro";
 
 export interface OndaDaFila {
   numero: number;
@@ -15,9 +17,37 @@ export interface OndaDaFila {
 
 const QUANDO_NA_FILA = ["agora", "em seguida"];
 
+/** O estado da onda na tabela que diz que ela já saiu. */
+const ONDA_FEITA = /^(feita|no ar|na main)|#\d+/;
+
+/**
+ * As ondas da tabela de "## As ondas" (`| Onda | Cartões | ... | Estado |`) que ainda não
+ * saíram, com o título de cada cartão tirado da revisão das funcionalidades.
+ */
+function filaDaTabela(mapa: string): OndaDaFila[] {
+  const doc = { arquivo: "", texto: mapa };
+  const secao = acharSecao(doc, /^(as )?ondas$/);
+  const tabela = secao && tabelas(secao.corpo).find((t) => t[0].some((h) => semAcento(h) === "cartoes"));
+  if (!tabela) return [];
+  const [cab, ...linhas] = tabela;
+  const [cO, cC, cE] = [/^onda/, /^cartoes$/, /^estado/].map((p) => cab.findIndex((h) => p.test(semAcento(h))));
+  const revisao = revisaoDoMapa(doc);
+  return linhas.flatMap((l) => {
+    const onda = /^(\d+)\s*(?:·\s*)?(.*)$/.exec(limpo(l[cO] ?? ""));
+    const estado = cE >= 0 ? limpo(l[cE] ?? "") : "";
+    if (!onda || ONDA_FEITA.test(semAcento(estado))) return [];
+    const cartoes = limpo(l[cC] ?? "")
+      .split(/,\s*/)
+      .filter((c) => /^C\d+$/.test(c))
+      .map((codigo) => ({ codigo, titulo: revisao.get(codigo)?.titulo || codigo }));
+    return [{ numero: Number(onda[1]), titulo: onda[2], quando: estado || "na fila", cartoes }];
+  });
+}
+
 /**
  * As ondas do mapa que vêm agora ou em seguida, a de agora primeiro e depois pelo número. O
  * item é o da seção "As ondas por tema": `- **Onda <n> · <título>** (<quando>): Cxx <título>; ...`.
+ * O mapa sem essa seção usa a tabela das ondas.
  */
 export function filaDoMapa(mapa: string): OndaDaFila[] {
   const ondas: OndaDaFila[] = [];
@@ -31,6 +61,7 @@ export function filaDoMapa(mapa: string): OndaDaFila[] {
       .map((c) => ({ codigo: c[1], titulo: c[2].trim() }));
     ondas.push({ numero: Number(item[1]), titulo: item[2], quando: item[3], cartoes });
   }
+  if (!ondas.length) return filaDaTabela(mapa);
   return ondas.sort((a, b) => QUANDO_NA_FILA.indexOf(a.quando) - QUANDO_NA_FILA.indexOf(b.quando) || a.numero - b.numero);
 }
 

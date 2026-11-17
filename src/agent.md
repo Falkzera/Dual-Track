@@ -10,7 +10,7 @@ React 19 com TypeScript e Tailwind 4. A regra de negócio fica em `src/lib`, em 
 | `services/tauriBridge.ts` | Todas as chamadas ao Rust e os tipos que voltam. Fora do Tauri devolve vazio ou um erro claro, nunca um sucesso de mentira |
 | `services/documentos.ts` | O documento de produto (`docs/produto.md` ou `docs/00-produto.md`) e o mapa (`docs/mapa-de-historias.md` ou `docs/02-mapa-de-historias.md`) da pasta lida |
 | `lib/requisitos/` | O markdown dos documentos (seções, tabelas, listas) e os frames 01 a 08 montados a partir dele, com o aviso do que falta; o story map; a visão e o "para quem" do contexto do agente |
-| `lib/kanbanDoProjeto.ts` | O Kanban do projeto: as histórias de todas as worktrees (a mesma em duas fica na mais adiantada) e a fila do mapa (as ondas "agora" e "em seguida" de As ondas por tema), sem repetir o cartão que já virou história |
+| `lib/kanbanDoProjeto.ts` | O Kanban do projeto: as histórias de todas as worktrees (a mesma em duas fica na mais adiantada) e a fila do mapa (as ondas "agora" e "em seguida" de As ondas por tema ou, sem essa seção, as ondas não feitas da tabela de As ondas), sem repetir o cartão que já virou história |
 | `lib/telemetria.ts` | A foto da worktree vira os cartões do Kanban e as seis colunas, com a largura de cada uma |
 | `lib/arquivos.ts` | O ponto colorido de cada arquivo mexido (novo, editando, salvo) |
 | `lib/pastas.ts` | A pasta da primeira leitura (a guardada, menos quando ela não tem onda e outra worktree tem) e o aviso da onda andando noutra worktree do mesmo repositório |
@@ -38,6 +38,7 @@ React 19 com TypeScript e Tailwind 4. A regra de negócio fica em `src/lib`, em 
 
 - 2026-11-13: o Kanban passou a vir da telemetria; a ligação passou a usar `lib/voz`; o terminal virou PTY.
 - 2026-11-13: entraram as sessões do Claude (lista na lateral e aba Sessões); a lista de pastas no topo passou a vir agrupada por projeto e é renovada a cada 10 s.
+- 2026-11-16: o story map mostra o nome da onda numa faixa por cima de cada linha (a coluna presa à esquerda cobria os cartões ao rolar) e, em cada cartão da revisão das funcionalidades, o E, o $ e o ♥ com a cor da confiança. A revisão é achada em "## O backlog" ou em "## A revisão das funcionalidades".
 - 2026-11-16: o sino no topo conta as sessões que esperam você e leva à mais recente; a notificação e o número do Dock vêm do Rust.
 - 2026-11-16: a sessão sem trabalhar e sem mudar de estado há mais de 1 h fica quieta (`QUIETA_S`, a mesma conta do `vigia.rs`): sai da lista principal, do sino e do Dock.
 - 2026-11-16: o Kanban deixou de ser de uma pasta e passou a ser do projeto. No desenvolvimento contínuo cada onda tem uma história e roda numa worktree própria, e o quadro de uma pasta mostrava um cartão só.

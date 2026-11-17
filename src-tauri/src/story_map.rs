@@ -1,6 +1,7 @@
 //! Leitura do mapa de histórias (`docs/02-mapa-de-historias.md` ou `docs/mapa-de-historias.md`)
-//! para qualquer onda: o título da onda, as histórias `### <onda>.<n> Título (Cxx)`, as
-//! tarefas `- [ ]`/`- [x]` e os cenários `- **Dado** ...` de cada uma. Antes de a onda ganhar
+//! para qualquer onda: o título da onda, as histórias `### <onda>.<n> Título (Cxx)` (ou
+//! `### H<onda>.<n> · Título (Cxx) · trilha`), as tarefas `- [ ]`/`- [x]` e os cenários de
+//! cada uma, em `- **Dado** ...` ou num bloco ```gherkin com `Cenário:`. Antes de a onda ganhar
 //! cenários, ela é só uma seção "Onda <n> · título" no backlog, com os cartões em
 //! `- **Cxx · Título.** ...`: esses viram a fila da onda.
 
@@ -13,7 +14,15 @@ pub struct HistoriaDoMapa {
     pub titulo: String,
     pub cartao: String,
     pub tarefas: Vec<(bool, String)>,
-    pub cenarios: Vec<String>,
+    pub cenarios: Vec<CenarioDoMapa>,
+}
+
+/// O cenário como o mapa escreve: o nome (vazio no formato de uma linha) e o texto corrido
+/// "Dado ..., quando ..., então ...".
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct CenarioDoMapa {
+    pub nome: String,
+    pub texto: String,
 }
 
 /// Um cartão do backlog da onda que ainda não virou história com cenários.
@@ -37,26 +46,45 @@ pub fn caminho_do_mapa(worktree: &Path) -> Option<PathBuf> {
         .find(|p| p.exists())
 }
 
-/// Separa "30.1 A vibração e o som (C86)" em ("30.1", "A vibração e o som", "C86").
+/// Separa "30.1 A vibração e o som (C86)" em ("30.1", "A vibração e o som", "C86"). Também
+/// "H0.3 · O tabuleiro (C03) · trilha leve" vira ("0.3", "O tabuleiro", "C03").
 fn cabecalho_de_historia(resto: &str, onda: &str) -> Option<(String, String, String)> {
     let (id, titulo) = resto.split_once(' ').unwrap_or((resto, ""));
+    let id = id.strip_prefix('H').unwrap_or(id);
     let (onda_do_id, numero) = id.split_once('.')?;
     if onda_do_id != onda || numero.is_empty() || !numero.chars().all(|c| c.is_ascii_digit()) {
         return None;
     }
-    let titulo = titulo.trim();
-    let (titulo, cartao) = match titulo.rfind('(') {
-        Some(i) if titulo.ends_with(')') => {
-            let dentro = &titulo[i + 1..titulo.len() - 1];
-            if eh_codigo_de_cartao(dentro) {
-                (titulo[..i].trim().to_string(), dentro.to_string())
-            } else {
-                (titulo.to_string(), String::new())
-            }
-        }
-        _ => (titulo.to_string(), String::new()),
+    let titulo = titulo.trim().trim_start_matches('·').trim();
+    let cartao_em = titulo.match_indices('(').find_map(|(i, _)| {
+        let fim = i + titulo[i..].find(')')?;
+        eh_codigo_de_cartao(&titulo[i + 1..fim]).then_some((i, fim))
+    });
+    let (titulo, cartao) = match cartao_em {
+        Some((i, fim)) => (titulo[..i].trim(), &titulo[i + 1..fim]),
+        None => (titulo, ""),
     };
-    Some((id.to_string(), titulo, cartao))
+    Some((id.to_string(), titulo.to_string(), cartao.to_string()))
+}
+
+/// Uma linha de dentro do bloco ```gherkin entra no último cenário da história.
+fn linha_de_gherkin(cenarios: &mut Vec<CenarioDoMapa>, linha: &str) {
+    if let Some(nome) = ["Cenário:", "Cenario:", "Esquema do Cenário:"].iter().find_map(|p| linha.strip_prefix(p)) {
+        cenarios.push(CenarioDoMapa { nome: nome.trim().to_string(), texto: String::new() });
+        return;
+    }
+    let Some(atual) = cenarios.last_mut() else {
+        return;
+    };
+    let (palavra, resto) = linha.split_once(' ').unwrap_or((linha, ""));
+    let junta = match palavra {
+        "Dado" | "Dados" => "Dado",
+        "Quando" => ", quando",
+        "Então" | "Entao" => ", então",
+        "E" | "Mas" => " e",
+        _ => return,
+    };
+    atual.texto = format!("{}{} {}", atual.texto, junta, resto.trim()).trim().to_string();
 }
 
 fn eh_codigo_de_cartao(texto: &str) -> bool {
@@ -96,9 +124,21 @@ pub fn ler_onda(texto: &str, onda: &str) -> OndaDoMapa {
     let mut atual: Option<HistoriaDoMapa> = None;
     let mut titulo_da_secao = String::new();
     let mut secao_da_onda: Option<usize> = None;
+    let mut em_bloco = false;
 
     for linha in texto.lines() {
         let limpa = linha.trim();
+        // Dentro de um bloco de código, "# ..." é comentário, não cabeçalho.
+        if limpa.starts_with("```") {
+            em_bloco = !em_bloco;
+            continue;
+        }
+        if em_bloco {
+            if let Some(historia) = atual.as_mut() {
+                linha_de_gherkin(&mut historia.cenarios, limpa);
+            }
+            continue;
+        }
         if let Some((nivel, titulo)) = cabecalho(limpa) {
             if nivel == 2 || nivel == 3 {
                 if let Some(historia) = atual.take() {
@@ -144,7 +184,7 @@ pub fn ler_onda(texto: &str, onda: &str) -> OndaDoMapa {
             {
                 historia.tarefas.push((true, resto.to_string()));
             } else if let Some(resto) = limpa.strip_prefix("- **Dado**") {
-                historia.cenarios.push(format!("Dado{}", resto));
+                historia.cenarios.push(CenarioDoMapa { nome: String::new(), texto: format!("Dado{}", resto) });
             }
         } else if secao_da_onda.is_some() {
             if let Some(item) = item_da_fila(limpa) {
@@ -231,6 +271,30 @@ mod tests {
         assert_eq!(onda.historias[1].tarefas.len(), 1);
         assert_eq!(onda.historias[1].cartao, "");
         assert!(ler_onda(MAPA, "30").historias.is_empty());
+    }
+
+    #[test]
+    fn le_a_historia_com_h_no_numero_e_os_cenarios_num_bloco_gherkin() {
+        let mapa = "## Onda 0 · No ar\n\n### H0.3 · O tabuleiro que manda (C03) · trilha leve\n\n```gherkin\n## não fecha a história\nCenário: o tabuleiro ocupa a tela\n  Dado o celular em pé\n  E a abertura escolhida\n  Quando a tela abre\n  Então o tabuleiro é o maior espaço\n  E não há rolagem\n\nCenário: sem rolagem\n  Dado a tela pequena\n  Então nada rola\n```\n\nApp\n- [x] `app/x.ts` (nasce)\n- [ ] `e2e/y.spec.ts`\n";
+        let onda = ler_onda(mapa, "0");
+        assert_eq!(onda.historias.len(), 1);
+        let h = &onda.historias[0];
+        assert_eq!((h.id.as_str(), h.titulo.as_str(), h.cartao.as_str()), ("0.3", "O tabuleiro que manda", "C03"));
+        assert_eq!(h.tarefas.len(), 2);
+        assert_eq!(
+            h.cenarios,
+            vec![
+                CenarioDoMapa {
+                    nome: "o tabuleiro ocupa a tela".into(),
+                    texto: "Dado o celular em pé e a abertura escolhida, quando a tela abre, então o tabuleiro é o maior espaço e não há rolagem".into(),
+                },
+                CenarioDoMapa { nome: "sem rolagem".into(), texto: "Dado a tela pequena, então nada rola".into() },
+            ]
+        );
+        let (dado, quando, entao) = dividir_gherkin(&h.cenarios[0].texto);
+        assert_eq!(dado, "o celular em pé e a abertura escolhida");
+        assert_eq!(quando, "a tela abre");
+        assert_eq!(entao, "o tabuleiro é o maior espaço e não há rolagem");
     }
 
     const BACKLOG: &str = "## Ondas 31 a 35 · os pedidos\n\n### Onda 31 · o início novo e a conta\n\n- **C93 · O início novo, a aba Praticar e a barra de três abas.** Como quem estuda, abro o app.\n- **C95 · Seus objetivos numa tela própria.** Como quem estuda para mais de uma coisa.\n- item solto, sem cartão\n\n### Onda 32 · a sequência de dias\n\n- **C104 · A sequência de dias, para todos.** Como quem estuda.\n\n### Onda 310 · outra\n\n- **C900 · Não é da 31.** Nada.\n";

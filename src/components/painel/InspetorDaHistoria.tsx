@@ -32,6 +32,14 @@ const HISTORIA_VAZIA: UserStoryCard = {
   comments: [],
 };
 
+/** Os quatro passos do workflow de cada história, com o que o agente faz em cada um. */
+const PASSOS = [
+  { suffix: "-1-teste", label: "1. Teste", faz: "o agente transforma os cenários em testes, que falham antes do código" },
+  { suffix: "-2-construcao", label: "2. Código", faz: "o agente escreve o mínimo que faz os testes passarem, tarefa por tarefa" },
+  { suffix: "-3-revisao", label: "3. Revisão", faz: "um revisor que não viu a construção confere o diff" },
+  { suffix: "-4-conserto", label: "4. Conserto", faz: "o agente conserta o que a revisão achou" },
+];
+
 interface Props {
   selectedStory: UserStoryCard | undefined;
   selectedStoryTelemetry: LiveStoryTelemetry | null;
@@ -51,6 +59,18 @@ export function InspetorDaHistoria({
 }: Props) {
   const [inspectorSection, setInspectorSection] = useState<"tasks" | "gherkin" | "commits">("tasks");
   const historiaDoInspetor = selectedStory ?? HISTORIA_VAZIA;
+  const passoAgora = PASSOS.find((p) => liveSnapshot?.active_workflow_step === `${selectedStoryTelemetry?.story_id}${p.suffix}`);
+  const naFila = historiaDoInspetor.id.startsWith("fila-");
+  const vazio =
+    inspectorSection === "tasks" && !historiaDoInspetor.tasks.length
+      ? naFila
+        ? "Este cartão ainda está na fila do mapa. Ele vira história, com tarefas e cenários, quando a onda dele for a próxima."
+        : "O mapa não lista tarefas desta história. Elas são as linhas - [ ] embaixo do título dela no mapa de histórias."
+      : inspectorSection === "gherkin" && !historiaDoInspetor.gherkinScenarios.length
+        ? naFila
+          ? "Os cenários deste cartão são escritos quando a onda dele for a próxima."
+          : "O mapa não tem cenários desta história (Dado, Quando, Então embaixo do título dela)."
+        : "";
   return (
     <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
       <div className="p-3 border-b border-[#181b24] bg-[#11131a]">
@@ -61,12 +81,7 @@ export function InspetorDaHistoria({
         {/* Stepper dos 4 passos TDD da história */}
         {selectedStoryTelemetry && (
           <div className="grid grid-cols-4 gap-1">
-            {[
-              { suffix: "-1-teste", label: "1. Teste" },
-              { suffix: "-2-construcao", label: "2. Código" },
-              { suffix: "-3-revisao", label: "3. Revisão" },
-              { suffix: "-4-conserto", label: "4. Conserto" },
-            ].map((step) => {
+            {PASSOS.map((step) => {
               const fullStep = `${selectedStoryTelemetry.story_id}${step.suffix}`;
               const isDone =
                 completedStepsList.includes(fullStep);
@@ -75,6 +90,7 @@ export function InspetorDaHistoria({
               return (
                 <div
                   key={step.suffix}
+                  title={`${step.label}: ${step.faz}`}
                   className={`px-1.5 py-1 rounded text-center font-mono text-[10px] border ${
                     isDone
                       ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/25"
@@ -90,16 +106,21 @@ export function InspetorDaHistoria({
             })}
           </div>
         )}
+        {passoAgora && (
+          <p className="mt-2 text-[11px] text-amber-200/80 leading-snug">
+            Agora no passo {passoAgora.label.toLowerCase()}: {passoAgora.faz}.
+          </p>
+        )}
 
         <div className="flex items-center gap-1 mt-2.5">
           {[
             {
               id: "tasks",
-              label: `Tasks (${historiaDoInspetor.tasks.length})`,
+              label: `Tarefas (${historiaDoInspetor.tasks.length})`,
             },
             {
               id: "gherkin",
-              label: `Gherkin (${historiaDoInspetor.gherkinScenarios.length})`,
+              label: `Cenários (${historiaDoInspetor.gherkinScenarios.length})`,
             },
             {
               id: "commits",
@@ -129,6 +150,7 @@ export function InspetorDaHistoria({
       </div>
 
       <div className="flex-1 overflow-y-auto p-3 space-y-2">
+        {vazio && <p className="text-[11px] text-zinc-500 leading-relaxed">{vazio}</p>}
         {inspectorSection === "tasks" &&
           historiaDoInspetor.tasks.map((t, idx) => {
             const isDone = t.status === "DONE";
@@ -156,7 +178,15 @@ export function InspetorDaHistoria({
                       <span className="w-3.5 h-3.5 rounded-full border border-zinc-600 shrink-0 mt-0.5" />
                     )}
                     <span className="text-xs text-zinc-200 leading-snug">
-                      {t.title}
+                      {t.title.split("`").map((parte, n) =>
+                        n % 2 ? (
+                          <code key={n} className="font-mono text-[11px] text-indigo-300">
+                            {parte}
+                          </code>
+                        ) : (
+                          parte
+                        )
+                      )}
                     </span>
                   </div>
                 </div>
@@ -202,7 +232,7 @@ export function InspetorDaHistoria({
             >
               <div className="flex items-center justify-between text-[10px] font-sans mb-1">
                 <span className="text-zinc-400 font-semibold">
-                  Cenário #{i + 1}
+                  {sc.title || `Cenário ${i + 1}`}
                 </span>
                 <span
                   className={

@@ -14,7 +14,7 @@ Os comandos que a tela chama ficam em `lib.rs`, todos com `#[tauri::command(asyn
 | `conflitos.rs` | Os arquivos que mais de uma worktree do mesmo repositório está mudando, com o teste de merge que diz quando o conflito é certo |
 | `git.rs` | Leituras do git com `--no-optional-locks`, status e diff em `-z`, worktrees, base e merge |
 | `diary.rs` | O diário do workflow (`coverage/onda-<N>/`): passos, início e fim de cada história, cenários, PR do fechamento. Testes em `diary_tests.rs` |
-| `story_map.rs` | O mapa de histórias de qualquer onda e a divisão do cenário em Dado, Quando e Então |
+| `story_map.rs` | O mapa de histórias de qualquer onda e a divisão do cenário em Dado, Quando e Então. A história vem em `### 31.1 Título (Cxx)` ou `### H0.3 · Título (Cxx) · trilha`, e o cenário em `- **Dado** ...` ou num bloco gherkin com `Cenário:` (o nome dele casa o cenário do diário com o Dado, Quando e Então do mapa) |
 | `telemetry.rs` | A foto da worktree: histórias, coluna do Kanban, cenários com o estado real e tarefas ligadas a arquivos |
 | `worktree_files.rs` | Os arquivos mexidos, com idade e linhas (com cache por data e tamanho), e os grupos por pasta |
 | `test_monitor.rs` | A fila de testes: OrbStack, processos desta worktree, logs do scratchpad e itens do diário |
