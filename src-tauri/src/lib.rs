@@ -4,6 +4,7 @@ pub mod diary;
 pub mod files;
 pub mod git;
 pub mod models;
+pub mod projeto;
 pub mod pty;
 pub mod readonly_terminal;
 pub mod rules;
@@ -77,14 +78,39 @@ fn list_worktrees_command() -> Vec<WorktreeEntry> {
     worktree::pastas_conhecidas()
 }
 
+/// O projeto aberto e os abertos por último.
+#[tauri::command]
+fn list_projects_command() -> projeto::Projetos {
+    projeto::projetos()
+}
+
+/// Abre a janela do macOS para escolher a pasta do projeto. Sem escolha, nada muda.
+#[tauri::command]
+async fn open_folder_command(app: tauri::AppHandle) -> Result<Option<projeto::Projeto>, String> {
+    use tauri_plugin_dialog::DialogExt;
+    let escolhida = bloqueante(move || app.dialog().file().set_title("Abrir a pasta do projeto").blocking_pick_folder()).await?;
+    let Some(pasta) = escolhida.and_then(|p| p.into_path().ok()) else { return Ok(None) };
+    let projeto = bloqueante(move || projeto::abrir(&pasta)).await??;
+    worktree::esquecer_pastas();
+    Ok(Some(projeto))
+}
+
+/// Reabre um projeto da lista dos recentes.
+#[tauri::command]
+async fn reopen_project_command(raiz: String) -> Result<projeto::Projeto, String> {
+    let projeto = bloqueante(move || projeto::reabrir(&raiz)).await??;
+    worktree::esquecer_pastas();
+    Ok(projeto)
+}
+
 /// Os arquivos que mais de uma worktree do repositório da pasta está mudando agora.
 #[tauri::command]
 async fn list_conflicts_command(repo_path: Option<String>) -> Result<Vec<ArquivoEmComum>, String> {
     bloqueante(move || {
-        let pasta = worktree::resolve_repo_root(repo_path);
-        conflitos::arquivos_em_comum(&sessoes::info_da_pasta(&pasta).1)
+        let pasta = worktree::resolve_repo_root(repo_path)?;
+        Ok(conflitos::arquivos_em_comum(&sessoes::info_da_pasta(&pasta).1))
     })
-    .await
+    .await?
 }
 
 /// As sessões do Claude Code abertas nesta máquina, em qualquer projeto.
@@ -101,32 +127,32 @@ fn set_avisos_command(avisar: bool, som: bool) {
 
 #[tauri::command(async)]
 fn list_vault_files_command(repo_path: Option<String>) -> Vec<VaultFileEntry> {
-    files::listar_docs(&worktree::resolve_repo_root(repo_path))
+    worktree::resolve_repo_root(repo_path).map(|r| files::listar_docs(&r)).unwrap_or_default()
 }
 
 #[tauri::command(async)]
 fn read_markdown_command(relative_path: String, repo_path: Option<String>) -> Result<String, String> {
-    files::ler_markdown(&worktree::resolve_repo_root(repo_path), &relative_path)
+    files::ler_markdown(&worktree::resolve_repo_root(repo_path)?, &relative_path)
 }
 
 #[tauri::command(async)]
 fn write_markdown_command(relative_path: String, content: String, repo_path: Option<String>) -> Result<(), String> {
-    files::escrever_markdown(&worktree::resolve_repo_root(repo_path), &relative_path, &content)
+    files::escrever_markdown(&worktree::resolve_repo_root(repo_path)?, &relative_path, &content)
 }
 
 #[tauri::command]
 async fn inspect_live_worktree_command(repo_path: Option<String>) -> Result<LiveWorktreeSnapshot, String> {
-    bloqueante(move || telemetry::foto_da_worktree(&worktree::resolve_repo_root(repo_path))).await
+    bloqueante(move || worktree::resolve_repo_root(repo_path).map(|r| telemetry::foto_da_worktree(&r))).await?
 }
 
 #[tauri::command]
 async fn inspect_orbstack_and_tests_command(repo_path: Option<String>) -> Result<OrbStackAndTestsSnapshot, String> {
     bloqueante(move || {
-        let raiz = worktree::resolve_repo_root(repo_path);
+        let raiz = worktree::resolve_repo_root(repo_path)?;
         let todas = worktree::caminhos_das_worktrees(&raiz);
-        test_monitor::fila_de_testes(&raiz, &todas)
+        Ok(test_monitor::fila_de_testes(&raiz, &todas))
     })
-    .await
+    .await?
 }
 
 #[tauri::command]
@@ -136,9 +162,9 @@ async fn read_worktree_file_command(
     repo_path: Option<String>,
 ) -> Result<String, String> {
     bloqueante(move || {
-        files::ler_para_o_visualizador(&worktree::resolve_repo_root(repo_path), &relative_path, view_mode.as_deref())
+        worktree::resolve_repo_root(repo_path).map(|r| files::ler_para_o_visualizador(&r, &relative_path, view_mode.as_deref()))
     })
-    .await
+    .await?
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -180,6 +206,7 @@ fn executar_leitura(
     repo_path: Option<String>,
 ) -> TerminalCommandResponse {
     let raiz = worktree::resolve_repo_root(repo_path);
+    let cwd = raiz.as_ref().map(|r| r.to_string_lossy().to_string()).unwrap_or_default();
     let contexto = rules::compile_context_and_check_guardrails(
         &command_line,
         &product_vision,
@@ -191,7 +218,7 @@ fn executar_leitura(
     let resposta = |stdout: String, stderr: String, codigo: i32| TerminalCommandResponse {
         command: command_line.clone(),
         cli_engine: cli_engine.clone(),
-        cwd: raiz.to_string_lossy().to_string(),
+        cwd: cwd.clone(),
         blocked_by_guardrail: contexto.blocked,
         violated_rule: contexto.violated_rule.clone(),
         stdout,
@@ -205,6 +232,10 @@ fn executar_leitura(
     if let Err(motivo) = readonly_terminal::validar_comando_somente_leitura(&command_line) {
         return resposta(String::new(), format!("[SOMENTE LEITURA] {}", motivo), 126);
     }
+    let raiz = match raiz {
+        Ok(r) => r,
+        Err(motivo) => return resposta(String::new(), motivo, 126),
+    };
     let saida = readonly_terminal::executar(&raiz, &command_line, Duration::from_secs(20));
     resposta(saida.stdout, saida.stderr, saida.codigo)
 }
@@ -217,7 +248,7 @@ fn pty_spawn(
     rows: u16,
     on_data: Channel<InvokeResponseBody>,
 ) -> Result<u32, String> {
-    let pasta = worktree::resolve_repo_root(repo_path);
+    let pasta = worktree::resolve_repo_root(repo_path)?;
     terminais.abrir(&pasta, cols, rows, None, move |bytes| on_data.send(InvokeResponseBody::Raw(bytes)).is_ok())
 }
 
@@ -269,9 +300,13 @@ fn subir_servidor_de_voz() -> Option<Child> {
 pub fn run() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_dialog::init())
         .manage(pty::Terminais::default())
         .manage(ServidorDeVoz(Mutex::new(None)))
         .setup(|app| {
+            if let Ok(config) = app.path().app_config_dir() {
+                projeto::carregar(config.join("projetos.json"));
+            }
             vigia::vigiar(app.handle().clone());
             let servidor = app.handle().clone();
             std::thread::spawn(move || {
@@ -288,6 +323,9 @@ pub fn run() {
             lint_interview_command,
             check_guardrail_command,
             list_worktrees_command,
+            list_projects_command,
+            open_folder_command,
+            reopen_project_command,
             list_sessions_command,
             set_avisos_command,
             list_conflicts_command,

@@ -164,7 +164,7 @@ export function resumoDaAcao(acao: { tool: string; target: string; running?: boo
 
 export interface GrupoDeSessoes {
   chave: string;
-  projeto: string;
+  rotulo: string;
   sessoes: SessaoAoVivo[];
 }
 
@@ -172,36 +172,28 @@ function pertence(pasta: string, raiz: string): boolean {
   return pasta === raiz || pasta.startsWith(`${raiz}/`);
 }
 
+/** As sessões do projeto aberto: as de qualquer worktree dele, dentro ou fora da pasta. */
+export function sessoesDoProjeto(sessoes: SessaoAoVivo[], raiz: string | null): SessaoAoVivo[] {
+  return raiz ? sessoes.filter((s) => s.repo_path === raiz || pertence(s.worktree_root, raiz)) : [];
+}
+
 /**
- * As sessões por projeto (o repositório). O projeto da pasta que a tela lê vem primeiro; os
- * outros ficam na ordem que o Rust mandou, que já põe a sessão mais urgente na frente.
+ * As sessões por worktree, com a branch no rótulo. A pasta que a tela lê vem primeiro; as
+ * outras ficam na ordem que o Rust mandou, que já põe a sessão mais urgente na frente.
  */
-export function agruparPorProjeto(sessoes: SessaoAoVivo[], pastaAtual: string | null): GrupoDeSessoes[] {
+export function agruparPorPasta(sessoes: SessaoAoVivo[], pastaAtual: string | null): GrupoDeSessoes[] {
   const grupos = new Map<string, GrupoDeSessoes>();
   for (const s of sessoes) {
-    const chave = s.repo_path || s.worktree_root;
-    const grupo = grupos.get(chave) ?? { chave, projeto: s.repo_name || chave, sessoes: [] };
+    const ramo = s.branch && s.branch !== "HEAD" && s.branch !== s.worktree_name ? ` · ${s.branch}` : "";
+    const grupo = grupos.get(s.worktree_root) ?? { chave: s.worktree_root, rotulo: `${s.worktree_name}${ramo}`, sessoes: [] };
     grupo.sessoes.push(s);
-    grupos.set(chave, grupo);
+    grupos.set(s.worktree_root, grupo);
   }
   const lista = [...grupos.values()];
-  if (!pastaAtual) return lista;
-  const daPasta = (g: GrupoDeSessoes) =>
-    g.sessoes.some((s) => s.worktree_root === pastaAtual) || pertence(pastaAtual, g.chave);
-  return [...lista.filter(daPasta), ...lista.filter((g) => !daPasta(g))];
+  return [...lista.filter((g) => g.chave === pastaAtual), ...lista.filter((g) => g.chave !== pastaAtual)];
 }
 
 /** As sessões que rodam na pasta que a tela lê. */
 export function sessoesDaPasta(sessoes: SessaoAoVivo[], pasta: string | null): SessaoAoVivo[] {
   return pasta ? sessoes.filter((s) => s.worktree_root === pasta) : [];
-}
-
-/** A sessão do painel: a escolhida, se ainda roda nesta pasta; senão a mais urgente dela. */
-export function sessaoEmFoco(
-  sessoes: SessaoAoVivo[],
-  pasta: string | null,
-  escolhida: string | null,
-): SessaoAoVivo | null {
-  const daPasta = sessoesDaPasta(sessoes, pasta);
-  return daPasta.find((s) => s.session_id === escolhida) ?? daPasta[0] ?? null;
 }

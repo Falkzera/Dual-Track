@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
-  agruparPorProjeto,
+  agruparPorPasta,
   esperandoVoce,
   estadoDaSessao,
   estadoVisivel,
   linhaDaSessao,
   resumoDaAcao,
-  sessaoEmFoco,
   sessaoQuieta,
+  sessoesDoProjeto,
   tempoCurto,
 } from "./sessoes";
 import type { SessaoAoVivo } from "../services/tauriBridge";
@@ -42,19 +42,15 @@ const REVISAO = `${QUESTOES}/.claude/worktrees/revisao-de-codigo`;
 const TATIL = `${QUESTOES}/.claude/worktrees/sessao-tatil`;
 
 describe("as sessões do Claude na tela", () => {
-  it("dado duas sessões do mesmo projeto em worktrees diferentes, então ficam no mesmo grupo, e o projeto lido vem primeiro", () => {
-    const lista = [sessao("site", "/p/site", "/p/site", "TRABALHANDO"), sessao("rev", REVISAO, QUESTOES), sessao("tatil", TATIL, QUESTOES)];
-    const grupos = agruparPorProjeto(lista, TATIL);
-    expect(grupos.map((g) => g.projeto)).toEqual(["falcao-questoes-v2", "site"]);
-    expect(grupos[0].sessoes.map((s) => s.session_id)).toEqual(["rev", "tatil"]);
-  });
-
-  it("dado uma pasta com duas sessões, então o painel mostra a escolhida, e sem escolha a primeira da pasta", () => {
-    const lista = [sessao("a", TATIL, QUESTOES, "TRABALHANDO"), sessao("b", TATIL, QUESTOES), sessao("c", REVISAO, QUESTOES)];
-    expect(sessaoEmFoco(lista, TATIL, "b")?.session_id).toBe("b");
-    expect(sessaoEmFoco(lista, TATIL, null)?.session_id).toBe("a");
-    expect(sessaoEmFoco(lista, TATIL, "c")?.session_id).toBe("a");
-    expect(sessaoEmFoco(lista, "/p/sem-sessao", null)).toBeNull();
+  it("dado sessões em vários projetos, então o projeto aberto mostra só as dele, de qualquer worktree, agrupadas por pasta", () => {
+    const fora = `/p/falcao-questoes-v2-publicacao`;
+    const lista = [sessao("site", "/p/site", "/p/site", "TRABALHANDO"), sessao("rev", REVISAO, QUESTOES), sessao("tatil", TATIL, QUESTOES), sessao("pub", fora, QUESTOES), sessao("t2", TATIL, QUESTOES)];
+    const doProjeto = sessoesDoProjeto(lista, QUESTOES);
+    expect(doProjeto.map((s) => s.session_id)).toEqual(["rev", "tatil", "pub", "t2"]);
+    expect(sessoesDoProjeto(lista, null)).toEqual([]);
+    const grupos = agruparPorPasta(doProjeto, TATIL);
+    expect(grupos.map((g) => g.rotulo)).toEqual(["sessao-tatil · main", "revisao-de-codigo · main", "falcao-questoes-v2-publicacao · main"]);
+    expect(grupos[0].sessoes.map((s) => s.session_id)).toEqual(["tatil", "t2"]);
   });
 
   it("dado um estado que o painel não conhece, então não vira parada", () => {

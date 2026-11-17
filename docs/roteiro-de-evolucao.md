@@ -72,6 +72,8 @@ Quem trabalha com várias sessões do Claude ao mesmo tempo, em projetos e workt
 
 **S.6 · Várias abas de terminal.** Uma por sessão ou worktree, para orquestrar as sessões dentro do app (é a A.3).
 
+**Estado em 2026-11-17, à tarde:** o painel passou a acompanhar o projeto aberto, como no VS Code (abrir pasta, recentes e as worktrees, branches e sessões dele), com o diagnóstico do que falta e o pedido para o Claude montar no terminal, o tutorial e o cartão do story map detalhado e editável, com as fontes clicáveis. Faltam abrir o arquivo na linha da fonte, criar e apagar cartão e recalcular a confiança na tabela das ondas.
+
 **Estado em 2026-11-17:** a S.2 entrou como cartões na aba Sessões, com a árvore dos subagentes e dos agentes de workflow (o pai de um subagente lançado por outro ainda não é procurado, e ele fica pendurado no principal). Da S.3 entrou o agrupamento por projeto em grade com rolagem, sem o canvas. Da S.4 entrou o tema claro, na engrenagem de ajustes. Nome, cor e grupo por sessão continuam abertos.
 
 **Estado em 2026-11-16:** S.1 feita no branch `feat/aviso-das-sessoes`. No modo de desenvolvimento, o macOS mostra a notificação como se viesse do Terminal, e no app empacotado ela vem do Dual-Track. O clique na notificação ainda não leva à sessão, e quem leva é o sino do topo.
@@ -140,7 +142,6 @@ O pedido de voltar da reunião, soltar o áudio e encontrar as histórias pronta
 - A oportunidade que entra no contexto do agente vai vazia, porque o mapa ainda não liga cada história a uma oportunidade da árvore. A visão e o "para quem" já vêm do documento de produto.
 - Os comandos `validate_wave_command` e `lint_interview_command` do Rust ficaram sem uso na tela desde que a aba Escopo saiu. Saem na próxima mudança do backend, junto com as regras deles em `rules.rs`.
 - O quadro lê o documento de produto num arquivo só. A pasta `docs/produto/`, para quando ele passar de 400 linhas, ainda não é lida.
-- O repositório padrão (o Falcão Questões) é fixo no código, trocável pela variável `DUAL_TRACK_REPO`.
 - O Gemini CLI deixou de funcionar para contas gratuitas e pessoais em junho de 2026, e o substituto é o Antigravity CLI. O painel já tem o botão `agy`.
 - O repositório ainda não tem remoto. Os branches estão empilhados no local, à espera do primeiro push.
 

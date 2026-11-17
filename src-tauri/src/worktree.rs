@@ -1,28 +1,15 @@
-//! Qual pasta o painel lê. O padrão é o repositório do produto de teste (o Falcão Questões),
-//! trocável pela variável DUAL_TRACK_REPO, e dentro dele a worktree cujo diário de onda
-//! mudou por último. A tela pode escolher outra worktree da lista, que também traz as
-//! worktrees de todo repositório em que há uma sessão do Claude Code aberta.
+//! Qual pasta o painel lê: uma worktree do projeto aberto (ver `projeto`). Sem escolha na
+//! tela, a sugerida é a worktree cujo diário de onda mudou por último.
 
 use crate::diary;
 use crate::git;
-use crate::sessoes;
 use crate::models::WorktreeEntry;
+use crate::projeto;
 use crate::telemetry::agora;
-use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::{Mutex, OnceLock};
+use std::sync::Mutex;
 use std::time::{Duration, Instant, UNIX_EPOCH};
-
-pub const REPOSITORIO_PADRAO: &str = "/Users/voce/Projects/falcao-questoes-v2";
-
-fn repositorio_padrao() -> PathBuf {
-    std::env::var("DUAL_TRACK_REPO")
-        .ok()
-        .filter(|p| !p.trim().is_empty())
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from(REPOSITORIO_PADRAO))
-}
 
 fn mtime_do_diario(worktree: &Path) -> Option<(String, u64)> {
     let d = diary::diario_ativo(worktree)?;
@@ -40,12 +27,12 @@ fn nome(caminho: &Path) -> String {
     caminho.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default()
 }
 
-/// As worktrees do repositório, com a sugerida (a de diário mais recente) marcada.
-pub fn listar(repositorio: Option<&Path>) -> Vec<WorktreeEntry> {
-    let repo = repositorio.map(Path::to_path_buf).unwrap_or_else(repositorio_padrao);
-    let repo_name = nome(&repo);
+/// As worktrees do repositório, com a sugerida (a de diário mais recente) marcada. Uma pasta
+/// fora do git é a única entrada da lista.
+pub fn listar(repo: &Path) -> Vec<WorktreeEntry> {
+    let repo_name = nome(repo);
     let agora = agora();
-    let mut lista: Vec<WorktreeEntry> = git::worktrees(&repo)
+    let mut lista: Vec<WorktreeEntry> = git::worktrees(repo)
         .into_iter()
         .filter(|w| w.path.exists())
         .map(|w| {
@@ -62,6 +49,18 @@ pub fn listar(repositorio: Option<&Path>) -> Vec<WorktreeEntry> {
             }
         })
         .collect();
+    if lista.is_empty() && repo.is_dir() {
+        lista.push(WorktreeEntry {
+            name: repo_name.clone(),
+            path: repo.to_string_lossy().to_string(),
+            branch: String::new(),
+            head: String::new(),
+            wave_id: String::new(),
+            diary_updated_secs_ago: None,
+            suggested: false,
+            repo_name,
+        });
+    }
     let sugerida = lista
         .iter()
         .enumerate()
@@ -75,69 +74,31 @@ pub fn listar(repositorio: Option<&Path>) -> Vec<WorktreeEntry> {
     lista
 }
 
-/// As worktrees do repositório padrão e as dos repositórios em que há uma sessão do Claude
-/// aberta, mais a pasta da sessão que fica fora do git. É tudo o que a tela pode ler.
-pub fn listar_tudo() -> Vec<WorktreeEntry> {
-    let mut lista = listar(None);
-    let mut vistas: HashSet<String> = lista.iter().map(|w| w.path.clone()).collect();
-    let registros = sessoes::registros(&sessoes::pastas_de_config());
-    let mut repositorios_lidos = HashSet::new();
-    for (_, r) in &registros {
-        let (raiz, repositorio, branch) = sessoes::info_da_pasta(Path::new(&r.cwd));
-        if repositorios_lidos.insert(repositorio.clone()) {
-            for mut w in listar(Some(&repositorio)) {
-                if vistas.insert(w.path.clone()) {
-                    w.suggested = false;
-                    lista.push(w);
-                }
-            }
-        }
-        let caminho = raiz.to_string_lossy().to_string();
-        if raiz.is_dir() && vistas.insert(caminho.clone()) {
-            lista.push(WorktreeEntry {
-                name: nome(&raiz),
-                path: caminho,
-                branch,
-                head: String::new(),
-                wave_id: String::new(),
-                diary_updated_secs_ago: None,
-                suggested: false,
-                repo_name: nome(&repositorio),
-            });
+static CACHE: Mutex<Option<(Instant, Vec<WorktreeEntry>)>> = Mutex::new(None);
+
+/// As worktrees do projeto aberto. Mudam pouco: guardadas por 10 s para não rodar o git a cada
+/// comando, e esquecidas quando outro projeto abre.
+pub fn pastas_conhecidas() -> Vec<WorktreeEntry> {
+    let ler = || projeto::raiz_atual().map(|r| listar(&r)).unwrap_or_default();
+    let Ok(mut guardada) = CACHE.lock() else { return ler() };
+    if let Some((quando, lista)) = guardada.as_ref() {
+        if quando.elapsed() < Duration::from_secs(10) {
+            return lista.clone();
         }
     }
-    if !lista.iter().any(|w| w.suggested) {
-        // Sem o repositório padrão, a sugerida é a pasta da sessão que está trabalhando.
-        let ativa = registros.iter().find(|(_, r)| r.status == "busy").or(registros.first());
-        if let Some((_, r)) = ativa {
-            let raiz = sessoes::info_da_pasta(Path::new(&r.cwd)).0.to_string_lossy().to_string();
-            if let Some(w) = lista.iter_mut().find(|w| w.path == raiz) {
-                w.suggested = true;
-            }
-        }
-    }
+    let lista = ler();
+    *guardada = Some((Instant::now(), lista.clone()));
     lista
 }
 
-/// A lista de pastas muda pouco; guardada por 10 s para não rodar o git a cada comando.
-pub fn pastas_conhecidas() -> Vec<WorktreeEntry> {
-    static CACHE: OnceLock<Mutex<Option<(Instant, Vec<WorktreeEntry>)>>> = OnceLock::new();
-    let cache = CACHE.get_or_init(|| Mutex::new(None));
-    if let Ok(mut guardada) = cache.lock() {
-        if let Some((quando, lista)) = guardada.as_ref() {
-            if quando.elapsed() < Duration::from_secs(10) {
-                return lista.clone();
-            }
-        }
-        let lista = listar_tudo();
-        *guardada = Some((Instant::now(), lista.clone()));
-        return lista;
+pub fn esquecer_pastas() {
+    if let Ok(mut guardada) = CACHE.lock() {
+        *guardada = None;
     }
-    listar_tudo()
 }
 
-/// A escolhida na tela só vale se for uma worktree do repositório; qualquer outro caminho
-/// que chegue pela ponte com a tela cai na sugerida, para nenhum comando ler fora dele.
+/// A escolhida na tela só vale se for uma worktree do projeto; qualquer outro caminho que
+/// chegue pela ponte com a tela cai na sugerida, para nenhum comando ler fora dele.
 pub fn escolher_pasta(escolhida: Option<&str>, conhecidas: &[WorktreeEntry]) -> Option<PathBuf> {
     if let Some(e) = escolhida {
         if conhecidas.iter().any(|w| w.path == e) {
@@ -147,16 +108,10 @@ pub fn escolher_pasta(escolhida: Option<&str>, conhecidas: &[WorktreeEntry]) -> 
     conhecidas.iter().find(|w| w.suggested).map(|w| PathBuf::from(&w.path))
 }
 
-/// A pasta que os comandos leem: a escolhida na tela, se for do repositório; senão a sugerida.
-pub fn resolve_repo_root(escolhida: Option<String>) -> PathBuf {
-    if let Some(p) = escolher_pasta(escolhida.as_deref(), &pastas_conhecidas()) {
-        return p;
-    }
-    let repo = repositorio_padrao();
-    if repo.exists() {
-        return repo;
-    }
-    std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."))
+/// A pasta que os comandos leem: a escolhida na tela, se for do projeto; senão a sugerida.
+/// Sem projeto aberto, nenhuma.
+pub fn resolve_repo_root(escolhida: Option<String>) -> Result<PathBuf, String> {
+    escolher_pasta(escolhida.as_deref(), &pastas_conhecidas()).ok_or_else(|| "Nenhuma pasta aberta. Use Abrir pasta.".to_string())
 }
 
 /// Os caminhos de todas as worktrees do repositório da pasta (para separar os processos).

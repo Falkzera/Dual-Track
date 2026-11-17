@@ -1,6 +1,7 @@
 // A partição direita: a divisória arrastável e o painel que alterna entre a história escolhida
 // e o arquivo aberto ao lado do palco.
 
+import { Divisoria } from "./Divisoria";
 import React from "react";
 import { X } from "lucide-react";
 import type { UserStoryCard } from "../../types";
@@ -41,16 +42,11 @@ export function PainelDireito({
 }: Props) {
   return (
     <>
-      {/* DIVISÓRIA ARRASTÁVEL DIREITA */}
-      <div
-        onMouseDown={() => setDraggingDivider("right")}
-        onDoubleClick={() => setRightWidth(430)}
-        title="Arraste para estender ou encolher o painel direito (Duplo-clique para resetar)"
-        className={`w-1 cursor-col-resize shrink-0 transition-colors ${
-          draggingDivider === "right"
-            ? "bg-indigo-500"
-            : "bg-elevado hover:bg-indigo-500/60"
-        }`}
+      <Divisoria
+        arrastando={draggingDivider === "right"}
+        onArrastar={() => setDraggingDivider("right")}
+        onPadrao={() => setRightWidth(430)}
+        titulo="Arraste para mudar a largura do painel (duplo clique volta ao padrão)"
       />
 
       <aside

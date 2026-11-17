@@ -1,16 +1,17 @@
 // A árvore de arquivos da aba Código: os arquivos sendo editados, as pastas que a onda mexeu e
 // os documentos do projeto.
 
+import { Divisoria } from "./Divisoria";
+import type { useParticoes } from "./useParticoes";
 import { useState } from "react";
 import { ChevronDown, ChevronRight, FileText, Folder, RefreshCw } from "lucide-react";
 import type { LiveFolderGroup, LiveModifiedFileEntry, VaultFileEntry } from "../../services/tauriBridge";
 import { getFileDotStyle } from "../../lib/arquivos";
 
 interface Props {
-  leftWidth: number;
+  particoes: ReturnType<typeof useParticoes>;
   nomeDaPasta: string;
   refreshLiveWorktree: () => void;
-  dirtyCount: number;
   dirtyFilesList: LiveModifiedFileEntry[];
   inspectedFilePath: string;
   handleOpenFile: (caminho: string) => void;
@@ -20,10 +21,9 @@ interface Props {
 }
 
 export function LateralDaPasta({
-  leftWidth,
+  particoes,
   nomeDaPasta,
   refreshLiveWorktree,
-  dirtyCount,
   dirtyFilesList,
   inspectedFilePath,
   handleOpenFile,
@@ -32,9 +32,11 @@ export function LateralDaPasta({
   docs,
 }: Props) {
   const [collapsedFolders, setCollapsedFolders] = useState<Record<string, boolean>>({});
+  const dirtyCount = dirtyFilesList.length;
   return (
+    <>
     <aside
-      style={{ width: `${leftWidth}px` }}
+      style={{ width: `${particoes.leftWidth}px` }}
       className="bg-fundo flex flex-col shrink-0 select-none overflow-hidden"
     >
       <div className="h-8 px-3 border-b border-borda flex items-center justify-between text-[11px] text-zinc-400">
@@ -234,5 +236,12 @@ export function LateralDaPasta({
         </div>
       </div>
     </aside>
+    <Divisoria
+      arrastando={particoes.draggingDivider === "left"}
+      onArrastar={() => particoes.setDraggingDivider("left")}
+      onPadrao={() => particoes.setLeftWidth(232)}
+      titulo="Arraste para mudar a largura da árvore (duplo clique volta ao padrão)"
+    />
+    </>
   );
 }

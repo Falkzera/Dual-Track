@@ -222,7 +222,46 @@ export async function listConflicts(repoPath: string | null): Promise<ArquivoEmC
   }
 }
 
-/** As sessões do Claude Code abertas na máquina. No navegador não há como achá-las. */
+/** O projeto aberto (a pasta escolhida em "Abrir pasta") e os abertos por último. */
+export interface Projeto {
+  nome: string;
+  raiz: string;
+}
+
+export interface Projetos {
+  atual: Projeto | null;
+  recentes: Projeto[];
+}
+
+export async function listarProjetos(): Promise<Projetos> {
+  if (!isTauriEnvironment()) return { atual: null, recentes: [] };
+  try {
+    return await invoke<Projetos>("list_projects_command");
+  } catch {
+    return { atual: null, recentes: [] };
+  }
+}
+
+/** Abre a janela do macOS para escolher a pasta. Volta null quando a pessoa cancela. */
+export function abrirPasta(): Promise<Projeto | null> {
+  return invoke<Projeto | null>("open_folder_command");
+}
+
+export function reabrirProjeto(raiz: string): Promise<Projeto> {
+  return invoke<Projeto>("reopen_project_command", { raiz });
+}
+
+/** Se a pasta lida tem um markdown na raiz (o CLAUDE.md, para o diagnóstico). */
+export async function temMarkdownNaRaiz(nome: string, repoPath: string | null): Promise<boolean> {
+  if (!isTauriEnvironment()) return false;
+  try {
+    await invoke<string>("read_markdown_command", { relativePath: nome, repoPath });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Liga ou desliga a notificação do sistema e o som dela. */
 export async function setAvisos(avisar: boolean, som: boolean): Promise<void> {
   if (!isTauriEnvironment()) return;
@@ -233,6 +272,7 @@ export async function setAvisos(avisar: boolean, som: boolean): Promise<void> {
   }
 }
 
+/** As sessões do Claude Code abertas na máquina. No navegador não há como achá-las. */
 export async function listSessions(): Promise<SessaoAoVivo[]> {
   if (!isTauriEnvironment()) return [];
   try {

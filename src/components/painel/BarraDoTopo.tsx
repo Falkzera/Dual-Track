@@ -1,5 +1,5 @@
-// A barra de cima: a pasta lida, a leitura do diário, a onda andando noutra worktree, as duas
-// visões com as abas de cada uma, o sino, a busca, o terminal e os ajustes.
+// A barra de cima: o projeto e a worktree lida, o passo da onda quando há uma, a onda andando
+// noutra worktree, as duas visões com as abas de cada uma, o sino, a busca, o terminal e os ajustes.
 
 import React, { useRef } from "react";
 import {
@@ -8,7 +8,6 @@ import {
   Diamond,
   FileCode2,
   FlaskConical,
-  GitBranch,
   Kanban,
   Map as MapIcon,
   PhoneCall,
@@ -17,7 +16,7 @@ import {
   StickyNote,
 } from "lucide-react";
 import type { LiveWorktreeSnapshot, SessaoAoVivo, WorktreeEntry } from "../../services/tauriBridge";
-import { esperandoVoce, sessoesDaPasta } from "../../lib/sessoes";
+import { esperandoVoce } from "../../lib/sessoes";
 import { rotuloDoPasso } from "../../lib/telemetria";
 import type { AbaDaGaveta } from "../GavetaInferior";
 import { MODO_DEMONSTRACAO, visaoDoModo, type CenterStageMode, type Visao } from "./tipos";
@@ -27,10 +26,9 @@ import { Ajustes } from "./Ajustes";
 
 interface Props {
   particoes: ReturnType<typeof useParticoes>;
-  worktrees: WorktreeEntry[];
-  repoPath: string | null;
+  /** O menu do projeto aberto; sem projeto (no navegador), o nome da pasta de exemplo. */
+  menuDoProjeto: React.ReactNode;
   setRepoPath: (p: string | null) => void;
-  setSessaoEscolhida: (s: string | null) => void;
   setSelectedStoryCode: (c: string) => void;
   sessoes: SessaoAoVivo[];
   nomeDaPasta: string;
@@ -51,10 +49,8 @@ interface Props {
 
 export function BarraDoTopo({
   particoes,
-  worktrees,
-  repoPath,
+  menuDoProjeto,
   setRepoPath,
-  setSessaoEscolhida,
   setSelectedStoryCode,
   sessoes,
   nomeDaPasta,
@@ -95,86 +91,40 @@ export function BarraDoTopo({
 
   return (
     <header className="h-10 bg-fundo border-b border-borda px-3 flex items-center justify-between gap-3 shrink-0">
-      {/* Esquerda: Projeto + Conexão MCP Direta na Pasta */}
+      {/* Esquerda: o projeto, a worktree e o passo da onda */}
       <div className="flex items-center gap-2.5 min-w-0">
-        <div className="flex items-center gap-1.5 text-xs">
-          {worktrees.length > 0 ? (
-            <label className="flex items-center gap-1 text-zinc-400" title="A pasta que o painel lê">
-              <GitBranch className="w-3 h-3 text-zinc-500" />
-              <select
-                value={repoPath ?? ""}
-                onChange={(e) => {
-                  setRepoPath(e.target.value || null);
-                  setSessaoEscolhida(null);
-                  setSelectedStoryCode("");
-                }}
-                className="bg-transparent font-mono text-[11px] text-zinc-300 focus:outline-none cursor-pointer max-w-[220px]"
-              >
-                {repoPath && !worktrees.some((w) => w.path === repoPath) && (
-                  <option value={repoPath} style={{ backgroundColor: "var(--painel)" }}>
-                    {repoPath.split("/").pop()}
-                  </option>
-                )}
-                {[...new Set(worktrees.map((w) => w.repo_name))].map((repo) => (
-                  <optgroup key={repo} label={repo} style={{ backgroundColor: "var(--painel)" }}>
-                    {worktrees
-                      .filter((w) => w.repo_name === repo)
-                      .map((w) => {
-                        const daPasta = sessoesDaPasta(sessoes, w.path);
-                        const marca = daPasta.some((s) => s.state === "TRABALHANDO")
-                          ? " · Claude trabalhando"
-                          : daPasta.length > 0
-                            ? " · Claude aberto"
-                            : "";
-                        return (
-                          <option key={w.path} value={w.path} style={{ backgroundColor: "var(--painel)" }}>
-                            {w.name}
-                            {w.wave_id ? ` · onda ${w.wave_id}` : ""}
-                            {marca}
-                          </option>
-                        );
-                      })}
-                  </optgroup>
-                ))}
-              </select>
-            </label>
-          ) : (
-            <span className="font-mono text-[11px] text-zinc-400 truncate">
-              {nomeDaPasta}
-              {MODO_DEMONSTRACAO ? " (demonstração)" : ""}
-            </span>
-          )}
-        </div>
-
-        {/* Pill da leitura da pasta: abre a aba que mostra de onde vêm os dados */}
-        <button
-          type="button"
-          onClick={() => {
-            setBottomMode("conexao");
-            setBottomOpen((prev) =>
-              prev && bottomMode === "conexao" ? false : true
-            );
-          }}
-          title="O painel lê a worktree direto (git, mapa e diário). Clique para ver a pasta, a base e o PR."
-          className={`px-2 py-0.5 rounded-full text-[11px] font-mono flex items-center gap-1.5 cursor-pointer transition border whitespace-nowrap shrink-0 ${
-            bottomOpen && bottomMode === "conexao"
-              ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
-              : "bg-elevado hover:bg-elevado text-emerald-400 border-borda-forte"
-          }`}
-        >
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${
-              liveSnapshot ? "bg-emerald-400" : "bg-zinc-500"
-            }`}
-          />
-          <span>
-            {activeStep
-              ? rotuloDoPasso(rotulo, activeStep, completedStepsList)
-              : liveSnapshot
-                ? "sem onda nesta pasta"
-                : "sem leitura"}
+        {menuDoProjeto ?? (
+          <span className="font-mono text-[11px] text-zinc-400 truncate">
+            {nomeDaPasta}
+            {MODO_DEMONSTRACAO ? " (demonstração)" : ""}
           </span>
-        </button>
+        )}
+
+        {/* O passo da onda, quando a pasta roda uma: abre a aba que mostra de onde vêm os dados */}
+        {activeStep && (
+          <button
+            type="button"
+            onClick={() => {
+              setBottomMode("conexao");
+              setBottomOpen((prev) =>
+                prev && bottomMode === "conexao" ? false : true
+              );
+            }}
+            title="O painel lê a worktree direto (git, mapa e diário). Clique para ver a pasta, a base e o PR."
+            className={`px-2 py-0.5 rounded-full text-[11px] font-mono flex items-center gap-1.5 cursor-pointer transition border whitespace-nowrap shrink-0 ${
+              bottomOpen && bottomMode === "conexao"
+                ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
+                : "bg-elevado hover:bg-elevado text-emerald-400 border-borda-forte"
+            }`}
+          >
+            <span
+              className={`w-1.5 h-1.5 rounded-full ${
+                liveSnapshot ? "bg-emerald-400" : "bg-zinc-500"
+              }`}
+            />
+            <span>{rotuloDoPasso(rotulo, activeStep, completedStepsList)}</span>
+          </button>
+        )}
         {ondaAoLado && (
           <button
             type="button"

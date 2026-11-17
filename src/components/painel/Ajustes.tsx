@@ -1,8 +1,9 @@
 // A engrenagem do topo e o que ela abre: o tema, os avisos e os atalhos de teclado.
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Monitor, Moon, Settings, Sun } from "lucide-react";
 import type { Ajustes as AjustesDaTela, Tema } from "../../lib/aparencia";
+import { useFechaAoClicarFora } from "./useFechaAoClicarFora";
 
 interface Props {
   ajustes: AjustesDaTela;
@@ -33,21 +34,7 @@ function Marcar({ marcado, onMudar, children }: { marcado: boolean; onMudar: (v:
 
 export function Ajustes({ ajustes, mudar }: Props) {
   const [aberto, setAberto] = useState(false);
-  const caixa = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!aberto) return;
-    const fora = (e: MouseEvent) => {
-      if (!caixa.current?.contains(e.target as Node)) setAberto(false);
-    };
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setAberto(false);
-    window.addEventListener("mousedown", fora);
-    window.addEventListener("keydown", esc);
-    return () => {
-      window.removeEventListener("mousedown", fora);
-      window.removeEventListener("keydown", esc);
-    };
-  }, [aberto]);
+  const caixa = useFechaAoClicarFora<HTMLDivElement>(aberto, () => setAberto(false));
 
   return (
     <div ref={caixa} className="relative">

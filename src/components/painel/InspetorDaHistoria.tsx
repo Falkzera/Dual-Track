@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { CheckCircle2, Clock } from "lucide-react";
-import type { LiveStoryTelemetry, LiveWorktreeSnapshot } from "../../services/tauriBridge";
+import type { LiveWorktreeSnapshot } from "../../services/tauriBridge";
 import type { UserStoryCard } from "../../types";
 import { getFileDotStyle } from "../../lib/arquivos";
 
@@ -42,7 +42,6 @@ const PASSOS = [
 
 interface Props {
   selectedStory: UserStoryCard | undefined;
-  selectedStoryTelemetry: LiveStoryTelemetry | null;
   completedStepsList: string[];
   liveSnapshot: LiveWorktreeSnapshot | null;
   inspectedFilePath: string;
@@ -51,12 +50,13 @@ interface Props {
 
 export function InspetorDaHistoria({
   selectedStory,
-  selectedStoryTelemetry,
   completedStepsList,
   liveSnapshot,
   inspectedFilePath,
   handleOpenFile,
 }: Props) {
+  const idDaHistoria = selectedStory?.code.split(" ")[0];
+  const selectedStoryTelemetry = liveSnapshot?.stories_telemetry?.find((t) => t.story_id === idDaHistoria) ?? null;
   const [inspectorSection, setInspectorSection] = useState<"tasks" | "gherkin" | "commits">("tasks");
   const historiaDoInspetor = selectedStory ?? HISTORIA_VAZIA;
   const passoAgora = PASSOS.find((p) => liveSnapshot?.active_workflow_step === `${selectedStoryTelemetry?.story_id}${p.suffix}`);

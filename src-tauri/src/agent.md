@@ -5,7 +5,8 @@ Os comandos que a tela chama ficam em `lib.rs`, todos com `#[tauri::command(asyn
 | Arquivo | O que faz |
 |---|---|
 | `lib.rs` | Comandos, estado (terminais e o servidor de voz que o app subiu) e o encerramento de tudo ao sair |
-| `worktree.rs` | Qual pasta ler: a escolhida na tela, desde que seja uma worktree do repositório padrão (`DUAL_TRACK_REPO`) ou de um repositório com sessão do Claude aberta; sem escolha, a de diário mais recente |
+| `projeto.rs` | O projeto aberto (a pasta escolhida na janela do macOS, pelo plugin de diálogo) e os abertos por último, guardados em `projetos.json` na pasta de configuração do app. Uma subpasta ou worktree abre o repositório pela worktree principal; só se reabre o que já foi aberto pela janela |
+| `worktree.rs` | Qual pasta ler: a escolhida na tela, desde que seja uma worktree do projeto aberto; sem escolha, a de diário mais recente. Sem projeto, nenhum comando lê nada |
 | `sessoes.rs` | As sessões do Claude Code abertas na máquina, em qualquer projeto, pelo registro que o próprio Claude Code grava de cada uma (`sessions/<pid>.json` na pasta de config) e pelas pastas de config dos processos `claude` abertos |
 | `avisos.rs` | Quando avisar: a sessão que passa a esperar você e a que termina depois de 15 s ou mais de trabalho (parada sem agente em segundo plano por 8 s seguidos, para não cair no intervalo entre duas fases do workflow), sem repetir antes de 30 s e sem avisar o que já esperava ao abrir. Adaptado do vAgents (ver `TERCEIROS.md`) |
 | `vigia.rs` | A linha que lê o registro das sessões a cada 2 s, com a janela à vista ou não, e manda a notificação do sistema, o número no ícone do Dock e o do título da janela. A notificação e o som obedecem aos ajustes da tela (`set_avisos_command`). Só olha os agentes em segundo plano da sessão parada que vinha trabalhando |
@@ -40,6 +41,8 @@ Os comandos que a tela chama ficam em `lib.rs`, todos com `#[tauri::command(asyn
 - O workflow pode pular o conserto (revisão sem achados) e repetir uma fase (`-4-conserto-2`): vale a execução mais recente de cada fase.
 
 ## Decisões recentes
+
+- 2026-11-17: o painel passou a acompanhar o projeto que a pessoa abre, como no VS Code. Saiu o repositório padrão fixo no código e a lista de pastas de todos os projetos com sessão aberta; a lista é das worktrees do projeto aberto, e `resolve_repo_root` dá erro quando não há projeto, em vez de cair na pasta do próprio app.
 
 - 2026-11-13: o backend deixou de ser fixo na Onda 30 e no `sessao-tatil`; os comandos saíram da thread principal; a aba de leitura passou a recusar o que escreve; entrou o PTY.
 - 2026-11-17: cada sessão passou a trazer os subagentes dela, para a árvore do cartão na aba Sessões; o `vigia.rs` usa a mesma leitura para saber se há agente em segundo plano.

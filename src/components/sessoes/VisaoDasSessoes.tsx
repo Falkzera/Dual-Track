@@ -1,11 +1,11 @@
-// A aba Sessões: todas as sessões do Claude abertas na máquina, em cartões agrupados por
-// projeto, e o detalhe da escolhida ao lado. As quietas há mais de 1 h ficam recolhidas no fim.
-// Um clique no cartão leva o painel inteiro (Kanban, código e terminal) para a pasta da sessão.
+// A aba Sessões: as sessões do Claude abertas no projeto, em cartões agrupados por worktree, e
+// o detalhe da escolhida ao lado. As quietas há mais de 1 h ficam recolhidas no fim. Um clique
+// no cartão leva o painel inteiro (Kanban, código e terminal) para a worktree da sessão.
 
 import { useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import type { ArquivoEmComum, SessaoAoVivo } from "../../services/tauriBridge";
-import { agruparPorProjeto, estadoVisivel, sessaoQuieta } from "../../lib/sessoes";
+import { agruparPorPasta, estadoVisivel, sessaoQuieta } from "../../lib/sessoes";
 import { CartaoDaSessao } from "./CartaoDaSessao";
 import { PainelDaSessao } from "./PainelDaSessao";
 
@@ -36,10 +36,10 @@ export function VisaoDasSessoes({ sessoes, carregando, pastaAtual, escolhida, co
   const emFoco = sessoes.find((s) => s.session_id === escolhida) ?? null;
 
   const grupos = (lista: SessaoAoVivo[]) =>
-    agruparPorProjeto(lista, pastaAtual).map((grupo) => (
+    agruparPorPasta(lista, pastaAtual).map((grupo) => (
       <section key={grupo.chave} className="space-y-2">
         <h3 className="text-[11px] text-zinc-400" title={grupo.chave}>
-          <span className="font-medium text-zinc-300">{grupo.projeto}</span>
+          <span className="font-mono font-medium text-zinc-300">{grupo.rotulo}</span>
           <span className="text-zinc-600"> · {grupo.sessoes.length === 1 ? "1 sessão" : `${grupo.sessoes.length} sessões`}</span>
         </h3>
         <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))] items-start">
@@ -68,7 +68,7 @@ export function VisaoDasSessoes({ sessoes, carregando, pastaAtual, escolhida, co
               ? "Procurando as sessões abertas..."
               : quietas.length > 0
                 ? "Nenhuma sessão ativa na última hora."
-                : "Nenhuma sessão do Claude aberta. Abra o Claude em qualquer pasta e ela aparece aqui sozinha."}
+                : "Nenhuma sessão do Claude aberta neste projeto. Abra o Claude no terminal (⌘`) ou em qualquer worktree dele e ela aparece aqui sozinha."}
           </p>
         )}
         {grupos(ativas)}

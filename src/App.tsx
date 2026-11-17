@@ -1,16 +1,10 @@
 import { useMemo, useRef, useState } from "react";
-import type { CliEngine, UserStoryCard } from "./types";
+import type { UserStoryCard } from "./types";
 import { INITIAL_STORIES } from "./data/initialProject";
-import {
-  buildContextXmlLocal,
-  executeTerminalCommand,
-  type CodeViewMode,
-  type LiveModifiedFileEntry,
-  type SessaoAoVivo,
-} from "./services/tauriBridge";
-import { cartoesDaFoto, gherkinDaHistoria, rotuloDaOnda } from "./lib/telemetria";
+import { gravarContextoDoAgente, type CodeViewMode, type LiveModifiedFileEntry, type SessaoAoVivo } from "./services/tauriBridge";
+import { cartoesDaFoto, rotuloDaOnda } from "./lib/telemetria";
 import { montarPautaDaOnda } from "./lib/voz/pauta";
-import { sessoesDaPasta } from "./lib/sessoes";
+import { sessoesDaPasta, sessoesDoProjeto } from "./lib/sessoes";
 import { ondaNoutraPasta } from "./lib/pastas";
 import { GavetaInferior, type AbaDaGaveta } from "./components/GavetaInferior";
 import { useSessoes } from "./components/sessoes/useSessoes";
@@ -32,14 +26,15 @@ import { QuadroKanban } from "./components/painel/QuadroKanban";
 import { useKanbanDoProjeto } from "./components/painel/useKanbanDoProjeto";
 import { LimitesDoAgente } from "./components/painel/LimitesDoAgente";
 import { VisaoDeRequisitos } from "./components/requisitos/VisaoDeRequisitos";
-import { lerDocumentosDoProjeto } from "./services/documentos";
-import { contextoDoProduto } from "./lib/requisitos/quadro";
 import { InspetorDaHistoria } from "./components/painel/InspetorDaHistoria";
 import { PainelDireito } from "./components/painel/PainelDireito";
 import { PaletaDeComandos } from "./components/painel/PaletaDeComandos";
 import { useNaoFaz } from "./components/painel/useNaoFaz";
-
-const cliEngine: CliEngine = "claude";
+import { useContextoDoAgente } from "./components/painel/useContextoDoAgente";
+import { Divisoria } from "./components/painel/Divisoria";
+import { BoasVindas } from "./components/projeto/BoasVindas";
+import { MenuDoProjeto } from "./components/projeto/MenuDoProjeto";
+import { JanelasDoProjeto, janelaInicial, type JanelaAberta } from "./components/projeto/JanelasDoProjeto";
 
 export function App() {
   const { ajustes, mudar: mudarAjustes } = useAjustes();
@@ -50,11 +45,13 @@ export function App() {
   const particoes = useParticoes();
   const { bottomOpen, setBottomOpen, setRightOpen, draggingDivider, setDraggingDivider } = particoes;
 
-  // A worktree lida: a escolhida na tela (guardada no aparelho) ou a sugerida pelo Rust,
-  // que é a de diário de onda mais recente.
-  const { worktrees, repoPath, setRepoPath, docs } = usePastaLida();
-  // As sessões do Claude abertas na máquina (em qualquer projeto) e a escolhida na lista.
-  const { sessoes, carregando: carregandoSessoes } = useSessoes();
+  // O projeto aberto e a worktree lida nele: a escolhida na tela (guardada no aparelho) ou a
+  // sugerida pelo Rust, que é a de diário de onda mais recente.
+  const { projeto, recentes, projetosLidos, abrir, erro, worktrees, repoPath, setRepoPath, docs } = usePastaLida();
+  const [janela, setJanela] = useState<JanelaAberta>(janelaInicial);
+  // As sessões do Claude abertas no projeto e a escolhida na lista.
+  const { sessoes: todasAsSessoes, carregando: carregandoSessoes } = useSessoes();
+  const sessoes = useMemo(() => sessoesDoProjeto(todasAsSessoes, projeto?.raiz ?? null), [todasAsSessoes, projeto?.raiz]);
   const [sessaoEscolhida, setSessaoEscolhida] = useState<string | null>(null);
   const conflitos = useConflitos(repoPath);
 
@@ -106,11 +103,7 @@ export function App() {
     [syncedStories, cartoesDoQuadro, selectedStoryCode]
   );
 
-  const selectedStoryTelemetry = useMemo(() => {
-    if (!liveSnapshot?.stories_telemetry || !selectedStory) return null;
-    const id = selectedStory.code.split(" ")[0];
-    return liveSnapshot.stories_telemetry.find((t) => t.story_id === id) || null;
-  }, [liveSnapshot, selectedStory]);
+  const { montarContexto, executarLeitura } = useContextoDoAgente(repoPath, doesNotList, selectedStory);
 
   const rotulo = MODO_DEMONSTRACAO && !liveSnapshot ? "Onda 30" : rotuloDaOnda(liveSnapshot);
   const pautaDaLigacao = useMemo(
@@ -149,32 +142,28 @@ export function App() {
     handleSelectStoryCard(cartao.code);
   }
 
-  // A visão e o "para quem" do contexto do agente vêm do documento de produto da pasta lida.
-  async function contextoDaPasta() {
-    const { visao, paraQuem } = contextoDoProduto((await lerDocumentosDoProjeto(repoPath)).produto);
-    return {
-      visao: visao || "A pasta lida não tem a seção Visão no documento de produto.",
-      paraQuem: (paraQuem || "não declarado no documento de produto").replace(/"/g, "'"),
-    };
+  async function abrirProjeto(recente?: string) {
+    if (await abrir(recente)) setJanela("diagnostico");
   }
 
-  async function montarContexto(): Promise<string> {
-    const { visao, paraQuem } = await contextoDaPasta();
-    return buildContextXmlLocal(visao, paraQuem, "", doesNotList, gherkinDaHistoria(selectedStory));
+  /** Deixa o texto no terminal, sem executar, para a pessoa conferir e enviar. */
+  function colarNoTerminal(texto: string) {
+    setBottomMode("terminal");
+    setBottomOpen(true);
+    terminalRef.current?.colar(texto);
   }
 
-  async function executarLeitura(comando: string) {
-    const { visao, paraQuem } = await contextoDaPasta();
-    return executeTerminalCommand(comando, cliEngine, visao, paraQuem, "", doesNotList, gherkinDaHistoria(selectedStory), repoPath);
+  /** O pedido do diagnóstico vai para um arquivo, e o terminal recebe o comando que o lê. */
+  async function montarComOClaude(pedido: string) {
+    setJanela(null);
+    colarNoTerminal(`claude "$(cat '${await gravarContextoDoAgente(pedido)}')"`);
   }
 
   const dirtyCount = dirtyFilesList.length;
   const activeStep = liveSnapshot?.active_workflow_step || (MODO_DEMONSTRACAO ? "30.4-2-construcao" : "");
   const completedStepsList = liveSnapshot?.completed_workflow_steps || [];
-  const folderGroups = liveSnapshot?.folder_groups || [];
   const worktreeAtual = worktrees.find((w) => w.path === (liveSnapshot?.worktree_path || repoPath));
-  const nomeDaPasta =
-    worktreeAtual?.name || liveSnapshot?.worktree_path.split("/").pop() || repoPath?.split("/").pop() || "";
+  const nomeDaPasta = worktreeAtual?.name || liveSnapshot?.worktree_path.split("/").pop() || repoPath?.split("/").pop() || "";
   const sessoesNaPasta = sessoesDaPasta(sessoes, repoPath);
   const ondaAoLado = MODO_DEMONSTRACAO ? null : ondaNoutraPasta(worktrees, repoPath);
 
@@ -194,6 +183,28 @@ export function App() {
     </div>
   );
 
+  const janelas = (
+    <JanelasDoProjeto
+      janela={janela}
+      onFechar={() => setJanela(null)}
+      projeto={projeto}
+      repoPath={repoPath}
+      worktrees={worktrees}
+      onMontarComOClaude={(pedido) => void montarComOClaude(pedido)}
+    />
+  );
+
+  if (!MODO_DEMONSTRACAO && !projeto) {
+    // Até ler os projetos guardados, a tela fica vazia em vez de piscar as boas-vindas.
+    if (!projetosLidos) return <div className="h-screen w-screen bg-fundo" />;
+    return (
+      <>
+        <BoasVindas recentes={recentes} erro={erro} onAbrir={(r) => void abrirProjeto(r)} onComoUsar={() => setJanela("como-usar")} />
+        {janelas}
+      </>
+    );
+  }
+
   return (
     <div
       className={`h-screen w-screen overflow-hidden flex flex-col bg-fundo text-zinc-200 font-sans antialiased ${
@@ -202,10 +213,26 @@ export function App() {
     >
       <BarraDoTopo
         particoes={particoes}
-        worktrees={worktrees}
-        repoPath={repoPath}
+        menuDoProjeto={
+          projeto && (
+            <MenuDoProjeto
+              projeto={projeto}
+              recentes={recentes}
+              worktrees={worktrees}
+              sessoes={sessoes}
+              repoPath={repoPath}
+              onTrocarPasta={(caminho) => {
+                setRepoPath(caminho);
+                setSessaoEscolhida(null);
+                setSelectedStoryCode("");
+              }}
+              onAbrir={(r) => void abrirProjeto(r)}
+              onDiagnostico={() => setJanela("diagnostico")}
+              onComoUsar={() => setJanela("como-usar")}
+            />
+          )
+        }
         setRepoPath={setRepoPath}
-        setSessaoEscolhida={setSessaoEscolhida}
         setSelectedStoryCode={setSelectedStoryCode}
         sessoes={sessoes}
         onEscolherSessao={escolherSessao}
@@ -268,30 +295,17 @@ export function App() {
             {centerMode === "codigo" && (
               <div className="flex-1 flex min-h-0">
                 {particoes.leftOpen && (
-                  <>
-                    <LateralDaPasta
-                      leftWidth={particoes.leftWidth}
-                      nomeDaPasta={nomeDaPasta}
-                      refreshLiveWorktree={refreshLiveWorktree}
-                      dirtyCount={dirtyCount}
-                      dirtyFilesList={dirtyFilesList}
-                      inspectedFilePath={inspectedFilePath}
-                      handleOpenFile={handleOpenFile}
-                      rotulo={rotulo}
-                      folderGroups={folderGroups}
-                      docs={docs}
-                    />
-
-                    {/* DIVISÓRIA ARRASTÁVEL ESQUERDA */}
-                    <div
-                      onMouseDown={() => setDraggingDivider("left")}
-                      onDoubleClick={() => particoes.setLeftWidth(232)}
-                      title="Arraste para redimensionar a coluna esquerda (Duplo-clique para resetar)"
-                      className={`w-1 cursor-col-resize shrink-0 transition-colors ${
-                        draggingDivider === "left" ? "bg-indigo-500" : "bg-elevado hover:bg-indigo-500/60"
-                      }`}
-                    />
-                  </>
+                  <LateralDaPasta
+                    particoes={particoes}
+                    nomeDaPasta={nomeDaPasta}
+                    refreshLiveWorktree={refreshLiveWorktree}
+                    dirtyFilesList={dirtyFilesList}
+                    inspectedFilePath={inspectedFilePath}
+                    handleOpenFile={handleOpenFile}
+                    rotulo={rotulo}
+                    folderGroups={liveSnapshot?.folder_groups ?? []}
+                    docs={docs}
+                  />
                 )}
                 {visor}
               </div>
@@ -302,11 +316,7 @@ export function App() {
                 <VoiceRequirementsCall
                   pauta={pautaDaLigacao}
                   rotuloDaOnda={rotulo}
-                  onEnviarDecisoes={(markdown) => {
-                    setBottomMode("terminal");
-                    setBottomOpen(true);
-                    terminalRef.current?.colar(markdown);
-                  }}
+                  onEnviarDecisoes={colarNoTerminal}
                   onOpenStoryInKanban={(storyCode) => {
                     handleSelectStoryCard(storyCode);
                     setCenterMode("kanban");
@@ -338,7 +348,6 @@ export function App() {
               inspetor={
                 <InspetorDaHistoria
                   selectedStory={selectedStory}
-                  selectedStoryTelemetry={selectedStoryTelemetry}
                   completedStepsList={completedStepsList}
                   liveSnapshot={liveSnapshot}
                   inspectedFilePath={inspectedFilePath}
@@ -352,13 +361,12 @@ export function App() {
         {/* A gaveta de baixo (terminal integrado, leitura rápida e pasta). Fica montada mesmo
             escondida, para o terminal não morrer ao fechar. */}
         {bottomOpen && (
-          <div
-            onMouseDown={() => setDraggingDivider("bottom")}
-            onDoubleClick={() => particoes.setBottomHeight(220)}
-            title="Arraste para ajustar a altura do painel inferior"
-            className={`h-1 cursor-row-resize shrink-0 transition-colors ${
-              draggingDivider === "bottom" ? "bg-indigo-500" : "bg-elevado hover:bg-indigo-500/60"
-            }`}
+          <Divisoria
+            deitada
+            arrastando={draggingDivider === "bottom"}
+            onArrastar={() => setDraggingDivider("bottom")}
+            onPadrao={() => particoes.setBottomHeight(220)}
+            titulo="Arraste para mudar a altura do terminal (duplo clique volta ao padrão)"
           />
         )}
         <GavetaInferior
@@ -384,6 +392,7 @@ export function App() {
           setCommandPaletteOpen={particoes.setCommandPaletteOpen}
         />
       )}
+      {janelas}
     </div>
   );
 }

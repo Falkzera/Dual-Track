@@ -51,8 +51,8 @@ export function QuadroKanban({
         <AvisoDeConflito conflitos={conflitos} />
         {syncedStories.length === 0 && (
           <div className="mb-3 p-3 rounded-md border border-borda bg-painel text-xs text-zinc-400">
-            Nenhuma onda nas worktrees deste projeto (o diário em coverage/onda-*) e nenhuma fila no mapa (os itens
-            &quot;- **Onda N · título** (agora): Cxx título&quot; da seção As ondas por tema).{" "}
+            Nenhuma história andando nem na fila. Quando o projeto ainda não tem o mapa de histórias com as ondas, o
+            diagnóstico, no menu do projeto, monta com o Claude.{" "}
             {sessoesNaPasta.length > 0 && (
               <button type="button" onClick={() => setCenterMode("sessoes")} className="text-indigo-300 hover:underline cursor-pointer">
                 Veja o que a sessão do Claude está fazendo nesta pasta.

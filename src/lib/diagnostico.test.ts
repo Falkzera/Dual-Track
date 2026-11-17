@@ -1,0 +1,29 @@
+import { describe, expect, it } from "vitest";
+import { diagnosticar, pedidoDoDiagnostico } from "./diagnostico";
+
+const mapa = {
+  arquivo: "docs/mapa-de-historias.md",
+  texto: "# Mapa\n\n## O story map\n\n| | Jogar |\n|---|---|\n| **Onda 0** | C01 tabuleiro |\n\n### H0.1 · O tabuleiro (C01)\n\n```gherkin\nCenário: abre\n```\n",
+};
+
+describe("o diagnóstico do projeto aberto", () => {
+  it("dado uma pasta fora do git e sem documentos, então tudo falta e o pedido lista as faltas sem o git", () => {
+    const itens = diagnosticar({ nome: "app", worktrees: 0, branch: "", temClaudeMd: false, produto: null, mapa: null });
+    expect(itens.every((i) => !i.ok)).toBe(true);
+    expect(itens.map((i) => i.id)).toEqual(expect.arrayContaining(["git", "claude", "produto", "mapa", "frame-01", "frame-07", "cenarios"]));
+    const pedido = pedidoDoDiagnostico("app", itens);
+    expect(pedido).toContain("- CLAUDE.md na raiz");
+    expect(pedido).toContain("- Mapa de histórias: Falta o docs/mapa-de-historias.md");
+    expect(pedido).not.toContain("- Repositório git");
+    expect(pedido).toContain("nunca código");
+  });
+
+  it("dado um mapa com o story map e cenários, então esses itens passam e o resto continua faltando", () => {
+    const itens = diagnosticar({ nome: "app", worktrees: 2, branch: "main", temClaudeMd: true, produto: null, mapa });
+    const ok = (id: string) => itens.find((i) => i.id === id)?.ok;
+    expect([ok("git"), ok("claude"), ok("mapa"), ok("frame-07"), ok("cenarios")]).toEqual([true, true, true, true, true]);
+    expect([ok("produto"), ok("frame-01")]).toEqual([false, false]);
+    expect(itens.find((i) => i.id === "git")?.detalhe).toBe("2 worktrees, na branch main");
+    expect(itens.find((i) => i.id === "cenarios")?.detalhe).toBe("1 bloco de cenários no mapa");
+  });
+});
