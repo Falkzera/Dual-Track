@@ -23,6 +23,15 @@ export async function gravarMarkdown(relativo: string, conteudo: string, repoPat
   await invoke("write_markdown_command", { relativePath: relativo, content: conteudo, repoPath });
 }
 
+/** Grava o texto novo só se o arquivo no disco ainda é o que a tela leu (um agente pode ter
+ *  mudado no meio). Devolve false sem gravar quando mudou. */
+export async function gravarSeNaoMudou(lido: Doc, novo: string, repoPath: string | null): Promise<boolean> {
+  const noDisco = await lerMarkdown(lido.arquivo, repoPath);
+  if (noDisco?.texto !== lido.texto) return false;
+  await gravarMarkdown(lido.arquivo, novo, repoPath);
+  return true;
+}
+
 /** O documento de produto, o mapa e os ADRs da pasta. O que não existe volta como null. */
 export async function lerDocumentosDoProjeto(
   repoPath: string | null

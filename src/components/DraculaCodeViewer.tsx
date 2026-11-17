@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Check, Copy, Palette, Radio } from "lucide-react";
 import { CodeViewMode } from "../services/tauriBridge";
 import { tomDaLinha } from "../lib/diff";
@@ -360,6 +360,8 @@ interface DraculaCodeViewerProps {
   autoFollowAgent?: boolean;
   onToggleAutoFollow?: () => void;
   fillHeight?: boolean;
+  /** A linha (a partir de 1) que fica à vista e marcada, como a de uma referência aberta. */
+  linhaMarcada?: number;
 }
 
 export function DraculaCodeViewer({
@@ -372,6 +374,7 @@ export function DraculaCodeViewer({
   autoFollowAgent = false,
   onToggleAutoFollow,
   fillHeight = false,
+  linhaMarcada,
 }: DraculaCodeViewerProps) {
   const [variant, setVariant] = useState<DraculaVariantId>(() => {
     const saved = localStorage.getItem("dt-dracula-variant") as DraculaVariantId;
@@ -381,6 +384,11 @@ export function DraculaCodeViewer({
 
   const palette = DRACULA_THEMES[variant];
   const lines = (code || "").split("\n");
+  const marcada = useRef<HTMLTableRowElement | null>(null);
+  // A linha marcada vai para o meio da tela quando o arquivo termina de carregar.
+  useEffect(() => {
+    marcada.current?.scrollIntoView({ block: "center" });
+  }, [linhaMarcada, filePath, lines.length]);
 
   function handleChangeVariant(v: DraculaVariantId) {
     setVariant(v);
@@ -547,7 +555,9 @@ export function DraculaCodeViewer({
             {lines.map((line, idx) => {
               const tom = tomDaLinha(line, viewMode, filePath.startsWith("commit:"));
               const rowBg =
-                tom === "add"
+                idx + 1 === linhaMarcada
+                  ? "rgba(129, 140, 248, 0.22)"
+                  : tom === "add"
                   ? "rgba(80, 250, 123, 0.11)"
                   : tom === "del"
                     ? "rgba(255, 85, 85, 0.13)"
@@ -556,6 +566,7 @@ export function DraculaCodeViewer({
               return (
                 <tr
                   key={idx}
+                  ref={idx + 1 === linhaMarcada ? marcada : undefined}
                   className="hover:bg-white/[0.03]"
                   style={{ backgroundColor: rowBg }}
                 >

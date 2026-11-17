@@ -1,22 +1,24 @@
-// A edição de um cartão do mapa: o que é, a atividade, a onda, o esforço, os dois valores e a
-// confiança (que é a cor do cartão). Mostra a conta da onda depois da mudança e grava no mapa
-// só as linhas que mudam, conferindo antes que o arquivo não mudou desde a leitura.
+// A edição de um cartão do mapa, ou um cartão novo quando não vem cartão: o que é, a atividade,
+// a onda, o esforço, os dois valores e a confiança (que é a cor do cartão). Mostra a conta da
+// onda depois da mudança e grava no mapa só as linhas que mudam, conferindo antes que o arquivo
+// não mudou desde a leitura.
 
 import { useMemo, useState, type ReactNode } from "react";
 import type { CartaoRevisado, Doc } from "../../lib/requisitos/quadro";
 import { revisaoDoMapa } from "../../lib/requisitos/quadro";
-import { confiancaEmPartes, contaDaOnda, editarCartao, type Edicao } from "../../lib/requisitos/cartao";
-import { gravarMarkdown, lerMarkdown } from "../../services/documentos";
+import { confiancaEmPartes, contaDaOnda, criarCartao, editarCartao, type Edicao } from "../../lib/requisitos/cartao";
+import { gravarSeNaoMudou } from "../../services/documentos";
 import { COR_DO_POSTIT } from "./nos";
 
 interface Props {
-  cartao: CartaoRevisado;
+  /** Sem cartão, o formulário cria um novo. */
+  cartao?: CartaoRevisado;
   mapa: Doc;
   repoPath: string | null;
   atividades: string[];
   ondas: string[];
   onCancelar: () => void;
-  onSalvo: () => void;
+  onSalvo: (codigo: string) => void;
 }
 
 const CORES = [
@@ -57,37 +59,39 @@ function Campo({ rotulo, children }: { rotulo: string; children: ReactNode }) {
 const entrada = "w-full rounded-md border border-borda bg-fundo px-2.5 py-1.5 text-xs text-zinc-100 focus:outline-none focus:border-indigo-500";
 
 export function EdicaoDoCartao({ cartao, mapa, repoPath, atividades, ondas, onCancelar, onSalvo }: Props) {
-  const partes = confiancaEmPartes(cartao.confianca);
+  const partes = confiancaEmPartes(cartao?.confianca ?? "verde");
   const [cor, setCor] = useState<string>(partes.cor);
   const [nota, setNota] = useState(partes.nota);
   const [campos, setCampos] = useState({
-    oQueE: cartao.oQueE,
-    atividade: cartao.atividade,
-    onda: cartao.onda,
-    esforco: cartao.esforco,
-    valor: cartao.valor,
-    amor: cartao.amor,
+    oQueE: cartao?.oQueE ?? "",
+    atividade: cartao?.atividade ?? atividades[0] ?? "",
+    onda: cartao?.onda ?? "",
+    esforco: cartao?.esforco ?? "E",
+    valor: cartao?.valor ?? "$",
+    amor: cartao?.amor ?? "♥",
+    origem: "",
   });
   const [gravando, setGravando] = useState(false);
   const [erro, setErro] = useState("");
   const mudar = (parte: Partial<typeof campos>) => setCampos((c) => ({ ...c, ...parte }));
 
-  const edicao: Edicao = { ...campos, confianca: nota.trim() ? `${cor}, ${nota.trim()}` : cor };
-  const previa = useMemo(() => editarCartao(mapa.texto, cartao.codigo, edicao), [mapa.texto, cartao.codigo, JSON.stringify(edicao)]); // eslint-disable-line react-hooks/exhaustive-deps
+  const edicao: Edicao & { origem: string } = { ...campos, confianca: nota.trim() ? `${cor}, ${nota.trim()}` : cor };
+  const previa = useMemo(
+    () => (cartao ? { ...editarCartao(mapa.texto, cartao.codigo, edicao), codigo: cartao.codigo } : criarCartao(mapa.texto, edicao)),
+    [mapa.texto, cartao, JSON.stringify(edicao)] // eslint-disable-line react-hooks/exhaustive-deps
+  );
   const conta = useMemo(() => contaDaOnda([...revisaoDoMapa({ arquivo: "", texto: previa.texto }).values()], edicao.onda), [previa.texto, edicao.onda]);
-  const mudou = previa.texto !== mapa.texto;
+  const mudou = previa.texto !== mapa.texto && (cartao !== undefined || Boolean(campos.oQueE.trim() && campos.onda.trim()));
 
   async function salvar() {
     setGravando(true);
     setErro("");
     try {
-      const noDisco = await lerMarkdown(mapa.arquivo, repoPath);
-      if (noDisco?.texto !== mapa.texto) {
+      if (!(await gravarSeNaoMudou(mapa, previa.texto, repoPath))) {
         setErro("O mapa mudou no disco desde a leitura, talvez por um agente. Em alguns segundos a tela relê o arquivo, e aí é só salvar de novo.");
         return;
       }
-      await gravarMarkdown(mapa.arquivo, previa.texto, repoPath);
-      onSalvo();
+      onSalvo(previa.codigo);
     } catch (e) {
       setErro(String(e));
     } finally {
@@ -98,13 +102,26 @@ export function EdicaoDoCartao({ cartao, mapa, repoPath, atividades, ondas, onCa
   return (
     <div className="space-y-4">
       <Campo rotulo="O que é">
-        <textarea rows={3} value={campos.oQueE} onChange={(e) => mudar({ oQueE: e.target.value })} className={`${entrada} resize-y leading-relaxed`} />
+        <textarea
+          rows={3}
+          autoFocus={!cartao}
+          value={campos.oQueE}
+          onChange={(e) => mudar({ oQueE: e.target.value })}
+          placeholder={cartao ? undefined : "O nome curto e um ponto, depois o que ele faz. Ex.: Atalho para abrir a pasta. Um botão no topo"}
+          className={`${entrada} resize-y leading-relaxed`}
+        />
       </Campo>
+
+      {!cartao && (
+        <Campo rotulo="De onde vem (as oportunidades e as falas)">
+          <input value={campos.origem} onChange={(e) => mudar({ origem: e.target.value })} placeholder="Ex.: O1, F10" className={entrada} />
+        </Campo>
+      )}
 
       <div className="grid grid-cols-2 gap-3">
         <Campo rotulo="Atividade">
           <select value={campos.atividade} onChange={(e) => mudar({ atividade: e.target.value })} className={entrada}>
-            {[...new Set([cartao.atividade, ...atividades])].map((a) => (
+            {[...new Set([...(cartao ? [cartao.atividade] : []), ...atividades])].map((a) => (
               <option key={a} value={a} style={{ backgroundColor: "var(--painel)" }}>
                 {a}
               </option>
@@ -155,7 +172,7 @@ export function EdicaoDoCartao({ cartao, mapa, repoPath, atividades, ondas, onCa
 
       <div className={`rounded-md px-3 py-2 text-[11px] leading-relaxed ${conta.problemas.length ? "bg-amber-500/10 text-amber-300" : "bg-elevado text-zinc-400"}`}>
         Onda {edicao.onda || "?"} com a mudança: {conta.cartoes.join(", ") || "nenhum cartão"} · esforço {conta.esforco} · {conta.valor} $ ·{" "}
-        {conta.amor} ♥.{" "}
+        {conta.amor} ♥ · {conta.confianca || "sem cartões"}.{" "}
         {conta.problemas.length
           ? `Fora das regras do sequenciador: ${conta.problemas.join("; ")}. Dá para salvar assim mesmo.`
           : "Dentro das regras do sequenciador."}
@@ -169,7 +186,9 @@ export function EdicaoDoCartao({ cartao, mapa, repoPath, atividades, ondas, onCa
       {erro && <p className="text-[11px] text-red-300">{erro}</p>}
 
       <div className="flex items-center gap-2">
-        <span className="text-[10px] text-zinc-500 truncate">Grava em {mapa.arquivo}: a linha do cartão, o story map e a soma das ondas.</span>
+        <span className="text-[10px] text-zinc-500 truncate">
+          Grava em {mapa.arquivo}: {cartao ? "a linha do cartão" : `a linha do ${previa.codigo}`}, o story map e a conta da onda.
+        </span>
         <button type="button" onClick={onCancelar} className="ml-auto px-3 py-1.5 rounded-md text-xs text-zinc-400 hover:bg-elevado cursor-pointer">
           Cancelar
         </button>
@@ -179,7 +198,7 @@ export function EdicaoDoCartao({ cartao, mapa, repoPath, atividades, ondas, onCa
           onClick={() => void salvar()}
           className="px-3 py-1.5 rounded-md text-xs font-medium bg-indigo-600 text-white disabled:opacity-40 cursor-pointer disabled:cursor-default"
         >
-          {gravando ? "Gravando..." : "Salvar no mapa"}
+          {gravando ? "Gravando..." : cartao ? "Salvar no mapa" : "Criar no mapa"}
         </button>
       </div>
     </div>

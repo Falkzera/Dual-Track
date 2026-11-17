@@ -103,3 +103,21 @@ describe("as referências de um texto", () => {
     ]);
   });
 });
+
+// Onda 8 do mapa de histórias do Dual-Track: os cenários da H8.1. A aba Código abre o arquivo e
+// a linha que a definição traz; a tela só oferece abrir o que foi achado.
+describe("H8.1 · abrir o documento na linha da referência", () => {
+  const indice = indiceDeReferencias([PRODUTO, MAPA, ADR]);
+
+  it("a referência abre o documento na linha do trecho", () => {
+    expect(acharReferencia(indice, "F19").map(({ arquivo, linha }) => ({ arquivo, linha }))).toEqual([{ arquivo: "docs/produto.md", linha: 12 }]);
+  });
+
+  it("a referência de um ADR abre o arquivo do ADR", () => {
+    expect(acharReferencia(indice, "ADR-0002").map(({ arquivo, linha }) => ({ arquivo, linha }))).toEqual([{ arquivo: "docs/adr/0002-stack.md", linha: 1 }]);
+  });
+
+  it("a referência que não se acha não abre nada", () => {
+    expect(acharReferencia(indice, "X99")).toEqual([]);
+  });
+});

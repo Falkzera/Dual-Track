@@ -1,14 +1,15 @@
 // O cartão do story map aberto: o que ele é por inteiro, de onde vem (com as referências
 // clicáveis), a onda, as histórias com os cenários e onde ele é citado fora do escopo. O botão
-// Editar troca a leitura pelo formulário, que grava no mapa.
+// Editar troca a leitura pelo formulário, que grava no mapa, e Apagar pede confirmação antes.
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Pencil, X } from "lucide-react";
+import { Pencil, Trash2, X } from "lucide-react";
 import type { Doc } from "../../lib/requisitos/quadro";
 import { detalheDoCartao } from "../../lib/requisitos/cartao";
 import type { Indice } from "../../lib/requisitos/referencias";
 import { TextoComReferencias } from "./Referencias";
 import { EdicaoDoCartao } from "./EdicaoDoCartao";
+import { ApagarCartao } from "./ApagarCartao";
 import { COR_DO_POSTIT } from "./nos";
 
 interface Props {
@@ -34,6 +35,7 @@ function Bloco({ titulo, children }: { titulo: string; children: ReactNode }) {
 export function DetalheDoCartao({ codigo, mapa, indice, repoPath, atividades, ondas, onFechar, onSalvo }: Props) {
   const detalhe = useMemo(() => detalheDoCartao(mapa, codigo), [mapa, codigo]);
   const [editando, setEditando] = useState(false);
+  const [apagando, setApagando] = useState(false);
 
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === "Escape" && onFechar();
@@ -62,14 +64,24 @@ export function DetalheDoCartao({ codigo, mapa, indice, repoPath, atividades, on
               {onda?.estado && <span className="rounded bg-elevado px-1.5 py-0.5">{onda.estado}</span>}
               <div className="ml-auto flex items-center gap-1">
                 {!editando && (
-                  <button
-                    type="button"
-                    onClick={() => setEditando(true)}
-                    className="flex items-center gap-1 rounded-md px-2 py-1 text-[11px] text-zinc-400 hover:bg-elevado hover:text-zinc-100 cursor-pointer"
-                  >
-                    <Pencil className="w-3 h-3" />
-                    Editar
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setApagando(true)}
+                      title="Apagar o cartão do mapa"
+                      className="p-1 rounded-md text-zinc-500 hover:bg-elevado hover:text-red-300 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditando(true)}
+                      className="flex items-center gap-1 rounded-md px-2 py-1 text-[11px] text-zinc-400 hover:bg-elevado hover:text-zinc-100 cursor-pointer"
+                    >
+                      <Pencil className="w-3 h-3" />
+                      Editar
+                    </button>
+                  </>
                 )}
                 <button type="button" onClick={onFechar} title="Fechar (Esc)" className="p-1 rounded text-zinc-500 hover:text-zinc-200 hover:bg-elevado cursor-pointer">
                   <X className="w-4 h-4" />
@@ -94,6 +106,18 @@ export function DetalheDoCartao({ codigo, mapa, indice, repoPath, atividades, on
             />
           ) : (
             <>
+              {apagando && (
+                <ApagarCartao
+                  codigo={cartao.codigo}
+                  mapa={mapa}
+                  repoPath={repoPath}
+                  onCancelar={() => setApagando(false)}
+                  onApagado={() => {
+                    onSalvo();
+                    onFechar();
+                  }}
+                />
+              )}
               <p className="text-[13px] text-zinc-200 leading-relaxed select-text">{cartao.oQueE}</p>
 
               <div className="flex flex-wrap items-center gap-2 text-[11px]">

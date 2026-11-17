@@ -27,7 +27,7 @@ const PASSOS = [
     titulo: "Os requisitos",
     texto: [
       "O Diamante mostra em que fase cada parte do discovery está. O Quadro mostra a oficina (matriz CSD, falas, persona, oportunidades e premissas) e o Story map mostra as atividades de quem usa, com uma onda por linha.",
-      "Clique num cartão do story map para ver o que ele é, de onde veio e as histórias com os cenários, e para mudar o esforço, os valores, a confiança e a onda. Clique numa fonte, como F1b ou O3, para ver o trecho do documento de onde ela saiu.",
+      "Clique num cartão do story map para ver o que ele é, de onde veio e as histórias com os cenários, e para mudar o esforço, os valores, a confiança e a onda, ou apagar. Novo cartão cria um. Clique numa fonte, como F1b ou O3, para ver o trecho de onde ela saiu, e no arquivo:linha para abrir o documento ali.",
     ],
   },
   {
@@ -50,7 +50,7 @@ const PASSOS = [
     icone: ShieldCheck,
     titulo: "O que o painel faz e não faz",
     texto: [
-      "O painel lê o projeto e não muda código. Ele só grava o mapa de histórias quando você salva uma edição na tela.",
+      "O painel lê o projeto e não muda código. Ele só grava o mapa de histórias quando você salva, cria ou apaga um cartão na tela, e só se o arquivo não mudou desde a leitura.",
       "O que ele não sabe aparece como pendente ou desconhecido, nunca como pronto. A história só fica feita quando o mapa e o git dizem.",
     ],
   },

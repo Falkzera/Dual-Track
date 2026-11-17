@@ -72,7 +72,7 @@ Quem trabalha com várias sessões do Claude ao mesmo tempo, em projetos e workt
 
 **S.6 · Várias abas de terminal.** Uma por sessão ou worktree, para orquestrar as sessões dentro do app (é a A.3).
 
-**Estado em 2026-11-17, à tarde:** o painel passou a acompanhar o projeto aberto, como no VS Code (abrir pasta, recentes e as worktrees, branches e sessões dele), com o diagnóstico do que falta e o pedido para o Claude montar no terminal, o tutorial e o cartão do story map detalhado e editável, com as fontes clicáveis. Faltam abrir o arquivo na linha da fonte, criar e apagar cartão e recalcular a confiança na tabela das ondas.
+**Estado em 2026-11-17, à tarde:** o painel passou a acompanhar o projeto aberto, como no VS Code (abrir pasta, recentes e as worktrees, branches e sessões dele), com o diagnóstico do que falta e o pedido para o Claude montar no terminal, o tutorial e o cartão do story map detalhado e editável, com as fontes clicáveis. Abrir o arquivo na linha da fonte, criar e apagar cartão e refazer a confiança na tabela das ondas entraram em seguida, como a onda 8 do mapa.
 
 **Estado em 2026-11-17:** a S.2 entrou como cartões na aba Sessões, com a árvore dos subagentes e dos agentes de workflow (o pai de um subagente lançado por outro ainda não é procurado, e ele fica pendurado no principal). Da S.3 entrou o agrupamento por projeto em grade com rolagem, sem o canvas. Da S.4 entrou o tema claro, na engrenagem de ajustes. Nome, cor e grupo por sessão continuam abertos.
 

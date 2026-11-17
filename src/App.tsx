@@ -62,15 +62,11 @@ export function App() {
   // "Seguir" ligado, troca para o arquivo que o agente mexeu por último.
   const [inspectedFilePath, setInspectedFilePath] = useState<string>("docs/02-mapa-de-historias.md");
   const [codeViewMode, setCodeViewMode] = useState<CodeViewMode>("code");
+  const [marca, setMarca] = useState<{ arquivo: string; linha?: number }>();
   const [autoFollowAgent, setAutoFollowAgent] = useState<boolean>(true);
   const [selectedStoryCode, setSelectedStoryCode] = useState<string>("");
 
-  const { liveSnapshot, refreshLiveWorktree } = useFotoDaWorktree(
-    repoPath,
-    autoFollowAgent,
-    setInspectedFilePath,
-    setSelectedStoryCode
-  );
+  const { liveSnapshot, refreshLiveWorktree } = useFotoDaWorktree(repoPath, autoFollowAgent, setInspectedFilePath, setSelectedStoryCode);
   const inspectedFileContent = useConteudoDoArquivo(inspectedFilePath, codeViewMode, repoPath);
 
   // Se o centro for "codigo", o painel direito NUNCA mostra "codigo_split" (evita 2 terminais/editores abertos!)
@@ -88,10 +84,7 @@ export function App() {
   // Os cartões vêm da onda que a worktree está rodando (mapa + diário + git). As quatro
   // histórias fixas da Onda 30 só aparecem no modo navegador, como demonstração.
   const cartoesAoVivo = useMemo(() => cartoesDaFoto(liveSnapshot), [liveSnapshot]);
-  const syncedStories = useMemo<UserStoryCard[]>(
-    () => cartoesAoVivo ?? (MODO_DEMONSTRACAO ? INITIAL_STORIES : []),
-    [cartoesAoVivo]
-  );
+  const syncedStories = useMemo<UserStoryCard[]>(() => cartoesAoVivo ?? (MODO_DEMONSTRACAO ? INITIAL_STORIES : []), [cartoesAoVivo]);
 
   // O Kanban é do projeto inteiro (todas as worktrees e a fila do mapa); no modo navegador,
   // as histórias de exemplo.
@@ -116,11 +109,13 @@ export function App() {
     [liveSnapshot]
   );
 
-  // Ao clicar em um arquivo: se o centro for Kanban, abre no split lateral direito; se preferir tela cheia, basta ir em "Código"
-  function handleOpenFile(filePath: string, forceCenter = false) {
+  // Ao clicar em um arquivo: se o centro for Kanban, abre no split lateral direito; se preferir
+  // tela cheia, basta ir em "Código". Com a linha (a de uma referência), abre o arquivo inteiro nela.
+  function handleOpenFile(filePath: string, forceCenter = false, linha?: number) {
     setAutoFollowAgent(false);
     setInspectedFilePath(filePath);
-    if (filePath.startsWith("commit:") || codeViewMode === "diary") setCodeViewMode("code");
+    setMarca({ arquivo: filePath, linha });
+    if (linha || filePath.startsWith("commit:") || codeViewMode === "diary") setCodeViewMode("code");
 
     if (forceCenter || centerMode === "codigo") {
       setCenterMode("codigo");
@@ -179,6 +174,7 @@ export function App() {
         onChangeViewMode={(m) => setCodeViewMode(m)}
         autoFollowAgent={autoFollowAgent}
         onToggleAutoFollow={() => setAutoFollowAgent((v) => !v)}
+        linhaMarcada={marca?.arquivo === inspectedFilePath ? marca.linha : undefined}
       />
     </div>
   );
@@ -326,7 +322,12 @@ export function App() {
             )}
 
             {(centerMode === "diamante" || centerMode === "quadro" || centerMode === "storymap") && (
-              <VisaoDeRequisitos modo={centerMode} repoPath={repoPath} setCenterMode={setCenterMode} />
+              <VisaoDeRequisitos
+                modo={centerMode}
+                repoPath={repoPath}
+                setCenterMode={setCenterMode}
+                onAbrirNoDocumento={(arquivo, linha) => handleOpenFile(arquivo, true, linha)}
+              />
             )}
           </main>
 

@@ -4,6 +4,7 @@
 // usa (♥), com a cor da confiança, e abre o detalhe no clique. Rola para o lado quando as
 // atividades não cabem.
 
+import { Plus } from "lucide-react";
 import type { CartaoRevisado, StoryMap } from "../../lib/requisitos/quadro";
 import { COR_DO_POSTIT } from "./nos";
 
@@ -12,6 +13,7 @@ interface Props {
   revisao: Map<string, CartaoRevisado>;
   arquivo: string | null;
   onAbrirCartao: (codigo: string) => void;
+  onNovoCartao?: () => void;
 }
 
 const CONFIANCA = [
@@ -46,7 +48,7 @@ function Cartao({ texto, revisado, onAbrir }: { texto: string; revisado: CartaoR
   );
 }
 
-export function StoryMapEmGrade({ storyMap, revisao, arquivo, onAbrirCartao }: Props) {
+export function StoryMapEmGrade({ storyMap, revisao, arquivo, onAbrirCartao, onNovoCartao }: Props) {
   if (!storyMap) {
     return (
       <div className="flex-1 p-6 text-xs text-zinc-400">
@@ -60,8 +62,22 @@ export function StoryMapEmGrade({ storyMap, revisao, arquivo, onAbrirCartao }: P
   return (
     <div className="flex-1 min-h-0 flex flex-col">
       <div className="px-4 pt-3 pb-2 border-b border-borda text-[11px] text-zinc-400 leading-relaxed">
-        As atividades de quem usa em cima, da esquerda para a direita, e uma onda por linha
-        {arquivo && <span className="text-zinc-600"> · {arquivo}</span>}
+        <div className="flex items-center gap-2">
+          <span>
+            As atividades de quem usa em cima, da esquerda para a direita, e uma onda por linha
+            {arquivo && <span className="text-zinc-600"> · {arquivo}</span>}
+          </span>
+          {onNovoCartao && (
+            <button
+              type="button"
+              onClick={onNovoCartao}
+              className="ml-auto shrink-0 flex items-center gap-1 rounded-md border border-borda px-2 py-1 text-[11px] text-zinc-300 hover:bg-elevado cursor-pointer"
+            >
+              <Plus className="w-3 h-3" />
+              Novo cartão
+            </button>
+          )}
+        </div>
         {revisao.size > 0 && (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
             <span>

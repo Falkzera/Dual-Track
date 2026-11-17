@@ -1,7 +1,8 @@
 // A visão de requisitos: o Diamante, o Quadro e o Story map, todos lidos do documento de
 // produto, do mapa de histórias e dos ADRs da pasta. Fica montada enquanto se troca entre as
 // três abas, para o quadro guardar o frame em foco e a leitura não recomeçar. As referências
-// (F1b, O3, ADR-0002) se resolvem por um índice só, e o cartão aberto no story map vem daqui.
+// (F1b, O3, ADR-0002) se resolvem por um índice só e abrem o documento na linha pela tela de
+// fora. O cartão aberto no story map e o cartão novo vêm daqui.
 
 import { useMemo, useState } from "react";
 import { montarQuadro, revisaoDoMapa, storyMapDoMapa } from "../../lib/requisitos/quadro";
@@ -12,18 +13,30 @@ import { Diamante } from "./Diamante";
 import { QuadroDeRequisitos, type Foco } from "./QuadroDeRequisitos";
 import { StoryMapEmGrade } from "./StoryMapEmGrade";
 import { DetalheDoCartao } from "./DetalheDoCartao";
+import { EdicaoDoCartao } from "./EdicaoDoCartao";
+import { AbrirNoDocumento } from "./Referencias";
+import { Janela } from "../projeto/Janela";
 
 interface Props {
   modo: CenterStageMode;
   repoPath: string | null;
   setCenterMode: (m: CenterStageMode) => void;
+  onAbrirNoDocumento: (arquivo: string, linha: number) => void;
 }
 
 function Aviso({ texto }: { texto: string }) {
   return <div className="flex-1 p-6 text-xs text-zinc-400">{texto}</div>;
 }
 
-export function VisaoDeRequisitos({ modo, repoPath, setCenterMode }: Props) {
+export function VisaoDeRequisitos({ modo, repoPath, setCenterMode, onAbrirNoDocumento }: Props) {
+  return (
+    <AbrirNoDocumento.Provider value={onAbrirNoDocumento}>
+      <Visao modo={modo} repoPath={repoPath} setCenterMode={setCenterMode} />
+    </AbrirNoDocumento.Provider>
+  );
+}
+
+function Visao({ modo, repoPath, setCenterMode }: Omit<Props, "onAbrirNoDocumento">) {
   const { produto, mapa, adrs, lido, reler } = useDocumentosDoProjeto(repoPath);
   const frames = useMemo(() => montarQuadro(produto, mapa), [produto, mapa]);
   const storyMap = useMemo(() => storyMapDoMapa(mapa), [mapa]);
@@ -31,6 +44,7 @@ export function VisaoDeRequisitos({ modo, repoPath, setCenterMode }: Props) {
   const indice = useMemo(() => indiceDeReferencias([produto, mapa, ...adrs]), [produto, mapa, adrs]);
   const [foco, setFoco] = useState<Foco | null>(null);
   const [cartaoAberto, setCartaoAberto] = useState<string | null>(null);
+  const [criando, setCriando] = useState(false);
 
   if (MODO_DEMONSTRACAO) {
     return <Aviso texto="No navegador não há como ler os documentos do projeto. Abra a janela do app para ver o Diamante, o Quadro e o Story map." />;
@@ -52,20 +66,44 @@ export function VisaoDeRequisitos({ modo, repoPath, setCenterMode }: Props) {
   }
   if (modo === "storymap") {
     const cartoes = [...revisao.values()];
+    const atividades = storyMap?.atividades.length ? storyMap.atividades : [...new Set(cartoes.map((c) => c.atividade).filter(Boolean))];
+    const ondas = [...new Set(cartoes.map((c) => c.onda).filter(Boolean))];
     return (
       <>
-        <StoryMapEmGrade storyMap={storyMap} revisao={revisao} arquivo={mapa?.arquivo ?? null} onAbrirCartao={setCartaoAberto} />
+        <StoryMapEmGrade
+          storyMap={storyMap}
+          revisao={revisao}
+          arquivo={mapa?.arquivo ?? null}
+          onAbrirCartao={setCartaoAberto}
+          onNovoCartao={revisao.size > 0 ? () => setCriando(true) : undefined}
+        />
         {cartaoAberto && mapa && (
           <DetalheDoCartao
             codigo={cartaoAberto}
             mapa={mapa}
             indice={indice}
             repoPath={repoPath}
-            atividades={[...new Set(cartoes.map((c) => c.atividade).filter(Boolean))]}
-            ondas={[...new Set(cartoes.map((c) => c.onda).filter(Boolean))]}
+            atividades={atividades}
+            ondas={ondas}
             onFechar={() => setCartaoAberto(null)}
             onSalvo={reler}
           />
+        )}
+        {criando && mapa && (
+          <Janela titulo="Novo cartão" onFechar={() => setCriando(false)} largura="max-w-2xl">
+            <EdicaoDoCartao
+              mapa={mapa}
+              repoPath={repoPath}
+              atividades={atividades}
+              ondas={ondas}
+              onCancelar={() => setCriando(false)}
+              onSalvo={(codigo) => {
+                setCriando(false);
+                setCartaoAberto(codigo);
+                reler();
+              }}
+            />
+          </Janela>
         )}
       </>
     );
