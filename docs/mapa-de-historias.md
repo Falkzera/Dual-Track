@@ -7,8 +7,8 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 - **Cada cartão (C01 em diante) se pendura numa oportunidade** do `docs/produto.md` (O1 a O5) e numa fala do dono (F).
 - **A revisão.** O esforço vai de `E` (um dia de trabalho com agentes) a `EE` (dois ou três dias) e `EEE` (uma semana ou mais). O valor de negócio vai de `$` a `$$$`, e o valor para quem usa, de `♥` a `♥♥♥`. A confiança é verde quando sabemos fazer, amarela quando há uma dúvida a tirar e vermelha quando a incerteza é grande. **O `$` e o `♥` são do dono, e os desta versão são uma proposta que ele ainda não confirmou.**
 - **As ondas 1 a 5 foram registradas depois de feitas**, a partir do git e do roteiro, e não passaram pelo sequenciador. Da onda 8 em diante, até 3 cartões por onda, no máximo 1 vermelho, nunca 3 amarelos ou vermelhos juntos, esforço somado até 5, pelo menos 4 `$` e 4 `♥` por onda, e o cartão que depende de outro vem depois dele (RN-04).
-- **Feita quer dizer na main** (RN-01). Os branches ainda estão empilhados no local, sem remoto, e a onda que tem commit e não entrou na main diz isso no estado.
-- **Os cenários de uma onda são escritos quando ela é a próxima.** Hoje, a onda 10, que ainda não tem os dela. Cada cenário vira um teste com o nome dele.
+- **Feita quer dizer na main** (RN-01). As ondas 1 a 9 entraram na main pelo próprio histórico, no primeiro envio do repositório para o GitHub. Da onda 10 em diante, cada história entra por PR, e o estado cita o número dele.
+- **Os cenários de uma onda são escritos quando ela é a próxima.** Hoje, a onda 11, que ainda não tem os dela. Cada cenário vira um teste com o nome dele.
 - **A trilha de cada história.** É crítica quando grava no projeto observado, mexe na ponte entre a tela e o Rust ou traz dependência nova. É leve quando é só tela, com até 5 cenários.
 
 ## A revisão das funcionalidades
@@ -47,8 +47,19 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | C30 | Orquestrar as sessões | Os eventos do Claude na hora. Os hooks avisam no instante em vez da leitura a cada poucos segundos | O3 | `EE` | `$$` | `♥♥` | amarela, o servidor local de hooks é novo | depois |
 | C31 | Acompanhar a entrega | Uma worktree por cartão. "Começar história" cria a worktree e abre o Claude nela com o contexto | O4, F0 | `EE` | `$$$` | `♥♥♥` | verde | depois |
 | C32 | Decidir o que construir | A reunião vira histórias. O áudio transcrito no Mac, anonimizado e rascunhado em histórias com as falas | O2 | `EEE` | `$$$` | `♥♥` | vermelha, a extração sem inventar fala ainda não foi provada | depois |
-| C33 | Acompanhar a entrega | A rastreabilidade gerada. Cenário, teste, PR e estado, saídos do diário | O4 | `EE` | `$$` | `♥♥` | verde | depois |
+| C33 | Acompanhar a entrega | A rastreabilidade gerada. Cenário, teste, PR e estado, saídos do diário | O4 | `EE` | `$$` | `♥♥` | verde | 14 |
 | C34 | Orquestrar as sessões | O motor do Ghostty no terminal. O ghostty-web, o leitor de terminal do Ghostty em WebAssembly, no lugar do xterm.js | O3, F15 | `E` | `$` | `♥♥` | amarela, o teste (branch feat/terminal-ghostty-web) ganhou só na largura dos emojis, e o ghostty-web 0.4.0 ainda não troca o tema com o terminal aberto | depois |
+| C35 | Começar | O rigor do projeto. A zona e a letra (C, D, E ou L) lidas do produto, e o diagnóstico diz que verificações a letra pede | O6, F16 | `E` | `$$` | `♥♥` | verde | 11 |
+| C36 | Decidir o que construir | A Definition of Ready à vista. O cartão da fila mostra o que falta à história antes de ir para um agente (Gherkin, fora do escopo, oportunidade, confiança verde) | O6, F16 | `E` | `$$` | `♥♥♥` | verde | 11 |
+| C37 | Verificar | A trilha conferida no diff. A história leve cujo diff tocou um caminho crítico sobe de trilha, e o cartão diz qual caminho (RN-09) | O6, F17 | `E` | `$$$` | `♥♥` | verde | 11 |
+| C38 | Verificar | O raio-x do projeto. Arquivos acima de 400 linhas, arquivos órfãos, documento com sobra de sessão, branches parados e marcadores, lidos do git e dos arquivos, só lendo | O6, F17 | `EE` | `$$` | `♥♥` | verde | 12 |
+| C39 | Verificar | Os achados da revisão por história. O passo de revisão grava os achados no diário, e o inspetor mostra cada um no arquivo e na linha, com o estado (consertado, respondido ou aberto) | O6, O4, F17 | `EE` | `$$$` | `♥♥♥` | amarela, o formato do achado no diário ainda vai ser combinado com o workflow (S7) | 12 |
+| C40 | Verificar | O desvio do plano. Os arquivos que a história mexeu fora das tarefas do plano aparecem no cartão, para o dono conferir antes do merge | O6, F17 | `E` | `$$` | `♥♥` | verde | 12 |
+| C41 | Verificar | A segurança por história. Os achados da auditoria (classe, severidade, explorável ou teórico, arquivo e linha) e os scanners que o workflow rodou, e a história crítica sem auditoria aparece como "conferir na mão" (RN-08) | O6, F17 | `EE` | `$$$` | `♥♥` | amarela, depende do formato do C39 | 13 |
+| C42 | Orquestrar as sessões | As cercas do agente valendo. O "não faz" vira um hook que confere o comando e o arquivo antes de o agente agir e nega com o motivo, e as negações aparecem na sessão | O6, F17 | `EE` | `$$$` | `♥♥♥` | amarela, o hook ainda não foi testado com o Claude aberto pelo painel | 13 |
+| C43 | Orquestrar as sessões | O texto do projeto é dado. O contexto que vai para o agente avisa o trecho de documento que tenta dar ordem a ele, antes de abrir o Claude | O6, F17 | `E` | `$$` | `♥` | verde | 13 |
+| C44 | Acompanhar a entrega | O limite do trabalho em andamento. O Kanban mostra as histórias em construção e em revisão contra o limite (3 e 3) e acende a coluna que passou | O4, F16 | `E` | `$$` | `♥♥` | verde | 14 |
+| C45 | Acompanhar a entrega | O checkpoint gerado. O planejado contra o realizado de cada onda, saído do mapa, do diário e do git, com a evidência de cada item | O4, F16 | `EE` | `$$` | `♥♥` | verde | 14 |
 
 ## As ondas
 
@@ -56,32 +67,40 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 |---|---|---|---|---|---|---|
 | 1 · O painel lê a onda | C01, C02, C03 | 6 | 9 | 8 | verdes | feita, na main (561308b) |
 | 2 · Testes, código e voz | C04, C05, C06 | 6 | 5 | 6 | 1 amarela | feita, na main (561308b) |
-| 3 · A visão de requisitos | C07, C08, C09 | 4 | 6 | 8 | verdes | feita no branch, sem merge (12fdb74, d91de68, ca54db8) |
-| 4 · O projeto inteiro | C10, C11, C12 | 4 | 7 | 8 | verdes | feita no branch, sem merge (2feb791, 9feaa3a, 702eedf) |
-| 5 · As sessões à vista | C13, C14, C15 | 5 | 6 | 8 | verdes | feita no branch, sem merge (73b18b9, 482fbf5, 2b4cfe6) |
-| 6 · Abrir o projeto | C16, C17, C18 | 5 | 7 | 8 | 1 amarela | feita no branch, sem merge (720a38e), à espera da validação do dono |
-| 7 · Os requisitos conectados | C19, C20, C21 | 4 | 6 | 7 | verdes | feita no branch, sem merge (da59687), à espera da validação do dono |
-| 8 · Tudo conectado | C22, C23, C24 | 4 | 5 | 6 | verdes | feita no branch, sem merge (d53d5e2), à espera da validação do dono |
-| 9 · As sessões arrumadas | C25, C26, C27 | 4 | 5 | 6 | verdes | feita no branch, sem merge (5e9fbde), à espera da validação do dono |
+| 3 · A visão de requisitos | C07, C08, C09 | 4 | 6 | 8 | verdes | feita, na main (12fdb74, d91de68, ca54db8) |
+| 4 · O projeto inteiro | C10, C11, C12 | 4 | 7 | 8 | verdes | feita, na main (2feb791, 9feaa3a, 702eedf) |
+| 5 · As sessões à vista | C13, C14, C15 | 5 | 6 | 8 | verdes | feita, na main (73b18b9, 482fbf5, 2b4cfe6) |
+| 6 · Abrir o projeto | C16, C17, C18 | 5 | 7 | 8 | 1 amarela | feita, na main (720a38e) |
+| 7 · Os requisitos conectados | C19, C20, C21 | 4 | 6 | 7 | verdes | feita, na main (da59687) |
+| 8 · Tudo conectado | C22, C23, C24 | 4 | 5 | 6 | verdes | feita, na main (d53d5e2) |
+| 9 · As sessões arrumadas | C25, C26, C27 | 4 | 5 | 6 | verdes | feita, na main (5e9fbde) |
 | 10 · Orquestrar de dentro | C28, C29 | 4 | 5 | 5 | 1 amarela | só os cartões |
+| 11 · Os contratos à vista | C35, C36, C37 | 3 | 7 | 7 | verdes | a próxima, na frente da 10 por decisão do dono (F19) |
+| 12 · A revisão à vista | C38, C39, C40 | 5 | 7 | 7 | 1 amarela | proposta de 2026-11-26, a confirmar pelo dono |
+| 13 · A segurança e as cercas | C41, C42, C43 | 5 | 8 | 6 | 2 amarelas | proposta de 2026-11-26, a confirmar pelo dono |
+| 14 · A gestão que mede | C44, C45, C33 | 5 | 6 | 6 | verdes | proposta de 2026-11-26, a confirmar pelo dono |
 
-**A fila.** Onda 10. Os cartões C30 a C33 vêm do roteiro e ainda não têm onda, porque o dono não falou deles nestas conversas. O C34 espera o ghostty-web trocar o tema com o terminal aberto, ou o WebAssembly oficial do libghostty. Pegar cartão fora da fila é decisão do dono, escrita aqui com o motivo.
+**A fila.** Onda 11, depois a 10, por decisão do dono em 2026-11-26 (F19). As ondas 12 a 14 são a proposta do mesmo dia para a gestão do uso da IA (F16, F17, O6) e esperam o dono confirmar a ordem e os valores. O C31 (uma worktree por cartão) é o cartão que leva a C10 adiante, com o Dual-Track lançando o agente, e espera o dono escolher a onda dele. Os cartões C30 e C32 vêm do roteiro e ainda não têm onda, porque o dono não falou deles nestas conversas. O C34 espera o ghostty-web trocar o tema com o terminal aberto, ou o WebAssembly oficial do libghostty. Pegar cartão fora da fila é decisão do dono, escrita aqui com o motivo.
 
 ## O story map
 
-| | Começar | Decidir o que construir | Orquestrar as sessões | Acompanhar a entrega | Por baixo |
-|---|---|---|---|---|---|
-| **Tarefas** | abrir a pasta · ver o que falta · aprender a usar · ajustar a tela | ver as fases · ver a oficina · ver e corrigir os cartões · ir à fonte · validar por voz | ver quem espera · ver os agentes · conversar no terminal | ver o Kanban · ver os testes · ver o código | ler a onda · seguir a worktree |
-| **Onda 1** | | | C02 terminal | C03 Kanban da onda | C01 onda lida |
-| **Onda 2** | | C06 ligação | | C04 testes · C05 código | |
-| **Onda 3** | | C07 duas visões · C08 quadro · C09 Diamante | | | |
-| **Onda 4** | | C11 story map com valores | | C12 Kanban do projeto | C10 seguir a onda |
-| **Onda 5** | C15 tela enxuta | | C13 aviso · C14 sessões em cartões | | |
-| **Onda 6** | C16 abrir a pasta · C17 diagnóstico · C18 tutorial | | | | |
-| **Onda 7** | | C19 cartão por inteiro · C20 fontes conectadas | | | C21 os próprios documentos |
-| **Onda 8** | | C22 abrir na linha · C23 criar e apagar cartão · C24 confiança da onda | | | |
-| **Onda 9** | C27 código claro | | C25 nome e cor · C26 encerradas | | |
-| **Onda 10** | | | C28 abas de terminal · C29 mapa das sessões | | |
+| | Começar | Decidir o que construir | Orquestrar as sessões | Acompanhar a entrega | Verificar | Por baixo |
+|---|---|---|---|---|---|---|
+| **Tarefas** | abrir a pasta · ver o que falta · aprender a usar · ajustar a tela · ver o rigor | ver as fases · ver a oficina · ver e corrigir os cartões · ir à fonte · validar por voz · ver o que falta à história | ver quem espera · ver os agentes · conversar no terminal · cercar o agente | ver o Kanban · ver os testes · ver o código · medir o fluxo | conferir a trilha · ver a saúde do projeto · ver o que a revisão e a segurança acharam | ler a onda · seguir a worktree |
+| **Onda 1** | | | C02 terminal | C03 Kanban da onda | | C01 onda lida |
+| **Onda 2** | | C06 ligação | | C04 testes · C05 código | | |
+| **Onda 3** | | C07 duas visões · C08 quadro · C09 Diamante | | | | |
+| **Onda 4** | | C11 story map com valores | | C12 Kanban do projeto | | C10 seguir a onda |
+| **Onda 5** | C15 tela enxuta | | C13 aviso · C14 sessões em cartões | | | |
+| **Onda 6** | C16 abrir a pasta · C17 diagnóstico · C18 tutorial | | | | | |
+| **Onda 7** | | C19 cartão por inteiro · C20 fontes conectadas | | | | C21 os próprios documentos |
+| **Onda 8** | | C22 abrir na linha · C23 criar e apagar cartão · C24 confiança da onda | | | | |
+| **Onda 9** | C27 código claro | | C25 nome e cor · C26 encerradas | | | |
+| **Onda 10** | | | C28 abas de terminal · C29 mapa das sessões | | | |
+| **Onda 11** | C35 rigor do projeto | C36 Definition of Ready | | | C37 trilha no diff | |
+| **Onda 12** | | | | | C38 raio-x · C39 achados da revisão · C40 desvio do plano | |
+| **Onda 13** | | | C42 cercas valendo · C43 texto é dado | | C41 segurança por história | |
+| **Onda 14** | | | | C44 limite do andamento · C45 checkpoint · C33 rastreabilidade | | |
 
 ## Onda 8 · Tudo conectado
 

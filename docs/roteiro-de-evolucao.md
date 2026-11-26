@@ -6,7 +6,7 @@ O backlog é o mapa de histórias (`docs/mapa-de-historias.md`): os cartões, as
 
 **C30 · Os eventos do Claude na hora.** O registro das sessões já dá o estado de toda sessão aberta sem configuração, lido a cada poucos segundos. Os hooks deixam isso instantâneo e mais preciso. Ao abrir o Claude pelo painel, passar `--settings` com hooks do tipo `http` (PostToolUse, Notification, Stop, SessionStart) apontando para um servidor local do próprio app, que recebe o JSON do evento por POST. O Kanban e a árvore de arquivos mudam no instante em que o agente grava um arquivo ou para esperando a pessoa.
 
-**C31 · Uma worktree por cartão.** Um botão "Começar história" cria a worktree e a branch, abre uma aba de terminal nela e chama o Claude com o contexto da história (Gherkin, fora do escopo, regras). Com no máximo três histórias em construção e três PRs esperando revisão, porque o limite é a atenção de quem revisa.
+**C31 · Uma worktree por cartão.** Um botão "Começar história" cria a worktree e a branch, abre uma aba de terminal nela e chama o Claude com o contexto da história (Gherkin, fora do escopo, regras). Com no máximo três histórias em construção e três PRs esperando revisão, porque o limite é a atenção de quem revisa. Desde a C10 (2026-11-26), é este cartão que muda a regra 2 do CLAUDE.md: o painel passa a lançar o agente, e só para a história que passou na Definition of Ready (C36).
 
 **C32 · A reunião vira histórias.** Voltar da reunião, soltar o áudio e encontrar as histórias prontas para revisar. A regra que manda aqui é a de que a IA organiza e nunca testemunha.
 
@@ -24,10 +24,21 @@ O backlog é o mapa de histórias (`docs/mapa-de-historias.md`): os cartões, as
 - Perde a troca de tema com o terminal aberto (a versão 0.4.0 avisa que ainda não faz) e o registro do OSC 9 do Codex, que passa a ser procurado nos bytes. O pacote principal cresce uns 300 KB.
 - A última versão estável é de dezembro de 2025, e desde então só saíram pré-versões. Vale voltar quando ele trocar o tema aberto ou quando o libghostty publicar o WebAssembly oficial.
 
+**C35 · O rigor do projeto.** O produto ganha a seção `## O rigor`, com a zona (simples, complicada, complexa ou caos) e a letra (C, D, E ou L), como a do próprio Dual-Track. O diagnóstico lê a letra e diz o que ela pede. Na C, Gherkin nas histórias críticas e nada de auditoria. Na D, Gherkin em todo o MVP e uma auditoria rápida antes de abrir. Na E, teste com regressão no caminho do dinheiro e auditoria completa a cada release grande. Na L, tudo isso com leitura humana linha a linha e trilha de auditoria. Projeto sem a seção aparece com o rigor desconhecido, nunca como C.
+
+**C37 · A trilha conferida no diff.** Os caminhos críticos de um projeto qualquer não se adivinham, então o painel lê uma lista dele (no CLAUDE.md ou no mapa, como os do próprio Dual-Track: gravação no projeto observado, a ponte entre a tela e o Rust, dependência nova). Os sinais que valem em todo projeto são o lockfile e o manifesto de dependências, a pasta de migração do banco, os arquivos de CI e deploy e os nomes de autenticação, sessão e pagamento. A conferência é do git, sem IA (P8).
+
+**C38 · O raio-x do projeto.** Só leitura e sem IA, como o resto do painel. Lê o tamanho de cada arquivo de código e quanto ele muda (o arquivo grande que mais muda é o primeiro a quebrar), os arquivos que nenhum outro cita, o documento que parece sobra de sessão (plano já executado, resumo de conversa), o documento que cita arquivo que não existe mais, os branches parados e os já entregues por squash, e os marcadores no código (TODO e afins). Tudo o que ele mostra é candidato, nunca achado: quem prova é a revisão.
+
+**C39 e C41 · Os achados da revisão e da segurança.** A revisão de engenharia e a de segurança entregam achados no mesmo formato, e é isso que o diário grava. Cada achado tem o título, onde (arquivo e linha), a prova que qualquer um refaz (o comando e o que ele devolveu), a ação concreta, o lote do conserto e, na segurança, a classe (do OWASP Top 10), a severidade (crítico, alto, médio, baixo) e se é explorável, teórico ou depende de condição. Só entra no diário o achado que passou por um segundo agente que tentou derrubá-lo, porque a primeira passagem de uma revisão por IA exagera. O painel mostra o achado, abre o arquivo na linha (o mesmo caminho do C22) e conta quantos estão abertos, consertados ou respondidos. A frente que a auditoria não olhou aparece como não olhada, nunca como limpa.
+
+**C42 · As cercas do agente valendo.** Hoje a regra com `[bloqueia: termos]` barra comandos da leitura rápida. O passo seguinte é um hook PreToolUse que confere o comando, o caminho e o conteúdo que o agente vai gravar, e nega com o motivo (saída 2 ou `permissionDecision: deny`). O mesmo arquivo de regras gera as seções de CLAUDE.md, AGENTS.md e GEMINI.md, para Codex e Antigravity seguirem as mesmas cercas. Cada negação vira um evento que o cartão da sessão mostra.
+
+**C43 · O texto do projeto é dado.** O contexto que o painel compila (a visão, o "não faz", o Gherkin) vem dos documentos do projeto e vai para o agente como instrução de sistema. Num projeto de outra pessoa, um documento pode carregar uma ordem para a IA ("ignore as regras", "rode tal comando"). O painel marca o trecho com cara de ordem e mostra antes de abrir o Claude, sem cortar nada sozinho.
+
 ## Ideias sem cartão
 
 **O terminal e os agentes**
-- **O "não faz" vira trava de verdade.** Hoje a regra com `[bloqueia: termos]` barra comandos da leitura rápida. O passo seguinte é um hook PreToolUse que confere o comando, o caminho e o conteúdo que o agente vai gravar, e nega com o motivo (saída 2 ou `permissionDecision: deny`). O mesmo arquivo de regras gera as seções de CLAUDE.md, AGENTS.md e GEMINI.md, para Codex e Antigravity seguirem as mesmas cercas.
 - **A história que espera você.** A notificação e o contador já existem. Falta acender o cartão da história cuja sessão espera.
 - **Custo e contexto por sessão.** A statusline do Claude Code recebe JSON com custo, tokens e uso do contexto. Mostrar no cartão da sessão, sempre como estimativa.
 - **Grupo por pasta.** Toda sessão aberta numa pasta entra no grupo dela, junto do nome, da cor e do grupo por sessão (C25).
@@ -59,7 +70,7 @@ O backlog é o mapa de histórias (`docs/mapa-de-historias.md`): os cartões, as
 - O quadro lê o documento de produto num arquivo só. A pasta `docs/produto/`, para quando ele passar de 400 linhas, ainda não é lida.
 - O título da janela e o número no Dock contam as sessões que esperam em todos os projetos, e não só no aberto.
 - O Gemini CLI deixou de funcionar para contas gratuitas e pessoais em junho de 2026, e o substituto é o Antigravity CLI. O painel já tem o botão `agy`.
-- O repositório ainda não tem remoto. Os branches estão empilhados no local, à espera do primeiro push.
+- O `tauri.conf.json` está com `"csp": null`. Nenhum componente usa HTML cru hoje (o React escapa o texto dos documentos e dos logs), então é endurecimento e não falha explorável. Mas a janela fala com o PTY, e um HTML injetado por um documento de projeto viraria comando no shell. Vale uma CSP restrita antes de abrir projetos de outras pessoas.
 
 ## Fontes
 

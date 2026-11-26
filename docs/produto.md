@@ -5,12 +5,15 @@ Para quem é, que problema resolve, o que é e o que não é, que premissas falt
 | Data | O que mudou |
 |---|---|
 | 2026-11-17 | Primeira versão, montada a partir das falas do dono nas conversas de 2026-11-16 e 2026-11-17, do discovery antigo da pasta `.orchestrator/` (apagada depois; o git guarda, em `git show 3dcfdfa:.orchestrator/`), do README, do roteiro e do histórico do git. Tudo o que não tem fala do dono está marcado como suposição ou proposta |
+| 2026-11-26 | O dono ampliou o objetivo para a gestão completa do uso da IA nos projetos, com a revisão de engenharia e a de segurança ligadas a cada história (F16, F17). Entraram a O6, a C9, a S7, as P7 e P8, o rigor do próprio Dual-Track, as RN-08 e RN-09 e uma métrica. Na mesma conversa, o dono decidiu que o Dual-Track lança os agentes de cada cartão (F18, C10) e pôs a onda 11 na frente da 10 (F19). A visão e as regras novas são proposta |
 
 **Evidência de hoje: uma pessoa, o próprio dono (n=1).** O Dual-Track nasceu para o uso dele, em vários projetos ao mesmo tempo. Ninguém mais foi ouvido.
 
 ## Visão (proposta, a confirmar pelo dono)
 
 Para quem desenvolve com agentes de IA em vários projetos e worktrees ao mesmo tempo e se perde entre os terminais, o Dual-Track é um app de desktop local que abre a pasta de um projeto e acompanha tudo dele, os requisitos (do problema ao cartão com esforço e valor) e o desenvolvimento (as sessões, os agentes, o Kanban, os testes e o código). Diferente das ferramentas que só orquestram agentes, ele parte do método de engenharia de software, deixa o dono corrigir o que a IA sugeriu e só dá a história por pronta quando os cenários dela passaram.
+
+Desde 2026-11-26 (F16, F17), a proposta vai além de acompanhar. O Dual-Track passa a gerir o uso da IA no projeto, do requisito ao merge. Ele mostra o rigor que o projeto pede, o que falta para cada história ir a um agente (Definition of Ready) e para ela ficar pronta (Definition of Done), e o que a revisão de engenharia e a de segurança acharam nela, sempre lido de evidência (o mapa, o diário, o git) e nunca inventado. O Dual-Track lança o agente de cada cartão numa worktree própria (F18), o agente constrói, e o dono decide o que entra na onda e aceita o merge.
 
 ## Para quem
 
@@ -59,6 +62,15 @@ As falas literais, com a grafia de quem escreveu. O trecho cortado está marcado
 - **F14** "estou vendo que falta o proprio dual track, seguir a suas proprias recomendações de desenvolvimentos, engenharia de requisitos e tudo mais"
 - **F15** "tem como aprimorarmos isso com um fork do vscode? na parte do código? na aba do código no caso? pra ficar de fato bem bacana? e na parte do terminal, um fork do ghostty?"
 
+### 2026-11-26
+
+Nas falas deste dia, o que está entre colchetes substitui o nome de um guia pessoal do dono pelo assunto dele.
+
+- **F16** "um software que realize uma gestão completa de projetos, guiando os requisitos e também o desenvolvimento!"
+- **F17** "queria interligar tbm os conceitos de [segurança] e [code review]. pois o objetivo é ter um software para gerenciar a utilização da IA nos projetos! um desenvolvimento completo pela IA."
+- **F18** "a primeira!" (resposta à pergunta se o Dual-Track passa a lançar os agentes de cada cartão ou continua deixando o comando no terminal à espera do Enter)
+- **F19** "sim" (resposta à pergunta se a onda 11 passa na frente da onda 10)
+
 ## Problema declarado
 
 Quem orquestra agentes em vários projetos precisa ver, num lugar só, o que cada projeto decidiu construir e o que os agentes estão entregando, porque entre vários terminais a pessoa perde em que pé cada projeto está e quem espera por ela.
@@ -67,6 +79,7 @@ Quem orquestra agentes em vários projetos precisa ver, num lugar só, o que cad
 - levar um projeto qualquer, com ou sem documentos, ao método em poucos minutos?
 - deixar o dono corrigir o que a IA sugeriu sem sair da tela?
 - mostrar só o que importa agora, sem poluir a tela?
+- dar por pronta só a história que passou pela revisão e pela auditoria que o rigor dela pede?
 
 ## Árvore de oportunidades
 
@@ -79,6 +92,7 @@ Quem orquestra agentes em vários projetos precisa ver, num lugar só, o que cad
 | O3 | Várias sessões e agentes ao mesmo tempo, sem saber quem espera | O aviso, as sessões em cartões com a árvore dos agentes, o mapa das sessões, as abas de terminal | F4, F5, F8 |
 | O4 | A entrega dos agentes é difícil de conferir | O Kanban do projeto, a fila de testes, o código por história | F0, F2, F6, F7 |
 | O5 | A tela poluída esconde o que importa | A tela enxuta, o tema claro e escuro, os ajustes | F8, F9 |
+| O6 | A IA entrega rápido o que ninguém conferiu | O rigor do projeto, a Definition of Ready à vista, a trilha conferida no diff, o raio-x, os achados da revisão e da segurança por história, o desvio do plano, as cercas do agente valendo | F16, F17 |
 
 ## Matriz CSD
 
@@ -94,6 +108,8 @@ Quem orquestra agentes em vários projetos precisa ver, num lugar só, o que cad
 | C6 | Cada fonte de um requisito leva ao trecho de onde ele veio | F13 |
 | C7 | Projeto já feito ou em andamento entra pelo diagnóstico, feito pela IA que a pessoa já usa | F12 |
 | C8 | O quadro dos requisitos é desenhado com o React Flow | F3 |
+| C9 | O dono quer gerir o uso da IA no projeto inteiro, do requisito ao merge, com a revisão de engenharia e a de segurança ligadas a cada história | F16, F17 |
+| C10 | O Dual-Track lança os agentes de cada cartão, e não só deixa o comando no terminal. A regra 2 do CLAUDE.md muda junto com o cartão que construir isso (C31) | F18 |
 
 ### Suposições
 
@@ -105,6 +121,7 @@ Quem orquestra agentes em vários projetos precisa ver, num lugar só, o que cad
 | S4 | O Claude monta os documentos de um projeto existente sem inventar requisito, se o pedido mandar marcar o que é hipótese | Inferência |
 | S5 | Os arquivos internos do Claude Code (o registro das sessões e os subagentes) ficam estáveis entre as versões | O vAgents lê os mesmos |
 | S6 | Travar o "pronto" pelos cenários diferencia o Dual-Track das ferramentas parecidas | Estudo do roteiro, de Conductor, Vibe Kanban, Claude Squad e outras |
+| S7 | Os achados da revisão de engenharia e os da segurança cabem num formato só (onde, prova, ação, severidade, lote), gravado pelo workflow no diário | Inferência |
 
 ### Dúvidas
 
@@ -129,6 +146,8 @@ As importantes e sem evidência são as primeiras a testar.
 | P4 | Os arquivos internos do Claude Code são estáveis o bastante para ler | Factibilidade | Alta | Média (S5) | Conferir a leitura das sessões a cada versão nova do Claude Code |
 | P5 | O mapa das sessões com zoom ajuda mais que a grade | Desejo | Baixa | Nenhuma | Perguntar ao dono antes de construir (D3) |
 | P6 | Há público além do dono | Viabilidade | Baixa | Nenhuma | Só se o dono decidir abrir o produto (D1) |
+| P7 | Ver os achados da revisão e da segurança por história, abertos no arquivo e na linha, faz o dono validar mais rápido e com menos risco | Desejo | Alta | Nenhuma | Comparar o tempo entre o PR aberto e o merge de uma onda com e sem a vista dos achados |
+| P8 | Conferir o diff pelos caminhos que ele toca acerta a trilha da história sem perguntar à IA | Factibilidade | Média | Fraca (a regra já está no mapa) | Rodar a conferência nas ondas 6 a 9 e comparar com a trilha escrita em cada história |
 
 ## É, não é, faz, não faz (proposta, a confirmar pelo dono)
 
@@ -141,11 +160,23 @@ As importantes e sem evidência são as primeiras a testar.
 
 | Faz | Não faz |
 |---|---|
-| Abre a pasta e acha o git, as branches, as worktrees e as sessões | Escrever código no projeto observado (o terminal é da pessoa) |
+| Abre a pasta e acha o git, as branches, as worktrees e as sessões | Escrever código ele mesmo no projeto observado (quem escreve é o agente que ele lança, numa worktree) |
 | Diagnostica o projeto e deixa no terminal o pedido para o Claude montar o que falta | Gravar documento sem a pessoa salvar na tela |
 | Mostra os requisitos e deixa corrigir os cartões do mapa | Dar como pronto o que o diário e o git não dizem |
 | Mostra as sessões, os agentes e quem espera, e avisa | Mandar o projeto para outro serviço além da IA que a pessoa já usa |
 | Mostra o Kanban do projeto, os testes e o código de cada história | Mexer na main sem passar por worktree e aprovação humana |
+| Mostra o rigor do projeto, o que falta para cada história ficar pronta e os achados da revisão e da segurança (proposta) | Dar como revisado ou seguro o que nenhuma revisão ou auditoria olhou |
+| Lança o agente de cada cartão numa worktree própria, com o contexto da história (C10) | Lançar agente para história que não passou na Definition of Ready |
+
+## O rigor
+
+O rigor de um projeto vem de dois eixos. A zona diz quanto se sabe do problema e da tecnologia, e a letra diz o que um defeito põe em risco (C, conforto; D, dinheiro discricionário; E, dinheiro essencial; L, vida ou dado sensível). A letra decide que verificações cada história precisa antes do pronto.
+
+| Eixo | O Dual-Track | Por quê |
+|---|---|---|
+| Zona | Complexa | Os requisitos mudam a cada conversa com o dono, e a leitura dos arquivos internos do Claude Code é incerta (P4) |
+| Letra | C, ferramenta pessoal | Roda só na máquina do dono, sem conta e sem dinheiro. Sobe para D se virar produto para outras pessoas (D1) |
+| Parte mais crítica | O terminal integrado e a gravação nos documentos | O terminal roda comandos de verdade, e a gravação mexe no projeto observado. As histórias que tocam essas partes são da trilha crítica |
 
 ## Regras de negócio
 
@@ -158,6 +189,8 @@ As importantes e sem evidência são as primeiras a testar.
 | RN-05 | O painel grava no mapa só a edição que a pessoa salvou, só as linhas que ela muda e só se o arquivo não mudou desde a leitura | CLAUDE.md, regra 2, F11 | H8.2 |
 | RN-06 | Só reabre um projeto que já foi aberto pela janela de escolher pasta | Segurança da ponte com a tela | Teste do projeto aberto |
 | RN-07 | A sessão sem trabalhar e sem mudar de estado há mais de 1 h fica quieta e sai do sino e do Dock | C13 | Teste das sessões |
+| RN-08 | A história da trilha crítica só passa da revisão quando a revisão de engenharia e a de segurança rodaram e cada achado foi consertado ou respondido. Sem o registro delas no diário, a história aparece como "conferir na mão" (proposta) | F17, Definition of Done | Onda 12 e 13 |
+| RN-09 | A história leve cujo diff toca um caminho crítico sobe de trilha, e o cartão diz qual caminho | Convenção do mapa, "A trilha de cada história" | Onda 11 |
 
 ## Requisitos não funcionais
 
@@ -181,3 +214,4 @@ As importantes e sem evidência são as primeiras a testar.
 | O dono deixa de se sentir perdido (P1) | Sucesso na tarefa | Em duas semanas, o dono acha o estado de qualquer projeto aberto sem perguntar, e não abre um terminal só para saber se uma sessão terminou |
 | O diagnóstico monta o que falta (P2) | Sucesso na tarefa | Num projeto sem documentos, uma rodada do Claude deixa o diagnóstico todo pronto, e o dono corrige menos de 1 em cada 5 cartões |
 | Ninguém fica esperando (J3) | Engajamento | Nenhuma sessão espera o dono mais de 10 minutos sem que o sino ou a notificação tenham avisado |
+| A IA entrega sem surpresa (P7) | Sucesso na tarefa | Nas ondas que o painel deu como verificadas, nenhum achado de revisão ou de segurança aparece depois do merge |
