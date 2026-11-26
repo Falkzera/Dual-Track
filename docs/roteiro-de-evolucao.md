@@ -19,6 +19,11 @@ O backlog é o mapa de histórias (`docs/mapa-de-historias.md`): os cartões, as
 
 **C33 · A rastreabilidade gerada.** O cenário do mapa, os testes que o diário diz que o cobrem, o PR e o estado. Os cenários sem teste automático viram a lista do que validar na mão antes do merge.
 
+**C34 · O motor do Ghostty no terminal.** Um fork do Ghostty não cabe na janela do Tauri, porque o Ghostty desenha nativo, com Metal. O que cabe é o ghostty-web, da Coder, com o leitor de terminal do Ghostty em WebAssembly e a API do xterm.js. O teste está no branch `feat/terminal-ghostty-web`, que abre com `pnpm tauri dev` na worktree dele.
+- Ganha na largura dos emojis. A bandeira e o emoji de família saem inteiros, e no xterm.js a bandeira vira duas letras em caixa e o emoji de família aperta o caractere seguinte. Bordas, blocos, cores de 24 bits e quebra de linha saem iguais.
+- Perde a troca de tema com o terminal aberto (a versão 0.4.0 avisa que ainda não faz) e o registro do OSC 9 do Codex, que passa a ser procurado nos bytes. O pacote principal cresce uns 300 KB.
+- A última versão estável é de dezembro de 2025, e desde então só saíram pré-versões. Vale voltar quando ele trocar o tema aberto ou quando o libghostty publicar o WebAssembly oficial.
+
 ## Ideias sem cartão
 
 **O terminal e os agentes**

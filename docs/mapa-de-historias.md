@@ -8,7 +8,7 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 - **A revisão.** O esforço vai de `E` (um dia de trabalho com agentes) a `EE` (dois ou três dias) e `EEE` (uma semana ou mais). O valor de negócio vai de `$` a `$$$`, e o valor para quem usa, de `♥` a `♥♥♥`. A confiança é verde quando sabemos fazer, amarela quando há uma dúvida a tirar e vermelha quando a incerteza é grande. **O `$` e o `♥` são do dono, e os desta versão são uma proposta que ele ainda não confirmou.**
 - **As ondas 1 a 5 foram registradas depois de feitas**, a partir do git e do roteiro, e não passaram pelo sequenciador. Da onda 8 em diante, até 3 cartões por onda, no máximo 1 vermelho, nunca 3 amarelos ou vermelhos juntos, esforço somado até 5, pelo menos 4 `$` e 4 `♥` por onda, e o cartão que depende de outro vem depois dele (RN-04).
 - **Feita quer dizer na main** (RN-01). Os branches ainda estão empilhados no local, sem remoto, e a onda que tem commit e não entrou na main diz isso no estado.
-- **Os cenários de uma onda são escritos quando ela é a próxima.** Hoje, a onda 9. Cada cenário vira um teste com o nome dele.
+- **Os cenários de uma onda são escritos quando ela é a próxima.** Hoje, a onda 10, que ainda não tem os dela. Cada cenário vira um teste com o nome dele.
 - **A trilha de cada história.** É crítica quando grava no projeto observado, mexe na ponte entre a tela e o Rust ou traz dependência nova. É leve quando é só tela, com até 5 cenários.
 
 ## A revisão das funcionalidades
@@ -48,7 +48,7 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | C31 | Acompanhar a entrega | Uma worktree por cartão. "Começar história" cria a worktree e abre o Claude nela com o contexto | O4, F0 | `EE` | `$$$` | `♥♥♥` | verde | depois |
 | C32 | Decidir o que construir | A reunião vira histórias. O áudio transcrito no Mac, anonimizado e rascunhado em histórias com as falas | O2 | `EEE` | `$$$` | `♥♥` | vermelha, a extração sem inventar fala ainda não foi provada | depois |
 | C33 | Acompanhar a entrega | A rastreabilidade gerada. Cenário, teste, PR e estado, saídos do diário | O4 | `EE` | `$$` | `♥♥` | verde | depois |
-| C34 | Orquestrar as sessões | O motor do Ghostty no terminal. O ghostty-web, o leitor de terminal do Ghostty em WebAssembly, no lugar do xterm.js | O3, F15 | `E` | `$` | `♥♥` | amarela, o ghostty-web ainda amadurece, e o teste num branch à parte diz se a troca vale | depois |
+| C34 | Orquestrar as sessões | O motor do Ghostty no terminal. O ghostty-web, o leitor de terminal do Ghostty em WebAssembly, no lugar do xterm.js | O3, F15 | `E` | `$` | `♥♥` | amarela, o teste (branch feat/terminal-ghostty-web) ganhou só na largura dos emojis, e o ghostty-web 0.4.0 ainda não troca o tema com o terminal aberto | depois |
 
 ## As ondas
 
@@ -62,10 +62,10 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | 6 · Abrir o projeto | C16, C17, C18 | 5 | 7 | 8 | 1 amarela | feita no branch, sem merge (720a38e), à espera da validação do dono |
 | 7 · Os requisitos conectados | C19, C20, C21 | 4 | 6 | 7 | verdes | feita no branch, sem merge (da59687), à espera da validação do dono |
 | 8 · Tudo conectado | C22, C23, C24 | 4 | 5 | 6 | verdes | feita no branch, sem merge (d53d5e2), à espera da validação do dono |
-| 9 · As sessões arrumadas | C25, C26, C27 | 4 | 5 | 6 | verdes | só os cartões |
+| 9 · As sessões arrumadas | C25, C26, C27 | 4 | 5 | 6 | verdes | feita no branch, sem merge (5e9fbde), à espera da validação do dono |
 | 10 · Orquestrar de dentro | C28, C29 | 4 | 5 | 5 | 1 amarela | só os cartões |
 
-**A fila.** Onda 9, depois 10. Os cartões C30 a C33 vêm do roteiro e ainda não têm onda, porque o dono não falou deles nestas conversas. O C34 espera o resultado do teste do ghostty-web. Pegar cartão fora da fila é decisão do dono, escrita aqui com o motivo.
+**A fila.** Onda 10. Os cartões C30 a C33 vêm do roteiro e ainda não têm onda, porque o dono não falou deles nestas conversas. O C34 espera o ghostty-web trocar o tema com o terminal aberto, ou o WebAssembly oficial do libghostty. Pegar cartão fora da fila é decisão do dono, escrita aqui com o motivo.
 
 ## O story map
 
