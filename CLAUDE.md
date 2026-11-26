@@ -12,7 +12,7 @@ python3 scripts/test_tts_texto.py  # o texto da narradora e as origens aceitas
 pnpm build
 ```
 
-Antes de dizer que terminou, os quatro primeiros passam.
+Antes de dizer que terminou, os quatro primeiros passam. O CI (`.github/workflows/ci.yml`) roda os cinco em todo PR, e o check `verificar` é obrigatório para o merge na main, que só aceita PR com squash.
 
 ## Regras deste repositório
 

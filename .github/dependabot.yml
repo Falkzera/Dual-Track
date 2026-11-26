@@ -1,0 +1,7 @@
+version: 2
+updates:
+  # As actions do CI estão fixadas por SHA, e é por aqui que o SHA anda.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

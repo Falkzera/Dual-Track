@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Roda no runner do Mac, numa máquina Linux arm64 isolada do OrbStack, com as bibliotecas do
+# Tauri para Linux (WebKitGTK) e o Rust instalados nela. Sem cache do GitHub: o store do pnpm,
+# o Node e o Rust ficam guardados na própria máquina entre execuções. Sem `paths`, para o
+# check obrigatório nunca ficar esperando num PR que só mexe em documento.
+jobs:
+  verificar:
+    name: verificar
+    runs-on: [self-hosted, falcao-mac-arm]
+    timeout-minutes: 30
+    env:
+      # Fora da pasta do checkout, que é limpa a cada execução: a compilação do Tauri fica
+      # guardada e o segundo PR não recompila tudo.
+      CARGO_TARGET_DIR: ${{ github.workspace }}/../cargo-target
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+      - run: npm install -g pnpm@11.3.0
+      - run: pnpm install --frozen-lockfile
+      - name: testes da tela (Vitest)
+        run: pnpm test
+      - name: tipos e build
+        run: pnpm build
+      - name: texto da narradora
+        run: python3 scripts/test_tts_texto.py
+      - run: echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      # Depois do build, porque o Tauri embute a pasta dist ao compilar.
+      - name: testes do Rust
+        working-directory: src-tauri
+        run: cargo test
