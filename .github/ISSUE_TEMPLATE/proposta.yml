@@ -1,0 +1,42 @@
+name: Proposta
+description: Uma funcionalidade ou mudança de comportamento
+labels: ["proposta", "triagem"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        O backlog do Dual-Track é o `docs/mapa-de-historias.md`, que o próprio app lê. Uma proposta aceita vira um cartão no mapa, com o número desta issue na origem, e entra numa onda. Antes de propor, vale olhar o mapa e o `docs/roteiro-de-evolucao.md`, porque a ideia pode já estar lá.
+  - type: textarea
+    id: job
+    attributes:
+      label: A situação
+      description: Uma job story, do jeito do docs/produto.md.
+      placeholder: Quando eu ..., quero ..., para ...
+    validations:
+      required: true
+  - type: textarea
+    id: problema
+    attributes:
+      label: O problema de hoje
+      description: O que você faz hoje sem isso e o que dá errado. Um caso real vale mais que uma solução pronta.
+    validations:
+      required: true
+  - type: textarea
+    id: pronto
+    attributes:
+      label: Como saber que ficou pronto
+      description: Opcional. Um ou dois cenários em Dado, Quando, Então.
+      placeholder: |
+        Dado um projeto com duas worktrees
+        Quando ...
+        Então ...
+  - type: textarea
+    id: fora
+    attributes:
+      label: Fora do escopo
+      description: Opcional. O que esta proposta não inclui.
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas
+      description: Opcional. Outros jeitos de resolver, ou ferramentas que já fazem isso.
