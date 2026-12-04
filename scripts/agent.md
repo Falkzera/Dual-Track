@@ -2,6 +2,8 @@
 
 `voxcpm_tts_server.py` gera a voz da narradora no Mac (VoxCPM2 8-bit no MLX, ambiente `~/.venvs/mlx-audio`), na porta 5219. O app sobe o servidor ao abrir, se a porta estiver livre, e o encerra ao sair.
 
+A voz é clonada de uma amostra de referência que fica fora do repositório, em dois arquivos com o mesmo nome: `<caminho>.wav` (uns 10 a 20 s de fala limpa) e `<caminho>.txt` (o que se fala no áudio). O caminho vem de `DUAL_TRACK_VOZ` (sem a extensão) ou, sem ela, é `~/.config/dual-track/voz/narradora`. Sem os dois arquivos, o servidor sai com a mensagem do que falta, e o app segue sem voz.
+
 | Rota | O que faz |
 |---|---|
 | `GET /status` | Modelo pronto, o que está gerando e quantas falas da pauta já estão no cache |
@@ -9,7 +11,7 @@
 | `POST /tts` | `{"text": "..."}` (até 1.200 caracteres), devolve o WAV, do cache se já existir |
 | `POST /prewarm` | `{"texts": [...]}`, gera em segundo plano as falas que ainda não estão no cache |
 
-`tts_texto.py` tem o que não depende do modelo e por isso é testável sem MLX: a leitura de números e códigos (história 31.2, cartão C93, RNF-30a) e as origens que podem pedir fala. Teste com `python3 scripts/test_tts_texto.py`.
+`tts_texto.py` tem o que não depende do modelo e por isso é testável sem MLX: a leitura de números e códigos (história 31.2, cartão C93, RNF-30a), as origens que podem pedir fala e o caminho da voz de referência. Teste com `python3 scripts/test_tts_texto.py`.
 
 ## Regras
 

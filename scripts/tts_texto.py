@@ -1,10 +1,11 @@
 """
-O texto que a narradora fala e quem pode pedir fala ao servidor de voz.
+O texto que a narradora fala, quem pode pedir fala ao servidor de voz e onde está a voz de referência.
 Fica separado do servidor (que carrega o modelo) para ser testado sem MLX:
     python3 scripts/test_tts_texto.py
 """
 
 import re
+from pathlib import Path
 
 UNID = [
     "zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove",
@@ -99,3 +100,18 @@ def host_permitido(host):
     mas com o Host do domínio dela.
     """
     return host is not None and host.strip().lower() in HOSTS_PERMITIDOS
+
+
+def caminho_da_voz(ambiente, home: str) -> Path:
+    """A voz de referência, sem extensão: o servidor lê `<caminho>.wav` e `<caminho>.txt` (a fala do áudio).
+
+    Vem de DUAL_TRACK_VOZ ou, sem ela, de ~/.config/dual-track/voz/narradora. Nunca de um caminho fixo,
+    porque a voz é de quem usa o app e não entra no repositório.
+    """
+    escolhida = (ambiente.get("DUAL_TRACK_VOZ") or "").strip()
+    if not escolhida:
+        return Path(home) / ".config" / "dual-track" / "voz" / "narradora"
+    if escolhida == "~" or escolhida.startswith("~/"):
+        escolhida = home + escolhida[1:]
+    caminho = Path(escolhida)
+    return caminho.with_suffix("") if caminho.suffix in (".wav", ".txt") else caminho
