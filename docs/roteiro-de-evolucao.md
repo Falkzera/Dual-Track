@@ -70,6 +70,9 @@ O backlog é o mapa de histórias (`docs/mapa-de-historias.md`): os cartões, as
 - O quadro lê o documento de produto num arquivo só. A pasta `docs/produto/`, para quando ele passar de 400 linhas, ainda não é lida.
 - O título da janela e o número no Dock contam as sessões que esperam em todos os projetos, e não só no aberto.
 - O Gemini CLI deixou de funcionar para contas gratuitas e pessoais em junho de 2026, e o substituto é o Antigravity CLI. O painel já tem o botão `agy`.
+- O comando que grava markdown (`files::escrever_markdown`) aceita qualquer `.md` dentro da pasta aberta. A tela só grava o mapa, mas a regra 2 do CLAUDE.md devia valer no Rust, restrita aos documentos de acompanhamento, com o teste do que passa e do que é barrado. Junto com a CSP abaixo, é o endurecimento que mais importa agora que outras pessoas abrem os projetos delas.
+- O app lançado não leva o servidor de voz. O script é achado pelo `CARGO_MANIFEST_DIR`, que é o caminho do código na máquina que compilou, então a voz só sobe com `pnpm tauri dev`. O caminho é levar `scripts/*.py` como recurso do pacote e achar pelo `resource_dir()`, com o caminho do código como reserva no desenvolvimento. A montagem do ambiente `~/.venvs/mlx-audio` também não está escrita.
+- As certezas do produto (C1 a C12) dividem o código com os cartões do mapa (C01 a C45), e a busca de referência acha os dois. Um prefixo próprio para as certezas resolve.
 - O `tauri.conf.json` está com `"csp": null`. Nenhum componente usa HTML cru hoje (o React escapa o texto dos documentos e dos logs), então é endurecimento e não falha explorável. Mas a janela fala com o PTY, e um HTML injetado por um documento de projeto viraria comando no shell. Vale uma CSP restrita antes de abrir projetos de outras pessoas.
 
 ## Fontes

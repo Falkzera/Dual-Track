@@ -48,7 +48,7 @@ No modo navegador (`pnpm dev` aberto no navegador) não há backend: o painel mo
 
 O app lançado vem como `.dmg` nas [versões do repositório](https://github.com/Falkzera/Dual-Track/releases). Ele não é assinado com uma conta de desenvolvedor da Apple, então o macOS bloqueia a primeira abertura. Depois de arrastar o app para Aplicativos, rode `xattr -dr com.apple.quarantine "/Applications/Dual-Track Studio.app"` uma vez.
 
-A voz da ligação de validação é opcional e precisa de um Mac com Apple Silicon, do ambiente `~/.venvs/mlx-audio` e de uma voz de referência gravada por você. Como montar está em `scripts/agent.md`.
+A voz da ligação de validação é opcional e, por enquanto, só funciona rodando a partir do código, com `pnpm tauri dev`. Ela precisa de um Mac com Apple Silicon, do ambiente Python `~/.venvs/mlx-audio` com o mlx-audio e de uma voz de referência gravada por você, como explica o `scripts/agent.md`. O app lançado ainda não leva o servidor de voz junto.
 
 ## O que cada parte faz
 
@@ -96,4 +96,4 @@ O Dual-Track é construído com agentes de IA, principalmente o Claude Code, e s
 
 ## In English
 
-Dual-Track Studio is a local desktop app (Tauri v2, Rust and React) for following software built with AI coding agents such as Claude Code. Open a project folder and it shows two views of the same repository. The requirements view reads the product document and the story map from Markdown files and draws the discovery frames, the story map and the cards. The development view shows the Claude Code sessions and their subagents, a Kanban of the stories across git worktrees, the tests and the code each story touched. It only reads the observed repository, except for the story map edits you save on screen. The interface and the docs are in Brazilian Portuguese, and issues and pull requests in English are welcome.
+Dual-Track Studio is a local desktop app (Tauri v2, Rust and React) for following software built with AI coding agents such as Claude Code. Open a project folder and it shows two views of the same repository. The requirements view reads the product document and the story map from Markdown files and draws the discovery frames, the story map and the cards. The development view shows the Claude Code sessions and their subagents, a Kanban of the stories across git worktrees, the tests and the code each story touched. It only reads the observed repository, except for the story map edits you save on screen. The interface and the docs are in Brazilian Portuguese. Issues and discussions in English are welcome, and the maintainer can help a pull request follow the Portuguese commit convention described in CONTRIBUTING.md.

@@ -20,10 +20,10 @@ Enquanto o Dual-Track estiver na versão 0.x, só a última versão lançada e a
 
 O Dual-Track roda na máquina de quem usa e lê os arquivos de outros projetos. Os pontos que mais importam:
 
-- **O projeto observado só é lido.** A única escrita é a edição de cartão que a pessoa salva na tela, no mapa de histórias e no documento de produto. Qualquer outro caminho que escreva no projeto aberto é falha.
+- **O projeto observado só é lido.** A única escrita é a edição de cartão que a pessoa salva na tela, no mapa de histórias. Hoje essa restrição mora na tela: o comando do Rust que grava (`files::escrever_markdown`) aceita qualquer `.md` dentro da pasta aberta, e restringir isso no Rust está nas dívidas do roteiro. Um caminho que leve o app a gravar outro arquivo, ou a gravar sem a pessoa salvar, é falha.
 - **A leitura rápida** (`src-tauri/src/readonly_terminal.rs`) só aceita comandos de leitura. Um comando que ela deixe passar e que escreva, apague ou execute outra coisa é falha.
 - **O terminal integrado** é um shell de verdade. Texto vindo de um documento de projeto nunca pode virar comando sem a pessoa apertar Enter.
 - **Os arquivos do Claude Code** são lidos para mostrar as sessões. Os `*.key` da pasta `sessions/` são credenciais e nunca são abertos.
 - **O servidor de voz** (`scripts/voxcpm_tts_server.py`, porta 5219) só atende o próprio app, pela origem e pelo Host.
 
-Um ponto conhecido e ainda aberto está nas dívidas do `docs/roteiro-de-evolucao.md`: a janela roda com `"csp": null` no `tauri.conf.json`.
+Os dois pontos conhecidos e ainda abertos estão nas dívidas do `docs/roteiro-de-evolucao.md`: a gravação restrita só pela tela e a janela com `"csp": null` no `tauri.conf.json`.

@@ -5,7 +5,7 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 ## Como se usa
 
 - **Cada cartão (C01 em diante) se pendura numa oportunidade** do `docs/produto.md` (O1 a O6) e numa fala do dono (F) ou numa issue (#N).
-- **As issues são a porta de entrada de quem contribui** (C12 do produto). Bug, dúvida e proposta chegam por issue, e a proposta aceita vira um cartão aqui, com o número da issue na origem. O caminho inteiro está no `CONTRIBUTING.md`.
+- **As issues são a porta de entrada de quem contribui.** Bug, dúvida e proposta chegam por issue, e a proposta aceita vira um cartão aqui, com o número da issue na origem. O caminho inteiro está no `CONTRIBUTING.md`.
 - **A revisão.** O esforço vai de `E` (um dia de trabalho com agentes) a `EE` (dois ou três dias) e `EEE` (uma semana ou mais). O valor de negócio vai de `$` a `$$$`, e o valor para quem usa, de `♥` a `♥♥♥`. A confiança é verde quando sabemos fazer, amarela quando há uma dúvida a tirar e vermelha quando a incerteza é grande. **O `$` e o `♥` são do dono, e os desta versão são uma proposta que ele ainda não confirmou.**
 - **As ondas 1 a 5 foram registradas depois de feitas**, a partir do git e do roteiro, e não passaram pelo sequenciador. Da onda 8 em diante, até 3 cartões por onda, no máximo 1 vermelho, nunca 3 amarelos ou vermelhos juntos, esforço somado até 5, pelo menos 4 `$` e 4 `♥` por onda, e o cartão que depende de outro vem depois dele (RN-04).
 - **Feita quer dizer na main** (RN-01). As ondas 1 a 9 entraram na main pelo próprio histórico, no primeiro envio do repositório para o GitHub. Da onda 10 em diante, cada história entra por PR, e o estado cita o número dele.

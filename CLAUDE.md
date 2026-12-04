@@ -26,7 +26,7 @@ Antes de dizer que terminou, os quatro primeiros passam. O CI (`.github/workflow
 6. **Todo bug consertado ganha um teste** que falha antes do conserto, pelo motivo do bug, e passa depois.
 7. **Nenhum arquivo passa de 400 linhas.** Os que ainda passam estão nas dívidas do roteiro.
 8. **Textos de tela em português do Brasil.**
-9. **Nada da máquina de quem desenvolve.** Caminho com nome de usuário, e-mail, nome de projeto pessoal e dado real ficam fora do código, dos testes e dos documentos. Teste usa `/Users/voce/...` ou `/p/projeto`, e o que é de cada máquina (a voz de referência, por exemplo) vem de variável de ambiente ou da pasta de configuração.
+9. **Nada da máquina de quem desenvolve.** Caminho com nome de usuário, e-mail, nome de projeto pessoal e dado real ficam fora do código, dos testes e dos documentos. O único e-mail do repositório é o contato do código de conduta. Teste usa `/Users/voce/...` ou `/p/projeto`, e o que é de cada máquina (a voz de referência, por exemplo) vem de variável de ambiente ou da pasta de configuração.
 
 ## Onde está cada coisa
 
