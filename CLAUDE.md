@@ -2,6 +2,8 @@
 
 Aplicativo de desktop (Tauri v2: Rust em `src-tauri/`, React 19 com TypeScript e Tailwind 4 em `src/`) que acompanha o desenvolvimento feito com agentes num outro repositório. O que ele é e como roda está no README. Para quem ele é e por quê está em `docs/produto.md`, e o que vem a seguir, em cartões e ondas, está em `docs/mapa-de-historias.md`, no mesmo formato que o painel recomenda aos outros projetos (abrir este repositório no próprio app mostra o diagnóstico, o quadro e o story map dele). As ideias ainda sem cartão e as dívidas ficam em `docs/roteiro-de-evolucao.md`.
 
+O repositório é público, sob a licença MIT. Como alguém de fora contribui (issue, branch, PR, o backlog) está no `CONTRIBUTING.md`, e como se lança uma versão, no `docs/lancamentos.md`.
+
 ## Comandos
 
 ```bash
@@ -12,7 +14,7 @@ python3 scripts/test_tts_texto.py  # o texto da narradora e as origens aceitas
 pnpm build
 ```
 
-Antes de dizer que terminou, os quatro primeiros passam. O CI (`.github/workflows/ci.yml`) roda os cinco em todo PR, e o check `verificar` é obrigatório para o merge na main, que só aceita PR com squash.
+Antes de dizer que terminou, os quatro primeiros passam. O CI (`.github/workflows/ci.yml`) roda os cinco em todo PR, no runner do GitHub, e o check `verificar` é obrigatório para o merge na main, que só aceita PR com squash. Runner auto-hospedado não entra aqui: num repositório público, o PR de um fork rodaria código na máquina de quem mantém.
 
 ## Regras deste repositório
 
@@ -24,6 +26,7 @@ Antes de dizer que terminou, os quatro primeiros passam. O CI (`.github/workflow
 6. **Todo bug consertado ganha um teste** que falha antes do conserto, pelo motivo do bug, e passa depois.
 7. **Nenhum arquivo passa de 400 linhas.** Os que ainda passam estão nas dívidas do roteiro.
 8. **Textos de tela em português do Brasil.**
+9. **Nada da máquina de quem desenvolve.** Caminho com nome de usuário, e-mail, nome de projeto pessoal e dado real ficam fora do código, dos testes e dos documentos. Teste usa `/Users/voce/...` ou `/p/projeto`, e o que é de cada máquina (a voz de referência, por exemplo) vem de variável de ambiente ou da pasta de configuração.
 
 ## Onde está cada coisa
 

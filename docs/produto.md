@@ -4,8 +4,9 @@ Para quem é, que problema resolve, o que é e o que não é, que premissas falt
 
 | Data | O que mudou |
 |---|---|
-| 2026-11-17 | Primeira versão, montada a partir das falas do dono nas conversas de 2026-11-16 e 2026-11-17, do discovery antigo da pasta `.orchestrator/` (apagada depois; o git guarda, em `git show 3dcfdfa:.orchestrator/`), do README, do roteiro e do histórico do git. Tudo o que não tem fala do dono está marcado como suposição ou proposta |
+| 2026-11-17 | Primeira versão, montada a partir das falas do dono nas conversas de 2026-11-16 e 2026-11-17, do discovery antigo da pasta `.orchestrator/` (apagada depois; o git guarda, em `git show 198e6ca:.orchestrator/`), do README, do roteiro e do histórico do git. Tudo o que não tem fala do dono está marcado como suposição ou proposta |
 | 2026-11-26 | O dono ampliou o objetivo para a gestão completa do uso da IA nos projetos, com a revisão de engenharia e a de segurança ligadas a cada história (F16, F17). Entraram a O6, a C9, a S7, as P7 e P8, o rigor do próprio Dual-Track, as RN-08 e RN-09 e uma métrica. Na mesma conversa, o dono decidiu que o Dual-Track lança os agentes de cada cartão (F18, C10) e pôs a onda 11 na frente da 10 (F19). A visão e as regras novas são proposta |
+| 2026-12-04 | O dono decidiu abrir o código para receber contribuições (F20), sob a licença MIT (F21), o que responde a D1. O backlog fica no mapa, e as issues são a porta de entrada de quem contribui (F22), o que responde a D6. Entraram a C11 e a C12, a letra do rigor subiu para D pelo gatilho que ela mesma previa, e a P6 ganhou como testar |
 
 **Evidência de hoje: uma pessoa, o próprio dono (n=1).** O Dual-Track nasceu para o uso dele, em vários projetos ao mesmo tempo. Ninguém mais foi ouvido.
 
@@ -71,6 +72,12 @@ Nas falas deste dia, o que está entre colchetes substitui o nome de um guia pes
 - **F18** "a primeira!" (resposta à pergunta se o Dual-Track passa a lançar os agentes de cada cartão ou continua deixando o comando no terminal à espera do Enter)
 - **F19** "sim" (resposta à pergunta se a onda 11 passa na frente da onda 10)
 
+### 2026-12-04
+
+- **F20** "Meu objetivo é que esse projeto seja open source, mas siga as diretrizes da engenharia de software e tudo mais. [...] A ideia é que eu receba contribuições e melhorias de outros engenheiros de software e profissionais de tecnologia"
+- **F21** "MIT" (resposta à pergunta sobre a licença, entre MIT, Apache-2.0 e GPL-3.0)
+- **F22** "Híbrido" (resposta à pergunta de onde fica o backlog quando outras pessoas contribuírem: issues para bug, dúvida e proposta, e o mapa como o backlog do produto, que o app continua lendo)
+
 ## Problema declarado
 
 Quem orquestra agentes em vários projetos precisa ver, num lugar só, o que cada projeto decidiu construir e o que os agentes estão entregando, porque entre vários terminais a pessoa perde em que pé cada projeto está e quem espera por ela.
@@ -110,6 +117,8 @@ Quem orquestra agentes em vários projetos precisa ver, num lugar só, o que cad
 | C8 | O quadro dos requisitos é desenhado com o React Flow | F3 |
 | C9 | O dono quer gerir o uso da IA no projeto inteiro, do requisito ao merge, com a revisão de engenharia e a de segurança ligadas a cada história | F16, F17 |
 | C10 | O Dual-Track lança os agentes de cada cartão, e não só deixa o comando no terminal. A regra 2 do CLAUDE.md muda junto com o cartão que construir isso (C31) | F18 |
+| C11 | O código é aberto, sob a licença MIT, e recebe contribuições de outras pessoas | F20, F21 |
+| C12 | O backlog do produto continua no mapa, que o app lê. As issues são a porta de entrada de quem contribui, e a proposta aceita vira cartão com o número da issue | F22 |
 
 ### Suposições
 
@@ -127,12 +136,12 @@ Quem orquestra agentes em vários projetos precisa ver, num lugar só, o que cad
 
 | | Dúvida | Fonte |
 |---|---|---|
-| D1 | O Dual-Track é só do dono ou vira produto para outras pessoas? | S1 |
+| D1 | O Dual-Track é só do dono ou vira produto para outras pessoas? Respondida em 2026-12-04 pela C11. Se há público além do dono continua sendo a P6 | S1 |
 | D2 | Além do Claude Code, que IAs entram no diagnóstico (Codex, Antigravity)? | F12 |
 | D3 | O mapa das sessões com zoom vale o espaço, ou a grade basta? | F4, F8 |
 | D4 | "Modificar as cores" quer dizer só a confiança, ou uma cor livre por cartão? | F11 |
 | D5 | O limite de trabalho em andamento é de 3 histórias e 3 PRs, ou de 2 por coluna, como no discovery antigo? | Discovery antigo, D-01 |
-| D6 | Quando o repositório for para o GitHub, o mapa continua no arquivo ou vai para as issues? | Inferência |
+| D6 | Quando o repositório for para o GitHub, o mapa continua no arquivo ou vai para as issues? Respondida em 2026-12-04 pela C12 | Inferência |
 
 ## Premissas
 
@@ -145,7 +154,7 @@ As importantes e sem evidência são as primeiras a testar.
 | P3 | Corrigir o cartão na tela é mais rápido que pedir ao Claude no terminal | Desejo | Média | Fraca (F11) | Contar as edições pela tela e pelo terminal em duas semanas |
 | P4 | Os arquivos internos do Claude Code são estáveis o bastante para ler | Factibilidade | Alta | Média (S5) | Conferir a leitura das sessões a cada versão nova do Claude Code |
 | P5 | O mapa das sessões com zoom ajuda mais que a grade | Desejo | Baixa | Nenhuma | Perguntar ao dono antes de construir (D3) |
-| P6 | Há público além do dono | Viabilidade | Baixa | Nenhuma | Só se o dono decidir abrir o produto (D1) |
+| P6 | Há público além do dono | Viabilidade | Baixa | Nenhuma | Contar as issues, os PRs e as pessoas de fora que contribuem nos três meses depois da abertura do código (C11) |
 | P7 | Ver os achados da revisão e da segurança por história, abertos no arquivo e na linha, faz o dono validar mais rápido e com menos risco | Desejo | Alta | Nenhuma | Comparar o tempo entre o PR aberto e o merge de uma onda com e sem a vista dos achados |
 | P8 | Conferir o diff pelos caminhos que ele toca acerta a trilha da história sem perguntar à IA | Factibilidade | Média | Fraca (a regra já está no mapa) | Rodar a conferência nas ondas 6 a 9 e comparar com a trilha escrita em cada história |
 
@@ -175,7 +184,7 @@ O rigor de um projeto vem de dois eixos. A zona diz quanto se sabe do problema e
 | Eixo | O Dual-Track | Por quê |
 |---|---|---|
 | Zona | Complexa | Os requisitos mudam a cada conversa com o dono, e a leitura dos arquivos internos do Claude Code é incerta (P4) |
-| Letra | C, ferramenta pessoal | Roda só na máquina do dono, sem conta e sem dinheiro. Sobe para D se virar produto para outras pessoas (D1) |
+| Letra | D, desde 2026-12-04 | Era C enquanto rodava só na máquina do dono. Com o código aberto (C11), o app roda na máquina de outras pessoas, que é o gatilho que esta linha previa. Continua sem conta e sem dinheiro, mas um defeito no terminal ou na gravação atinge o projeto de quem usa, e a letra D pede uma auditoria rápida de segurança antes de cada lançamento |
 | Parte mais crítica | O terminal integrado e a gravação nos documentos | O terminal roda comandos de verdade, e a gravação mexe no projeto observado. As histórias que tocam essas partes são da trilha crítica |
 
 ## Regras de negócio
@@ -200,7 +209,7 @@ O rigor de um projeto vem de dois eixos. A zona diz quanto se sabe do problema e
 | RNF-02 | Desempenho | A leitura periódica não empilha | CLAUDE.md, regra 4 | Toda leitura periódica tem a guarda de "já estou lendo" | Revisão do código |
 | RNF-03 | Segurança | O painel só lê o projeto observado, com a exceção da RN-05 | CLAUDE.md, regra 2 | Git com `--no-optional-locks`, e toda leitura nova da aba de leitura rápida tem teste do que passa e do que é barrado | `cargo test` |
 | RNF-04 | Correção | A tela não inventa estado | CLAUDE.md, regra 5 | O que não se sabe aparece como pendente, desconhecido ou "conferir na mão", nunca como verde | Testes da telemetria |
-| RNF-05 | Portabilidade | Nada fixo de uma onda, de uma história ou de uma pasta | CLAUDE.md, regra 1 | Nenhum caminho de projeto no código, e dado de exemplo só no modo navegador e nos testes | Revisão do código |
+| RNF-05 | Portabilidade | Nada fixo de uma onda, de uma história ou de uma pasta | CLAUDE.md, regras 1 e 9 | Nenhum caminho de projeto ou da máquina de quem desenvolve no código, e dado de exemplo só no modo navegador e nos testes | Revisão do código |
 | RNF-06 | Manutenibilidade | Arquivo pequeno | CLAUDE.md, regra 7 | Nenhum arquivo passa de 400 linhas, e os que passam estão nas dívidas | Contagem de linhas |
 | RNF-07 | Confiabilidade | Bug consertado não volta | CLAUDE.md, regra 6 | Todo conserto tem um teste que falhou antes pelo motivo do bug | Revisão do PR |
 | RNF-08 | Usabilidade | A tela fala a língua de quem usa | CLAUDE.md, regra 8 | Todo texto de tela em português do Brasil | Revisão da tela |
