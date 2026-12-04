@@ -1,8 +1,9 @@
 name: Lançamento
 
-# Uma tag vX.Y.Z na main compila o app do macOS e abre o rascunho do lançamento, com as notas
+# Uma tag vX.Y.Z enviada para o GitHub compila o app do macOS e abre o rascunho do lançamento, com as notas
 # geradas dos PRs. Quem mantém confere o rascunho e publica. Rodado à mão (workflow_dispatch),
-# só compila e guarda o .dmg como artefato do job, sem publicar nada: serve para testar o caminho.
+# só compila e guarda o .dmg como artefato do job, sem publicar nada, mesmo escolhendo uma tag:
+# serve para testar o caminho.
 on:
   push:
     tags: ["v[0-9]+.[0-9]+.[0-9]+"]
@@ -23,7 +24,7 @@ jobs:
         with:
           persist-credentials: false
       - name: a tag bate com a versão do app
-        if: github.ref_type == 'tag'
+        if: github.event_name == 'push'
         run: |
           tag="${GITHUB_REF_NAME#v}"
           pacote=$(node -p "require('./package.json').version")
@@ -41,7 +42,7 @@ jobs:
       - name: compilar o app
         run: pnpm tauri build --target universal-apple-darwin
       - name: rascunho do lançamento
-        if: github.ref_type == 'tag'
+        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -49,7 +50,7 @@ jobs:
             --generate-notes --title "Dual-Track Studio $GITHUB_REF_NAME" \
             src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
       - name: guardar o app do teste
-        if: github.ref_type != 'tag'
+        if: github.event_name != 'push'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dual-track-macos
