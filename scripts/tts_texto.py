@@ -114,4 +114,9 @@ def caminho_da_voz(ambiente, home: str) -> Path:
     if escolhida == "~" or escolhida.startswith("~/"):
         escolhida = home + escolhida[1:]
     caminho = Path(escolhida)
-    return caminho.with_suffix("") if caminho.suffix in (".wav", ".txt") else caminho
+    return caminho.with_suffix("") if caminho.suffix.lower() in (".wav", ".txt") else caminho
+
+
+def arquivos_da_voz(caminho: Path):
+    """O áudio e a fala da voz de referência. O ponto do nome fica no nome ("ana.silva" vira "ana.silva.wav")."""
+    return caminho.with_name(caminho.name + ".wav"), caminho.with_name(caminho.name + ".txt")

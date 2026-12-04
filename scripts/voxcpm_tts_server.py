@@ -29,18 +29,18 @@ from mlx_audio.audio_io import write as audio_write
 from mlx_audio.tts.utils import load_model
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from tts_texto import caminho_da_voz, host_permitido, origem_permitida, preparar_texto_para_locucao  # noqa: E402
+from tts_texto import arquivos_da_voz, caminho_da_voz, host_permitido, origem_permitida, preparar_texto_para_locucao  # noqa: E402
 
 PORT = 5219
 VOXCPM2_MODEL_ID = "mlx-community/VoxCPM2-8bit"
-VOZ_DE_REFERENCIA = caminho_da_voz(os.environ, os.path.expanduser("~"))
-if not (VOZ_DE_REFERENCIA.with_suffix(".wav").is_file() and VOZ_DE_REFERENCIA.with_suffix(".txt").is_file()):
+VOZ_WAV, VOZ_TXT = arquivos_da_voz(caminho_da_voz(os.environ, os.path.expanduser("~")))
+if not (VOZ_WAV.is_file() and VOZ_TXT.is_file()):
     sys.exit(
-        f"[VoxCPM2] Falta a voz de referência: {VOZ_DE_REFERENCIA}.wav e {VOZ_DE_REFERENCIA}.txt "
+        f"[VoxCPM2] Falta a voz de referência: {VOZ_WAV} e {VOZ_TXT} "
         "(a fala do áudio). Aponte DUAL_TRACK_VOZ para outro caminho, sem a extensão."
     )
-REF_WAV = str(VOZ_DE_REFERENCIA.with_suffix(".wav"))
-REF_TXT = VOZ_DE_REFERENCIA.with_suffix(".txt").read_text(encoding="utf-8").strip()
+REF_WAV = str(VOZ_WAV)
+REF_TXT = VOZ_TXT.read_text(encoding="utf-8").strip()
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 # O cache ficava em public/tts-cache, e o Vite copiava os 14 MB de WAV para dentro do app.

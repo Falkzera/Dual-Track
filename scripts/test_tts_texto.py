@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from tts_texto import caminho_da_voz, extenso, host_permitido, origem_permitida, preparar_texto_para_locucao  # noqa: E402
+from tts_texto import arquivos_da_voz, caminho_da_voz, extenso, host_permitido, origem_permitida, preparar_texto_para_locucao  # noqa: E402
 
 
 class TestTextoDaNarradora(unittest.TestCase):
@@ -61,6 +61,18 @@ class TestVozDeReferencia(unittest.TestCase):
     def test_o_caminho_vale_com_ou_sem_extensao_e_com_til(self):
         self.assertEqual(caminho_da_voz({"DUAL_TRACK_VOZ": "/vozes/minha.wav"}, "/home/ana"), Path("/vozes/minha"))
         self.assertEqual(caminho_da_voz({"DUAL_TRACK_VOZ": "~/vozes/minha.txt"}, "/home/ana"), Path("/home/ana/vozes/minha"))
+        self.assertEqual(caminho_da_voz({"DUAL_TRACK_VOZ": "/vozes/minha.WAV"}, "/home/ana"), Path("/vozes/minha"))
+
+    def test_o_ponto_no_nome_da_voz_fica_no_nome(self):
+        # Com with_suffix, "ana.silva" virava "ana.wav", e o servidor procurava o arquivo errado.
+        self.assertEqual(
+            arquivos_da_voz(caminho_da_voz({"DUAL_TRACK_VOZ": "/vozes/ana.silva"}, "/home/ana")),
+            (Path("/vozes/ana.silva.wav"), Path("/vozes/ana.silva.txt")),
+        )
+        self.assertEqual(
+            arquivos_da_voz(Path("/vozes/voz-1.2")),
+            (Path("/vozes/voz-1.2.wav"), Path("/vozes/voz-1.2.txt")),
+        )
 
 
 if __name__ == "__main__":
