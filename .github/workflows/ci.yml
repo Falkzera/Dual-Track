@@ -2,6 +2,10 @@ name: CI
 
 on:
   pull_request:
+  # Na main, só para guardar o cache do Rust: o cache de um PR só serve àquele PR, e o da main
+  # serve a todos.
+  push:
+    branches: [main]
 
 permissions:
   contents: read
@@ -10,21 +14,19 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# Roda no runner do Mac, numa máquina Linux arm64 isolada do OrbStack, com as bibliotecas do
-# Tauri para Linux (WebKitGTK) e o Rust instalados nela. Sem cache do GitHub: o store do pnpm,
-# o Node e o Rust ficam guardados na própria máquina entre execuções. Sem `paths`, para o
-# check obrigatório nunca ficar esperando num PR que só mexe em documento.
+# Roda no runner do GitHub, que é gratuito em repositório público e nasce limpo a cada execução.
+# Nunca num runner auto-hospedado: num repositório público, o PR de um fork rodaria código na
+# máquina de quem mantém. Sem `paths`, para o check obrigatório nunca ficar esperando num PR que
+# só mexe em documento. Nunca `pull_request_target`: o PR de fork roda com o token só de leitura.
 jobs:
   verificar:
     name: verificar
-    runs-on: [self-hosted, falcao-mac-arm]
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
-    env:
-      # Fora da pasta do checkout, que é limpa a cada execução: a compilação do Tauri fica
-      # guardada e o segundo PR não recompila tudo.
-      CARGO_TARGET_DIR: ${{ github.workspace }}/../cargo-target
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 26
@@ -36,8 +38,23 @@ jobs:
         run: pnpm build
       - name: texto da narradora
         run: python3 scripts/test_tts_texto.py
-      - run: echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      # As bibliotecas que o Tauri pede no Linux (WebKitGTK e afins). O Rust já vem na imagem.
+      - name: bibliotecas do Tauri
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev \
+            libayatana-appindicator3-dev librsvg2-dev
+      # A compilação do Tauri leva minutos do zero. O PR restaura o cache guardado pela main.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            src-tauri/target
+          key: cargo-${{ runner.os }}-${{ hashFiles('src-tauri/Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-
       # Depois do build, porque o Tauri embute a pasta dist ao compilar.
       - name: testes do Rust
         working-directory: src-tauri
-        run: cargo test
+        run: cargo test --locked

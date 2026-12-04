@@ -1,0 +1,57 @@
+name: Bug
+description: Algo no Dual-Track não funciona como deveria
+labels: ["bug", "triagem"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por relatar. Se for uma falha de segurança, não abra issue: use o relato privado descrito no SECURITY.md.
+  - type: textarea
+    id: aconteceu
+    attributes:
+      label: O que aconteceu
+      description: O que você viu na tela, com a mensagem de erro se houver.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que você esperava
+    validations:
+      required: true
+  - type: textarea
+    id: reproduzir
+    attributes:
+      label: Como reproduzir
+      description: Os passos, a partir da abertura do app. Se depender do projeto aberto, diga o que ele tem (git, worktrees, docs/mapa-de-historias.md, diário em coverage/).
+      placeholder: |
+        1. Abrir a pasta de um projeto com ...
+        2. Ir em Desenvolvimento → Kanban
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do Dual-Track
+      description: A versão lançada ou o commit (git rev-parse --short HEAD).
+    validations:
+      required: true
+  - type: input
+    id: sistema
+    attributes:
+      label: Sistema
+      placeholder: macOS 26.1, Apple Silicon
+    validations:
+      required: true
+  - type: input
+    id: claude
+    attributes:
+      label: Versão do Claude Code (se o bug envolve sessões)
+      description: claude --version. O painel lê arquivos internos do Claude Code, que mudam entre versões.
+  - type: textarea
+    id: registros
+    attributes:
+      label: Registros
+      description: Saída do terminal do pnpm tauri dev ou do console da janela. Tire caminhos e nomes que você não quer publicar.
+      render: text

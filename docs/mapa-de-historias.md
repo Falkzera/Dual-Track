@@ -4,7 +4,8 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 
 ## Como se usa
 
-- **Cada cartão (C01 em diante) se pendura numa oportunidade** do `docs/produto.md` (O1 a O5) e numa fala do dono (F).
+- **Cada cartão (C01 em diante) se pendura numa oportunidade** do `docs/produto.md` (O1 a O6) e numa fala do dono (F) ou numa issue (#N).
+- **As issues são a porta de entrada de quem contribui.** Bug, dúvida e proposta chegam por issue, e a proposta aceita vira um cartão aqui, com o número da issue na origem. O caminho inteiro está no `CONTRIBUTING.md`.
 - **A revisão.** O esforço vai de `E` (um dia de trabalho com agentes) a `EE` (dois ou três dias) e `EEE` (uma semana ou mais). O valor de negócio vai de `$` a `$$$`, e o valor para quem usa, de `♥` a `♥♥♥`. A confiança é verde quando sabemos fazer, amarela quando há uma dúvida a tirar e vermelha quando a incerteza é grande. **O `$` e o `♥` são do dono, e os desta versão são uma proposta que ele ainda não confirmou.**
 - **As ondas 1 a 5 foram registradas depois de feitas**, a partir do git e do roteiro, e não passaram pelo sequenciador. Da onda 8 em diante, até 3 cartões por onda, no máximo 1 vermelho, nunca 3 amarelos ou vermelhos juntos, esforço somado até 5, pelo menos 4 `$` e 4 `♥` por onda, e o cartão que depende de outro vem depois dele (RN-04).
 - **Feita quer dizer na main** (RN-01). As ondas 1 a 9 entraram na main pelo próprio histórico, no primeiro envio do repositório para o GitHub. Da onda 10 em diante, cada história entra por PR, e o estado cita o número dele.
@@ -65,15 +66,15 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 
 | Onda | Cartões | E | $ | ♥ | Confiança | Estado |
 |---|---|---|---|---|---|---|
-| 1 · O painel lê a onda | C01, C02, C03 | 6 | 9 | 8 | verdes | feita, na main (561308b) |
-| 2 · Testes, código e voz | C04, C05, C06 | 6 | 5 | 6 | 1 amarela | feita, na main (561308b) |
-| 3 · A visão de requisitos | C07, C08, C09 | 4 | 6 | 8 | verdes | feita, na main (12fdb74, d91de68, ca54db8) |
-| 4 · O projeto inteiro | C10, C11, C12 | 4 | 7 | 8 | verdes | feita, na main (2feb791, 9feaa3a, 702eedf) |
-| 5 · As sessões à vista | C13, C14, C15 | 5 | 6 | 8 | verdes | feita, na main (73b18b9, 482fbf5, 2b4cfe6) |
-| 6 · Abrir o projeto | C16, C17, C18 | 5 | 7 | 8 | 1 amarela | feita, na main (720a38e) |
-| 7 · Os requisitos conectados | C19, C20, C21 | 4 | 6 | 7 | verdes | feita, na main (da59687) |
-| 8 · Tudo conectado | C22, C23, C24 | 4 | 5 | 6 | verdes | feita, na main (d53d5e2) |
-| 9 · As sessões arrumadas | C25, C26, C27 | 4 | 5 | 6 | verdes | feita, na main (5e9fbde) |
+| 1 · O painel lê a onda | C01, C02, C03 | 6 | 9 | 8 | verdes | feita, na main (1db7871) |
+| 2 · Testes, código e voz | C04, C05, C06 | 6 | 5 | 6 | 1 amarela | feita, na main (1db7871) |
+| 3 · A visão de requisitos | C07, C08, C09 | 4 | 6 | 8 | verdes | feita, na main (858ed3e, 40317bd, 9a19149) |
+| 4 · O projeto inteiro | C10, C11, C12 | 4 | 7 | 8 | verdes | feita, na main (25ca891, f4693dd, a6b03ac) |
+| 5 · As sessões à vista | C13, C14, C15 | 5 | 6 | 8 | verdes | feita, na main (a371290, 4ec576e, a6ab5ac) |
+| 6 · Abrir o projeto | C16, C17, C18 | 5 | 7 | 8 | 1 amarela | feita, na main (28e3536) |
+| 7 · Os requisitos conectados | C19, C20, C21 | 4 | 6 | 7 | verdes | feita, na main (d46b661) |
+| 8 · Tudo conectado | C22, C23, C24 | 4 | 5 | 6 | verdes | feita, na main (1f37bcc) |
+| 9 · As sessões arrumadas | C25, C26, C27 | 4 | 5 | 6 | verdes | feita, na main (0f8fecf) |
 | 10 · Orquestrar de dentro | C28, C29 | 4 | 5 | 5 | 1 amarela | só os cartões |
 | 11 · Os contratos à vista | C35, C36, C37 | 3 | 7 | 7 | verdes | a próxima, na frente da 10 por decisão do dono (F19) |
 | 12 · A revisão à vista | C38, C39, C40 | 5 | 7 | 7 | 1 amarela | proposta de 2026-11-26, a confirmar pelo dono |

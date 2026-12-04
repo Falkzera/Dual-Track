@@ -1,0 +1,15 @@
+# As seções das notas que o GitHub gera para cada lançamento, pela etiqueta do PR.
+changelog:
+  categories:
+    - title: Novidades
+      labels: ["proposta"]
+    - title: Correções
+      labels: ["bug"]
+    - title: Documentação
+      labels: ["documentação"]
+    - title: Manutenção
+      labels: ["dívida"]
+    - title: Dependências
+      labels: ["dependências"]
+    - title: Outras mudanças
+      labels: ["*"]

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Dúvida ou ideia ainda solta
+    url: https://github.com/Falkzera/Dual-Track/discussions
+    about: Para perguntar como usar ou conversar sobre uma ideia antes de virar proposta.
+  - name: Vulnerabilidade de segurança
+    url: https://github.com/Falkzera/Dual-Track/security/advisories/new
+    about: Relato privado. Não abra issue pública para falha de segurança.

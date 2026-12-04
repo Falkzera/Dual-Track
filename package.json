@@ -2,7 +2,13 @@
   "name": "dual-track-desktop",
   "private": true,
   "version": "0.1.0",
-  "description": "Orquestrador Local de Engenharia de Software IA-First (Obsidian + Ghostty CLI + Kanban Dual-Track em Tauri/Rust)",
+  "description": "Painel de desktop que acompanha o desenvolvimento feito com agentes de IA, dos requisitos ao merge",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Falkzera/Dual-Track"
+  },
+  "packageManager": "pnpm@11.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite --port 1420 --strictPort",

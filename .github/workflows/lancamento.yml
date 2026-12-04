@@ -1,0 +1,58 @@
+name: Lançamento
+
+# Uma tag vX.Y.Z enviada para o GitHub compila o app do macOS e abre o rascunho do lançamento, com as notas
+# geradas dos PRs. Quem mantém confere o rascunho e publica. Rodado à mão (workflow_dispatch),
+# só compila e guarda o .dmg como artefato do job, sem publicar nada, mesmo escolhendo uma tag:
+# serve para testar o caminho.
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  app-macos:
+    name: app do macOS
+    runs-on: macos-15
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: a tag bate com a versão do app
+        if: github.event_name == 'push'
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          pacote=$(node -p "require('./package.json').version")
+          tauri=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          cargo=$(sed -n 's/^version = "\(.*\)"/\1/p' src-tauri/Cargo.toml | head -1)
+          echo "tag $tag · package.json $pacote · tauri.conf.json $tauri · Cargo.toml $cargo"
+          [ "$tag" = "$pacote" ] && [ "$tag" = "$tauri" ] && [ "$tag" = "$cargo" ]
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+      - run: npm install -g pnpm@11.3.0
+      - run: pnpm install --frozen-lockfile
+      - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      # Universal: um app só para Apple Silicon e Intel. Sem assinatura da Apple por enquanto.
+      - name: compilar o app
+        run: pnpm tauri build --target universal-apple-darwin
+      - name: rascunho do lançamento
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+            --generate-notes --title "Dual-Track Studio $GITHUB_REF_NAME" \
+            src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+      - name: guardar o app do teste
+        if: github.event_name != 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dual-track-macos
+          path: src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          retention-days: 7
