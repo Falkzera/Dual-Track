@@ -1,7 +1,32 @@
 version: 2
+# Uma vez por mês, com 7 dias de espera depois de cada versão nova sair (dá tempo de uma versão
+# maliciosa ser descoberta antes de chegar aqui). Minor e patch vêm num PR só por ecossistema.
 updates:
   # As actions do CI estão fixadas por SHA, e é por aqui que o SHA anda.
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
+    labels: ["dependências"]
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    labels: ["dependências"]
+    groups:
+      javascript:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: cargo
+    directory: /src-tauri
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    labels: ["dependências"]
+    groups:
+      rust:
+        update-types: ["minor", "patch"]

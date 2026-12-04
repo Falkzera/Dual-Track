@@ -1,8 +1,10 @@
 [package]
 name = "dual-track-desktop"
 version = "0.1.0"
-description = "Orquestrador Local de Engenharia de Software IA-First (Dual-Track Agile em Rust/Tauri)"
-authors = ["Falcão"]
+description = "Painel de desktop que acompanha o desenvolvimento feito com agentes de IA, dos requisitos ao merge"
+license = "MIT"
+repository = "https://github.com/Falkzera/Dual-Track"
+authors = ["Lucas Falcão"]
 edition = "2021"
 
 [lib]
