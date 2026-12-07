@@ -33,3 +33,4 @@ Antes de dizer que terminou, os quatro primeiros passam. O CI (`.github/workflow
 - `src-tauri/src/agent.md`: os módulos do backend.
 - `src/agent.md`: a interface, os módulos puros de `src/lib` e os componentes.
 - `scripts/agent.md`: o servidor de voz local.
+- `docs/uml/`: os casos de uso, as classes e os objetos do próprio Dual-Track, tirados do código e ainda em validação, com a lista do que o código e os documentos dizem diferente.

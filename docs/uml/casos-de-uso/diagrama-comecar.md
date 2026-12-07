@@ -1,0 +1,55 @@
+> **Estado:** em validação, revisado pelo agente revisor em 07/12/2026 · **Versão:** 0.3 · **Data:** 07/12/2026 · **Origem:** a atividade Começar do story map (C15 a C18), o C10, da atividade Por baixo, o README e o código na `main` (e301239)
+
+# Diagrama de casos de uso · Começar
+
+O que o dono faz para pôr um projeto no painel e deixar a tela do jeito dele: abrir a pasta, escolher a worktree, ver o que falta, aprender a usar e ajustar a tela.
+
+```mermaid
+flowchart LR
+  macos["«ator»<br/>macOS"]
+  workflow["«ator»<br/>Workflow das ondas"]
+  dono["«ator»<br/>Dono do projeto"]
+  git["«ator»<br/>Git"]
+  subgraph sistema["Dual-Track · Começar"]
+    uc02(["UC02 Escolher a worktree lida"])
+    uc01(["UC01 Abrir um projeto"])
+    uc03(["UC03 Diagnosticar o projeto"])
+    uc04(["UC04 Pedir ao agente os documentos que faltam"])
+    uc05(["UC05 Aprender a usar o painel"])
+    uc06(["UC06 Ajustar a tela"])
+  end
+  workflow --- uc02
+  git --- uc02
+  git --- uc01
+  macos --- uc01
+  dono --- uc02
+  dono --- uc01
+  dono --- uc03
+  dono --- uc04
+  dono --- uc05
+  dono --- uc06
+  uc01 -.->|"«include»"| uc03
+  uc04 -.->|"«extend» o dono pede ao Claude"| uc03
+```
+
+| ID | Caso de uso | Ator | Prioridade | Documento |
+|---|---|---|---|---|
+| UC01 | Abrir um projeto | Dono do projeto, macOS, Git | Essencial | [UC01](UC01-abrir-um-projeto.md) |
+| UC02 | Escolher a worktree lida | Dono do projeto, Git, Workflow das ondas | Importante | [UC02](UC02-escolher-a-worktree-lida.md) |
+| UC03 | Diagnosticar o projeto | Dono do projeto | Essencial | [UC03](UC03-diagnosticar-o-projeto.md) |
+| UC04 | Pedir ao agente os documentos que faltam | Dono do projeto | Importante | [UC04](UC04-pedir-ao-agente-os-documentos-que-faltam.md) |
+| UC05 | Aprender a usar o painel | Dono do projeto | Desejável | [UC05](UC05-aprender-a-usar-o-painel.md) |
+| UC06 | Ajustar a tela | Dono do projeto | Desejável | [UC06](UC06-ajustar-a-tela.md) |
+
+## Pontos a validar
+
+- Abrir o projeto **inclui** o diagnóstico: toda abertura que dá certo, pela janela ou pelos recentes, abre o diagnóstico (`App.tsx`, `abrirProjeto`). O diagnóstico tem vida própria (slide 79), porque o dono também o abre pelo menu do projeto. O diagnóstico **deve** abrir a cada abertura, ou só na primeira vez de cada projeto?
+- O pedido ao agente (UC04) é extend: o dono **pode** pedir, e o diagnóstico vale sem ele. O botão existe mesmo sem nada faltando, e aí pede ao Claude para conferir se os documentos batem com o código.
+
+## Histórico
+
+| Versão | Data | O que mudou |
+|---|---|---|
+| 0.1 | 07/12/2026 | Primeira versão, gerada do código |
+| 0.2 | 07/12/2026 | Revisão do agente revisor: o Dono ligado ao UC04, o Git do lado dos atores para a linha não cruzar o UC04, e o C10 na atividade dele |
+| 0.3 | 07/12/2026 | Segunda rodada do agente revisor: os casos e as ligações reordenados para nenhuma linha atravessar uma elipse |

@@ -1,0 +1,52 @@
+> **Estado:** em validação, revisado pelo agente revisor em 07/12/2026 · **Versão:** 0.2 · **Data:** 07/12/2026 · **Origem:** as atividades Acompanhar a entrega e Por baixo do story map (C01, C03 a C05, C12, C27), o README e o código na `main` (e301239)
+
+# Diagrama de casos de uso · Acompanhar a entrega
+
+A visão de desenvolvimento: o dono vê onde cada história está, confere o que ela entregou, os testes e o código, tudo lido do diário, do mapa e do git.
+
+```mermaid
+flowchart LR
+  dono["«ator»<br/>Dono do projeto"]
+  git["«ator»<br/>Git"]
+  workflow["«ator»<br/>Workflow das ondas"]
+  orbstack["«ator»<br/>OrbStack"]
+  subgraph sistema["Dual-Track · Acompanhar a entrega"]
+    uc20(["UC20 Conferir uma história"])
+    uc19(["UC19 Acompanhar o Kanban do projeto"])
+    uc22(["UC22 Ler o código da história"])
+    uc23(["UC23 Ler a onda da worktree"])
+    uc21(["UC21 Acompanhar os testes"])
+  end
+  dono --- uc20
+  dono --- uc19
+  dono --- uc22
+  dono --- uc21
+  uc20 -.->|"«extend» o dono escolhe um cartão"| uc19
+  uc19 -.->|"«include»"| uc23
+  uc22 -.->|"«include»"| uc23
+  uc23 --- workflow
+  uc23 --- git
+  uc22 --- git
+  uc21 --- workflow
+  uc21 --- orbstack
+```
+
+| ID | Caso de uso | Ator | Prioridade | Documento |
+|---|---|---|---|---|
+| UC19 | Acompanhar o Kanban do projeto | Dono do projeto | Essencial | [UC19](UC19-acompanhar-o-kanban-do-projeto.md) |
+| UC20 | Conferir uma história | Dono do projeto | Essencial | [UC20](UC20-conferir-uma-historia.md) |
+| UC21 | Acompanhar os testes | Dono do projeto, OrbStack, Workflow das ondas | Importante | [UC21](UC21-acompanhar-os-testes.md) |
+| UC22 | Ler o código da história | Dono do projeto, Git | Importante | [UC22](UC22-ler-o-codigo-da-historia.md) |
+| UC23 | Ler a onda da worktree | (incluído) Git, Workflow das ondas | Essencial | [UC23](UC23-ler-a-onda-da-worktree.md) |
+
+## Pontos a validar
+
+- **Ler a onda** é um caso incluído com vida própria pela dica do slide 79: o Kanban e o código precisam dele. Ele é o "ler a onda" da atividade Por baixo do story map.
+- **Conferir uma história** é extend do Kanban: o dono **pode** abrir o inspetor de um cartão, e o Kanban vale sem ele.
+
+## Histórico
+
+| Versão | Data | O que mudou |
+|---|---|---|
+| 0.1 | 07/12/2026 | Primeira versão, gerada do código |
+| 0.2 | 07/12/2026 | Revisão do agente revisor: o Dono ligado ao UC20, e os casos reordenados para o «include» não ficar em cima da linha do Git |
