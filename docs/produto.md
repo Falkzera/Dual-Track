@@ -85,6 +85,7 @@ Nas falas deste dia, o que está entre colchetes substitui o nome de um projeto 
 - **F23** "no dualtrack já é possível visualizar os diagramas e tudo mais? [...] para eu ver se o sistema já está mostarndo corretamente os diagramas de uso, casos de uso, diagramas de classe, objeto, etc"
 - **F24** "eu pedi pro [projeto real], construir o projeto todo baseado na [guia do método]. então, temos um case verdadeiro! [...] a ideia é que o dual track consiga pegar tudo que está em andamento, o que foi finalizado, etc etc!"
 - **F25** "quero que o dual track seja realmente flexivel em relacao ao formato de desenvolvimento e tudo mais, entnede? inclusive até pegando esse mapa de construção por exemplo, e colocando no kanban e acompanhando o desenvolvimento"
+- **F26** "sim, passa a 15 na frente e abre o PR e pode seguir o desenvolvimento" (resposta à pergunta se a onda 15 passa na frente da 11)
 
 ## Problema declarado
 

@@ -9,7 +9,7 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 - **A revisão.** O esforço vai de `E` (um dia de trabalho com agentes) a `EE` (dois ou três dias) e `EEE` (uma semana ou mais). O valor de negócio vai de `$` a `$$$`, e o valor para quem usa, de `♥` a `♥♥♥`. A confiança é verde quando sabemos fazer, amarela quando há uma dúvida a tirar e vermelha quando a incerteza é grande. **O `$` e o `♥` são do dono, e os desta versão são uma proposta que ele ainda não confirmou.**
 - **As ondas 1 a 5 foram registradas depois de feitas**, a partir do git e do roteiro, e não passaram pelo sequenciador. Da onda 8 em diante, até 3 cartões por onda, no máximo 1 vermelho, nunca 3 amarelos ou vermelhos juntos, esforço somado até 5, pelo menos 4 `$` e 4 `♥` por onda, e o cartão que depende de outro vem depois dele (RN-04).
 - **Feita quer dizer na main** (RN-01). As ondas 1 a 9 entraram na main pelo próprio histórico, no primeiro envio do repositório para o GitHub. Da onda 10 em diante, cada história entra por PR, e o estado cita o número dele.
-- **Os cenários de uma onda são escritos quando ela é a próxima.** Hoje, a onda 11, que ainda não tem os dela. Cada cenário vira um teste com o nome dele.
+- **Os cenários de uma onda são escritos quando ela é a próxima.** Hoje, a onda 15. Cada cenário vira um teste com o nome dele.
 - **A trilha de cada história.** É crítica quando grava no projeto observado, mexe na ponte entre a tela e o Rust ou traz dependência nova. É leve quando é só tela, com até 5 cenários.
 
 ## A revisão das funcionalidades
@@ -85,15 +85,15 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | 8 · Tudo conectado | C22, C23, C24 | 4 | 5 | 6 | verdes | feita, na main (1f37bcc) |
 | 9 · As sessões arrumadas | C25, C26, C27 | 4 | 5 | 6 | verdes | feita, na main (0f8fecf) |
 | 10 · Orquestrar de dentro | C28, C29 | 4 | 5 | 5 | 1 amarela | só os cartões |
-| 11 · Os contratos à vista | C35, C36, C37 | 3 | 7 | 7 | verdes | a próxima, na frente da 10 por decisão do dono (F19) |
+| 11 · Os contratos à vista | C35, C36, C37 | 3 | 7 | 7 | verdes | depois da 15 e na frente da 10, por decisão do dono (F19, F26) |
 | 12 · A revisão à vista | C38, C39, C40 | 5 | 7 | 7 | 1 amarela | proposta de 2026-11-26, a confirmar pelo dono |
 | 13 · A segurança e as cercas | C41, C42, C43 | 5 | 8 | 6 | 2 amarelas | proposta de 2026-11-26, a confirmar pelo dono |
 | 14 · A gestão que mede | C44, C45, C33 | 5 | 6 | 6 | verdes | proposta de 2026-11-26, a confirmar pelo dono |
-| 15 · Qualquer projeto no Kanban | C46, C47, C48 | 5 | 8 | 8 | verdes | proposta de 2026-12-09, a confirmar pelo dono |
+| 15 · Qualquer projeto no Kanban | C46, C47, C48 | 5 | 8 | 8 | verdes | a próxima, na frente da 11 por decisão do dono (F26) |
 | 16 · O quadro de construção | C49, C50, C51 | 4 | 7 | 8 | 2 amarelas | proposta de 2026-12-09, a confirmar pelo dono |
 | 17 · Os documentos em qualquer formato | C52, C53, C54 | 5 | 8 | 8 | 2 amarelas | proposta de 2026-12-09, a confirmar pelo dono |
 
-**A fila.** Onda 11, depois a 10, por decisão do dono em 2026-11-26 (F19). As ondas 12 a 14 são a proposta do mesmo dia para a gestão do uso da IA (F16, F17, O6) e esperam o dono confirmar a ordem e os valores. O C31 (uma worktree por cartão) é o cartão que leva a C10 adiante, com o Dual-Track lançando o agente, e espera o dono escolher a onda dele. Os cartões C30 e C32 vêm do roteiro e ainda não têm onda, porque o dono não falou deles nestas conversas. O C34 espera o ghostty-web trocar o tema com o terminal aberto, ou o WebAssembly oficial do libghostty. As ondas 15 a 17 são a proposta de 2026-12-09 para o painel ler o formato de cada projeto (F23 a F25, O7), depois que o primeiro projeto real construído pelo método apareceu vazio nele (C13 do produto). A proposta é passar a 15 na frente da 11, porque sem ela o Kanban de um projeto assim fica vazio, e escrever os casos de uso dela antes dos cenários. Espera o dono. Pegar cartão fora da fila é decisão do dono, escrita aqui com o motivo.
+**A fila.** Onda 15, depois a 11 e a 10, por decisão do dono em 2026-12-09 (F26) e em 2026-11-26 (F19). As ondas 12 a 14 são a proposta do mesmo dia para a gestão do uso da IA (F16, F17, O6) e esperam o dono confirmar a ordem e os valores. O C31 (uma worktree por cartão) é o cartão que leva a C10 adiante, com o Dual-Track lançando o agente, e espera o dono escolher a onda dele. Os cartões C30 e C32 vêm do roteiro e ainda não têm onda, porque o dono não falou deles nestas conversas. O C34 espera o ghostty-web trocar o tema com o terminal aberto, ou o WebAssembly oficial do libghostty. As ondas 15 a 17 são a proposta de 2026-12-09 para o painel ler o formato de cada projeto (F23 a F25, O7), depois que o primeiro projeto real construído pelo método apareceu vazio nele (C13 do produto). A 15 passou na frente da 11 porque sem ela o Kanban de um projeto assim fica vazio (F26). As 16 e 17 esperam o dono confirmar a ordem. Pegar cartão fora da fila é decisão do dono, escrita aqui com o motivo.
 
 ## O story map
 
