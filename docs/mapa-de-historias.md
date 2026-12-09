@@ -285,7 +285,7 @@ Fora do escopo: ler os documentos direto da main sem worktree.
 Como dono, quero que o diagnóstico diga o que reconheceu no projeto e só peça ao Claude o que não existe, para não reescrever documentos que estão noutro formato.
 
 - Origem: O7, O1, F12, F25 · RNF-04
-- Crítica porque a UML e o andamento pedem comandos novos no Rust. Um frame é falta quando um documento dele não existe, e é noutro formato quando os documentos existem e o painel não acha neles nenhuma das seções que procura; com ao menos uma seção reconhecida, a seção que não está lá continua falta. O que o painel ainda não mostra (os cenários em lista e os diagramas da UML, onda 17) aparece reconhecido com esse aviso, nunca como pronto na tela.
+- Crítica porque a UML e o andamento pedem comandos novos no Rust. Um frame é falta quando um documento dele não existe, e é noutro formato quando o que falta está só em documentos em que o painel não acha nenhuma das seções que procura; com ao menos uma seção reconhecida no documento, a seção que não está lá continua falta. O que o painel ainda não mostra (os cenários em lista e os diagramas da UML, onda 17) aparece reconhecido com esse aviso, nunca como pronto na tela nem na conta dos prontos. O que ainda não foi lido aparece como desconhecido, e o pedido espera a leitura.
 
 ```gherkin
 Cenário: o andamento pelo diário aparece reconhecido
@@ -317,6 +317,11 @@ Cenário: o pedido só pede o que não existe
   Dado um projeto sem docs/mapa-de-historias.md e com o docs/produto.md noutro formato
   Quando o dono copia o pedido do diagnóstico
   Então o pedido manda escrever o mapa de histórias e não manda escrever o docs/produto.md
+
+Cenário: o mapa noutro formato não entra no pedido
+  Dado o docs/mapa-de-historias.md existe, sem nenhuma das seções que o painel procura e sem cenários
+  Quando o dono copia o pedido do diagnóstico
+  Então o item "Cenários das histórias" aparece noutro formato, e o pedido não manda escrever o mapa e cita o docs/mapa-de-historias.md entre os que não se reescrevem
 
 Cenário: os cenários em lista contam
   Dado o mapa com 4 cenários escritos em lista, cada um começando por uma linha "- **Dado**", e nenhum bloco gherkin
