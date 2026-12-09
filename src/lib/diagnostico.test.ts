@@ -8,7 +8,7 @@ const mapa = {
 
 describe("o diagnóstico do projeto aberto", () => {
   it("dado uma pasta fora do git e sem documentos, então tudo falta e o pedido lista as faltas sem o git", () => {
-    const itens = diagnosticar({ nome: "app", worktrees: 0, branch: "", temClaudeMd: false, produto: null, mapa: null, andamento: { base: "", branches: [], prs: [] }, uml: { documentos: 0, pastas: [] } });
+    const itens = diagnosticar({ nome: "app", worktrees: 0, branch: "", temClaudeMd: false, produto: null, mapa: null, andamento: { base: "", branches: [], prs: [] }, uml: { documentos: 0, pastas: [], sem_imagem: 0 } });
     expect(itens.every((i) => i.estado === "falta")).toBe(true);
     expect(itens.map((i) => i.id)).toEqual(expect.arrayContaining(["git", "claude", "produto", "mapa", "frame-01", "frame-07", "cenarios"]));
     const pedido = pedidoDoDiagnostico("app", itens);

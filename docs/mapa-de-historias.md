@@ -385,6 +385,11 @@ Cenário: o documento sem linha de estado
   Quando o dono abre a aba UML
   Então o diagrama aparece com o estado "sem estado", e não como validado
 
+Cenário: a versão de agora ainda em validação
+  Dado um documento com a linha "**Estado:** validado na versão 0.2; a 0.4 está em validação"
+  Quando o dono abre a aba UML
+  Então o documento aparece "em validação", e não como validado
+
 Cenário: a imagem fora do projeto não é lida
   Dado um documento com um link de imagem que sai do projeto, ou um link simbólico dentro do projeto que aponta para fora dele
   Quando o dono abre o documento

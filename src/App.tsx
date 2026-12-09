@@ -16,7 +16,7 @@ import { DraculaCodeViewer } from "./components/DraculaCodeViewer";
 import { VoiceRequirementsCall } from "./components/VoiceRequirementsCall";
 import { OrbStackTestQueueView } from "./components/OrbStackTestQueueView";
 import { PAUTA_ONDA_30 } from "./data/pautaOnda30";
-import { MODO_DEMONSTRACAO, type CenterStageMode, type RightPaneMode } from "./components/painel/tipos";
+import { MODO_DEMONSTRACAO, type CenterStageMode, type RightPaneMode, visaoDoModo } from "./components/painel/tipos";
 import { useParticoes } from "./components/painel/useParticoes";
 import { usePastaLida } from "./components/painel/usePastaLida";
 import { useConteudoDoArquivo, useFotoDaWorktree } from "./components/painel/useLeituraDaWorktree";
@@ -321,7 +321,7 @@ export function App() {
               </div>
             )}
 
-            {(centerMode === "diamante" || centerMode === "quadro" || centerMode === "storymap") && (
+            {visaoDoModo(centerMode) === "requisitos" && centerMode !== "voz" && (
               <VisaoDeRequisitos
                 modo={centerMode}
                 repoPath={repoPath}

@@ -18,6 +18,7 @@ pub mod test_logs;
 pub mod test_monitor;
 pub mod transcricao;
 pub mod uml;
+mod uml_imagens;
 pub mod vigia;
 pub mod workflows;
 pub mod worktree;
@@ -358,6 +359,8 @@ pub fn run() {
             list_conflicts_command,
             read_git_progress_command,
             count_uml_docs_command,
+            uml_imagens::list_uml_docs_command,
+            uml_imagens::read_uml_image_command,
             list_vault_files_command,
             read_markdown_command,
             write_markdown_command,

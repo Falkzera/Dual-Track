@@ -1,10 +1,10 @@
 import { isTauriEnvironment } from "../../services/tauriBridge";
 
-export type CenterStageMode = "diamante" | "quadro" | "storymap" | "voz" | "kanban" | "sessoes" | "testes" | "codigo";
+export type CenterStageMode = "diamante" | "quadro" | "storymap" | "uml" | "voz" | "kanban" | "sessoes" | "testes" | "codigo";
 export type RightPaneMode = "historia" | "codigo_split";
 export type Visao = "requisitos" | "desenvolvimento";
 
-const DE_REQUISITOS: CenterStageMode[] = ["diamante", "quadro", "storymap", "voz"];
+const DE_REQUISITOS: CenterStageMode[] = ["diamante", "quadro", "storymap", "uml", "voz"];
 
 /** A visão a que cada aba do palco pertence. */
 export function visaoDoModo(modo: CenterStageMode): Visao {

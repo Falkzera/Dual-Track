@@ -38,6 +38,10 @@
 1. A imagem não entra no documento e não é lida (RN-18).
 2. O fluxo segue no passo 3.
 
+**3c. A linha de estado diz que uma parte foi validada e outra está em validação, como "validado na versão 0.2; a 0.4 está em validação":**
+1. O documento aparece "em validação", porque a versão de agora ainda não foi validada, e o texto inteiro da linha fica à vista ao passar o mouse (RNF-04).
+2. O fluxo segue no passo 3, no documento seguinte.
+
 **6a. O documento tem Mermaid e nenhuma imagem:**
 1. O sistema mostra o texto do Mermaid, com o aviso de que o painel ainda não desenha o diagrama sem imagem (C55).
 2. O fluxo segue no passo 7.

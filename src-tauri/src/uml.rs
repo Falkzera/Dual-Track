@@ -3,6 +3,8 @@
 //! Mermaid ou a ficha de um caso de uso. O painel ainda não desenha os diagramas (C53).
 
 use crate::models::UmlDoProjeto;
+use crate::uml_imagens;
+use serde::Serialize;
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
@@ -17,11 +19,11 @@ fn e_uml(texto: &str) -> bool {
     texto.contains("```mermaid") || texto.to_lowercase().contains("sequência típica de eventos")
 }
 
-/// O que a varredura já viu: os `.md` lidos, os de UML e se parou no limite.
+/// O que a varredura já viu: os `.md` lidos, os de UML (caminho e texto) e se parou no limite.
 #[derive(Default)]
 struct Leitura {
     vistos: usize,
-    achados: Vec<String>,
+    achados: Vec<(String, String)>,
     cortada: bool,
 }
 
@@ -48,10 +50,9 @@ fn varrer(pasta: &Path, fundo: usize, leitura: &mut Leitura, raiz: &Path) {
             }
             leitura.vistos += 1;
             let pequeno = entrada.metadata().map(|m| m.len() <= TAMANHO).unwrap_or(false);
-            if pequeno && fs::read_to_string(&caminho).is_ok_and(|t| e_uml(&t)) {
-                if let Ok(relativo) = caminho.strip_prefix(raiz) {
-                    leitura.achados.push(relativo.to_string_lossy().to_string());
-                }
+            let texto = if pequeno { fs::read_to_string(&caminho).ok() } else { None };
+            if let (Some(texto), Ok(relativo)) = (texto.filter(|t| e_uml(t)), caminho.strip_prefix(raiz)) {
+                leitura.achados.push((relativo.to_string_lossy().to_string(), texto));
             }
         }
     }
@@ -60,22 +61,59 @@ fn varrer(pasta: &Path, fundo: usize, leitura: &mut Leitura, raiz: &Path) {
 /// Os documentos de UML em `docs/`, só lendo, e as pastas de primeiro nível onde eles estão. Um
 /// `docs` que é link simbólico não é lido: ele pode apontar para fora do repositório.
 pub fn contar(raiz: &Path) -> UmlDoProjeto {
-    let docs = raiz.join("docs");
-    if !fs::symlink_metadata(&docs).is_ok_and(|m| m.is_dir()) {
-        return UmlDoProjeto::default();
-    }
-    let mut leitura = Leitura::default();
-    varrer(&docs, 0, &mut leitura, raiz);
-    let pastas: BTreeSet<String> = leitura
-        .achados
+    let lista = listar(raiz);
+    let pastas: BTreeSet<String> = lista
+        .documentos
         .iter()
-        .map(|a| {
-            let partes: Vec<&str> = a.split('/').collect();
+        .map(|d| {
+            let partes: Vec<&str> = d.caminho.split('/').collect();
             if partes.len() > 2 { format!("{}/{}", partes[0], partes[1]) } else { partes[0].to_string() }
         })
         .collect();
-    UmlDoProjeto { documentos: leitura.achados.len() as u32, pastas: pastas.into_iter().collect(), cortada: leitura.cortada }
+    let sem_imagem = lista.documentos.iter().filter(|d| d.imagens.is_empty() && uml_imagens::diagramas(&d.texto) > 0).count();
+    UmlDoProjeto {
+        documentos: lista.documentos.len() as u32,
+        pastas: pastas.into_iter().collect(),
+        cortada: lista.cortada,
+        sem_imagem: sem_imagem as u32,
+    }
 }
+
+/// Um documento da UML com o texto e as imagens dele, caminhos relativos à raiz (UC25).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct DocumentoDaUml {
+    pub caminho: String,
+    pub texto: String,
+    pub imagens: Vec<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+pub struct ListaDaUml {
+    pub documentos: Vec<DocumentoDaUml>,
+    pub cortada: bool,
+}
+
+/// Os documentos de UML em `docs/`, na ordem do caminho, cada um com o texto e as imagens que
+/// ele cita ou que a pasta `imagens/` tem com o nome dele (H17.1).
+pub fn listar(raiz: &Path) -> ListaDaUml {
+    let docs = raiz.join("docs");
+    if !fs::symlink_metadata(&docs).is_ok_and(|m| m.is_dir()) {
+        return ListaDaUml::default();
+    }
+    let mut leitura = Leitura::default();
+    varrer(&docs, 0, &mut leitura, raiz);
+    leitura.achados.sort();
+    let documentos = leitura
+        .achados
+        .into_iter()
+        .map(|(caminho, texto)| DocumentoDaUml { imagens: uml_imagens::do_documento(raiz, &caminho, &texto), caminho, texto })
+        .collect();
+    ListaDaUml { documentos, cortada: leitura.cortada }
+}
+
+#[cfg(test)]
+#[path = "uml_lista_tests.rs"]
+mod lista_tests;
 
 #[cfg(test)]
 mod tests {
