@@ -31,3 +31,36 @@ export function ondaNoutraPasta(lista: WorktreeEntry[], atual: string | null): W
   andando.sort((a, b) => (a.diary_updated_secs_ago ?? 0) - (b.diary_updated_secs_ago ?? 0));
   return andando[0] ?? null;
 }
+
+/** O armazenamento do aparelho, ou um igual nos testes. */
+export interface Guarda {
+  getItem(chave: string): string | null;
+  setItem(chave: string, valor: string): void;
+  removeItem?(chave: string): void;
+}
+
+/** Só a pasta que a pessoa escolheu fica guardada. A chave antiga, "dt-worktree", guardava
+ *  também a escolhida sozinha pelo painel, e prendia o projeto na principal parada (H15.3). */
+const ESCOLHA = "dt-pasta-escolhida";
+
+export function escolhaGuardada(guarda: Guarda | null): string | null {
+  try {
+    guarda?.removeItem?.("dt-worktree");
+    return guarda?.getItem(ESCOLHA) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** A pasta da primeira leitura de cada projeto. Escolher sozinho não guarda nada. */
+export function primeiraLeitura(lista: WorktreeEntry[], guarda: Guarda | null): string | null {
+  return pastaInicial(lista, escolhaGuardada(guarda));
+}
+
+export function escolherPelaPessoa(guarda: Guarda | null, caminho: string) {
+  try {
+    guarda?.setItem(ESCOLHA, caminho);
+  } catch {
+    // sem armazenamento no aparelho: a escolha vale até fechar
+  }
+}

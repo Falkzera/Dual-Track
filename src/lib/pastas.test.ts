@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ondaNoutraPasta, pastaInicial } from "./pastas";
+import { escolherPelaPessoa, ondaNoutraPasta, pastaInicial, primeiraLeitura } from "./pastas";
 import type { WorktreeEntry } from "../services/tauriBridge";
 
 function pasta(path: string, onda = "", idade: number | null = null, extra: Partial<WorktreeEntry> = {}): WorktreeEntry {
@@ -53,5 +53,31 @@ describe("a onda andando noutra pasta", () => {
 
   it("dado a onda andando noutro repositório, então não oferece", () => {
     expect(ondaNoutraPasta([pasta("/q"), pasta("/outro", "2", 10, { repo_name: "outro" })], "/q")).toBeNull();
+  });
+});
+
+// Onda 15 do mapa, H15.3: a pasta escolhida sozinha pelo painel não conta como escolha da pessoa.
+describe("a escolha guardada", () => {
+  function guarda(inicial: Record<string, string> = {}) {
+    const itens = new Map(Object.entries(inicial));
+    return { getItem: (k: string) => itens.get(k) ?? null, setItem: (k: string, v: string) => void itens.set(k, v), itens };
+  }
+  const principal = pasta("/p/projeto");
+  const emDia = pasta("/p/projeto-wt/E7.2", "", null, { suggested: true });
+
+  it("dado a principal guardada por uma abertura anterior, sem escolha da pessoa, então abre na sugerida e não guarda nada", () => {
+    const g = guarda({ "dt-worktree": "/p/projeto" });
+    expect(primeiraLeitura([principal, emDia], g)).toBe("/p/projeto-wt/E7.2");
+    expect([...g.itens.keys()]).toEqual(["dt-worktree"]);
+  });
+
+  it("dado a pasta escolhida pela pessoa, então ela vale na próxima abertura", () => {
+    const g = guarda();
+    escolherPelaPessoa(g, "/p/projeto");
+    expect(primeiraLeitura([principal, emDia], g)).toBe("/p/projeto");
+  });
+
+  it("sem armazenamento no aparelho, então abre na sugerida", () => {
+    expect(primeiraLeitura([principal, emDia], null)).toBe("/p/projeto-wt/E7.2");
   });
 });
