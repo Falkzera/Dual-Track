@@ -1,4 +1,4 @@
-> **Estado:** em validação; a 0.5, com a UML pronta, revisada pelo agente revisor em 09/12/2026 e a validar pelo dono, e a 0.6, com o formato apontado, a revisar pelo agente revisor · **Versão:** 0.6 · **Data:** 09/12/2026 · **Origem:** C17, C48, F12 e F25, a história H15.4 do mapa, o README, `lib/diagnostico.ts`, `components/projeto/DiagnosticoDoProjeto.tsx` e `src/App.tsx` · **Diagrama:** [Começar](diagrama-comecar.md)
+> **Estado:** em validação; a 0.5, com a UML pronta, revisada pelo agente revisor em 09/12/2026 e a validar pelo dono, e a 0.6, com o formato apontado, revisado pelo agente revisor em 09/12/2026, a validar pelo dono · **Versão:** 0.6 · **Data:** 09/12/2026 · **Origem:** C17, C48, F12 e F25, a história H15.4 do mapa, o README, `lib/diagnostico.ts`, `components/projeto/DiagnosticoDoProjeto.tsx` e `src/App.tsx` · **Diagrama:** [Começar](diagrama-comecar.md)
 
 # UC03 · Diagnosticar o projeto
 
@@ -16,7 +16,7 @@
 |---|---|
 | 1. Este caso de uso começa quando o Dono do projeto abre o diagnóstico no menu do projeto. | 2. O sistema lê, na worktree lida, as worktrees do git, o CLAUDE.md da raiz, o documento de produto e o mapa de histórias. |
 | | 3. Include Ler o andamento do git. O sistema também conta os diários de onda das worktrees e a UML, os documentos em Markdown dentro de `docs/`, em qualquer subpasta, com um diagrama Mermaid ou a ficha de um caso de uso. |
-| | 4. O sistema mostra cada item com o que achou, com o que falta ou noutro formato: o repositório git (quantas worktrees e a branch), o CLAUDE.md, o produto, o mapa, o quadro de construção, quando há um, o andamento (pelo diário ou pelo git), a UML, cada um dos oito frames do quadro e os cenários do mapa, em bloco gherkin ou em lista, e quantos itens estão prontos. |
+| | 4. O sistema mostra cada item com o que achou, com o que falta ou noutro formato: o repositório git (quantas worktrees e a branch), o CLAUDE.md, o produto, o mapa, o andamento (pelo diário ou pelo git), o quadro de construção, quando há um, a UML, cada um dos oito frames do quadro e os cenários do mapa, em bloco gherkin ou em lista, e quantos itens estão prontos. |
 | 5. O Dono do projeto lê o diagnóstico; Extend (o dono pede ao Claude) Pedir ao agente os documentos que faltam; Extend (o painel não acha o mapa ou o quadro) Apontar o formato do projeto. | |
 | 6. O Dono do projeto fecha o diagnóstico. | |
 

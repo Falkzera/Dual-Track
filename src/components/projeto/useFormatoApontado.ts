@@ -1,10 +1,12 @@
 // O formato apontado na tela, no diagnóstico (UC28): o que está apontado, o quadro de construção
-// que o painel lê com isso, e as ações de apontar e esquecer. Depois de cada uma, relê tudo, e a
-// recusa (fora do projeto, sem a tabela) fica no item, com o motivo.
+// que o painel lê com isso, e as ações de apontar e esquecer. Depois de cada uma, relê tudo com
+// uma leitura nova do quadro, e a recusa (fora do projeto, sem a tabela) fica no item, com o motivo.
+// Fora do Tauri não há o que apontar.
 
 import { useCallback, useEffect, useState } from "react";
 import { apontarFormato, esquecerFormato, lerFormatoApontado, type FormatoApontado, type QualFormato } from "../../services/formato";
 import { lerQuadroDeConstrucao, type QuadroDeConstrucao } from "../../services/quadro";
+import { isTauriEnvironment } from "../../services/tauriBridge";
 
 export function useFormatoApontado(repoPath: string | null, onMudou: () => void) {
   const [apontado, setApontado] = useState<FormatoApontado | null>(null);
@@ -14,9 +16,16 @@ export function useFormatoApontado(repoPath: string | null, onMudou: () => void)
   const [ocupado, setOcupado] = useState(false);
   const [vez, setVez] = useState(0);
 
+  // Noutra pasta, nada do que se leu ou se recusou na anterior fica na tela.
+  useEffect(() => {
+    setApontado(null);
+    setQuadro(undefined);
+    setErro(null);
+  }, [repoPath]);
+
   useEffect(() => {
     let montado = true;
-    void Promise.all([lerFormatoApontado(repoPath), lerQuadroDeConstrucao(repoPath)]).then(([a, q]) => {
+    void Promise.all([lerFormatoApontado(repoPath), lerQuadroDeConstrucao(repoPath, { nova: vez > 0 })]).then(([a, q]) => {
       if (!montado) return;
       setApontado(a);
       setQuadro(q);
@@ -45,6 +54,7 @@ export function useFormatoApontado(repoPath: string | null, onMudou: () => void)
   );
 
   return {
+    pode: isTauriEnvironment(),
     apontado,
     quadro,
     erro,

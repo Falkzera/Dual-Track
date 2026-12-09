@@ -56,6 +56,14 @@ describe("H16.3 · o formato apontado na tela", () => {
     expect([sumiu?.estado, sumiu?.detalhe, sumiu?.pede]).toEqual(["falta", "o apontado (gestao/obra/QUADRO.md) não está nesta pasta nem na principal", []]);
   });
 
+  it("regressão: o apontado que existe e não vale mais como quadro não é dado como sumido", () => {
+    const achadoSozinho = { ...QUADRO, arquivo: "QUADRO.md" };
+    const naoVale = item(entrada({ quadro: achadoSozinho, apontado: apontado({ quadro: "gestao/obra/QUADRO.md", quadro_aqui: true }) }), "quadro");
+    expect(naoVale?.detalhe).toBe("o apontado (gestao/obra/QUADRO.md) perdeu a tabela ou a pasta tarefas/ ao lado · QUADRO.md, 3 tarefas: 1 feita, 1 em andamento");
+    const semQuadro = item(entrada({ quadro: null, apontado: apontado({ quadro: "gestao/obra/QUADRO.md", quadro_aqui: true }) }), "quadro");
+    expect([semQuadro?.estado, semQuadro?.detalhe]).toEqual(["falta", "o apontado (gestao/obra/QUADRO.md) perdeu a tabela ou a pasta tarefas/ ao lado"]);
+  });
+
   it("o mapa apontado vem antes do de nome conhecido; o que não está na worktree, não", () => {
     const existentes = ["docs/mapa-de-historias.md", "planejamento/historias.md"];
     expect(arquivoDoMapa(existentes, apontado({ mapa: "planejamento/historias.md", mapa_aqui: true }))).toBe("planejamento/historias.md");

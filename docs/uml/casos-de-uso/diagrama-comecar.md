@@ -1,4 +1,4 @@
-> **Estado:** em validação; a 0.5 revisada pelo agente revisor em 09/12/2026, e a 0.6, com o UC28, a revisar pelo agente revisor · **Versão:** 0.6 · **Data:** 09/12/2026 · **Origem:** a atividade Começar do story map (C15 a C18), o C10, da atividade Por baixo, os cartões C46 a C48, da onda 15, o C51, da 16, o README e o código na `main` (e301239)
+> **Estado:** em validação; a 0.5 revisada pelo agente revisor em 09/12/2026, e a 0.6, com o UC28, revisado pelo agente revisor em 09/12/2026, a validar pelo dono · **Versão:** 0.6 · **Data:** 09/12/2026 · **Origem:** a atividade Começar do story map (C15 a C18), o C10, da atividade Por baixo, os cartões C46 a C48, da onda 15, o C51, da 16, o README e o código na `main` (e301239)
 
 # Diagrama de casos de uso · Começar
 

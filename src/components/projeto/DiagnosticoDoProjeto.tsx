@@ -131,7 +131,7 @@ export function DiagnosticoDoProjeto({ projeto, repoPath, worktrees, onFechar, o
               <div className="text-[11px] text-zinc-500 leading-snug">{i.detalhe}</div>
               {i.aponta && formato.erro?.qual === i.aponta && <div className="text-[11px] text-amber-300 leading-snug">{formato.erro.texto}</div>}
             </div>
-            {i.aponta && (
+            {i.aponta && formato.pode && (
               <BotaoDoFormato
                 rotulo={i.apontado ? "Esquecer" : "Apontar"}
                 titulo={i.apontado ? "Esquecer o arquivo apontado: o painel volta a procurar sozinho" : "Escolher o arquivo; a escolha fica no app, e não no projeto"}
@@ -142,7 +142,7 @@ export function DiagnosticoDoProjeto({ projeto, repoPath, worktrees, onFechar, o
           </li>
         ))}
       </ul>
-      {formato.quadro === null && !formato.apontado?.quadro && (
+      {formato.pode && formato.quadro === null && !formato.apontado?.quadro && (
         <div className="mt-2 flex items-center gap-2 px-2 text-[11px] text-zinc-500">
           <span className="mr-auto">O painel não achou um quadro de construção.</span>
           {formato.erro?.qual === "quadro" && <span className="text-amber-300">{formato.erro.texto}</span>}

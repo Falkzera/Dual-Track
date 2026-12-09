@@ -1,4 +1,4 @@
-> **Estado:** rascunho, a revisar pelo agente revisor · **Versão:** 0.1 · **Data:** 09/12/2026 · **Origem:** C51, O7, F25 e a dúvida D8 do produto, a história H16.3 do mapa · **Diagrama:** [Começar](diagrama-comecar.md)
+> **Estado:** em validação, revisado pelo agente revisor em 09/12/2026, a validar pelo dono · **Versão:** 0.1 · **Data:** 09/12/2026 · **Origem:** C51, O7, F25 e a dúvida D8 do produto, a história H16.3 do mapa · **Diagrama:** [Começar](diagrama-comecar.md)
 
 # UC28 · Apontar o formato do projeto
 
@@ -14,10 +14,10 @@
 
 | Ação do ator | Resposta do sistema |
 |---|---|
-| 1. Este caso de uso começa quando o Dono do projeto clica em "Apontar" no item do mapa de histórias ou do quadro de construção do diagnóstico. | 2. O sistema abre a janela do macOS para escolher um arquivo Markdown, começando na pasta lida. |
-| 3. O Dono do projeto escolhe o arquivo. | 4. O sistema confere o arquivo (RN-21): um `.md` dentro do projeto, na pasta lida ou na principal do repositório; para o quadro, com a tabela "ID", "Tarefa" e "Depende de" e a pasta `tarefas/` ao lado. |
-| | 5. O sistema guarda, na pasta de configuração do app, o caminho do arquivo relativo à pasta do projeto, com a raiz do projeto como chave. |
-| | 6. O sistema relê o projeto: o apontado vem antes do que o painel acharia sozinho, e o item do diagnóstico diz "apontado na tela", com o arquivo e o botão "Esquecer". |
+| 1. Este caso de uso começa quando o Dono do projeto clica em "Apontar" no item do mapa de histórias ou do quadro de construção do diagnóstico, ou em "Apontar um", na linha que diz que o painel não achou um quadro. | 2. O sistema abre a janela do macOS para escolher um arquivo Markdown, começando na pasta lida. |
+| 3. O Dono do projeto escolhe o arquivo. | 4. O sistema confere o arquivo (RN-21): um `.md` (também o arquivo para onde um link leva) dentro do projeto, na pasta lida ou na principal do repositório, e fora de outra worktree ou de outro repositório que fique dentro dele; para o quadro, até 1 MB, com a tabela "ID", "Tarefa" e "Depende de" e a pasta `tarefas/` ao lado. |
+| | 5. O sistema guarda, na pasta de configuração do app, o caminho do arquivo relativo à pasta do projeto, com a pasta principal do repositório como chave: a de uma worktree é a principal dela, e um submódulo é um projeto à parte. |
+| | 6. O sistema relê o projeto, com uma leitura nova do quadro: o apontado vem antes do que o painel acharia sozinho, em qualquer das pastas que ele lê, e o item do diagnóstico diz "apontado na tela", com o arquivo e o botão "Esquecer". |
 
 - **Sequências Alternativas (Fluxos Alternativos):**
 
@@ -25,12 +25,16 @@
 1. Nada muda.
 2. O caso termina.
 
-**4a. O arquivo está fora do projeto, não é `.md`, ou é o quadro sem a tabela ou sem a pasta `tarefas/` ao lado:**
+**4a. O arquivo está fora do projeto ou dentro de outra worktree ou repositório, não é `.md`, ou é o quadro sem a tabela, sem a pasta `tarefas/` ao lado ou com mais de 1 MB:**
 1. O sistema não guarda a escolha e diz o motivo no item.
 2. O caso termina.
 
 **6a. Numa worktree, o arquivo apontado não existe:**
 1. O painel procura sozinho, como se nada tivesse sido apontado, e o item diz que o apontado não está nesta worktree.
+2. O caso termina.
+
+**6b. O quadro apontado existe, mas perdeu a tabela ou a pasta `tarefas/` ao lado:**
+1. O painel procura o quadro sozinho, e o item diz que o apontado perdeu a tabela ou a pasta `tarefas/`.
 2. O caso termina.
 
 **7a. O Dono do projeto clica em "Esquecer":**
@@ -40,6 +44,8 @@
 - **Requisitos Não-Funcionais Específicos:**
   - A escolha e a releitura correm fora da thread principal (RNF-01).
   - O painel não escreve no projeto para guardar a escolha (RNF-03), e não chama a rede (RNF-10).
+  - O arquivo das escolhas que existe e não se deixa ler não é sobrescrito: a escolha nova vale até o app fechar. A gravação troca o arquivo inteiro de uma vez.
+  - Fora do app de desktop, no navegador, o diagnóstico não mostra os botões de apontar.
 
 ## Pontos a validar
 
@@ -52,3 +58,4 @@
 | Versão | Data | O que mudou |
 |---|---|---|
 | 0.1 | 09/12/2026 | Primeira versão, da história H16.3 (C51) |
+| 0.1 | 09/12/2026 | Revisão do agente revisor: o "Apontar um" (passo 1), a outra worktree, o submódulo, o link para um arquivo que não é `.md` e o quadro de mais de 1 MB (4 e 4a), a chave do projeto (5), a leitura nova e o apontado antes em qualquer pasta (6), o quadro que deixou de ser quadro (6b) e o arquivo das escolhas que não se lê |

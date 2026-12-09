@@ -55,6 +55,7 @@ pub struct FormatoApontado {
 
 #[derive(Default)]
 struct Estado {
+    /// Onde gravar; vazio quando o arquivo guardado não se deixou ler, para não apagar as escolhas.
     arquivo: Option<PathBuf>,
     projetos: BTreeMap<String, Apontados>,
 }
@@ -64,33 +65,45 @@ fn estado() -> &'static Mutex<Estado> {
     ESTADO.get_or_init(Default::default)
 }
 
-/// Lê as escolhas guardadas em `arquivo`, ao subir o app.
+/// Lê as escolhas guardadas em `arquivo`, ao subir o app. O arquivo que existe e não se deixa ler
+/// não é sobrescrito: as escolhas novas valem até o app fechar.
 pub fn carregar(arquivo: PathBuf) {
-    let lidos: BTreeMap<String, Apontados> = fs::read_to_string(&arquivo).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
+    let lidos = match fs::read_to_string(&arquivo) {
+        Ok(t) => serde_json::from_str::<BTreeMap<String, Apontados>>(&t).ok(),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Some(BTreeMap::new()),
+        Err(_) => None,
+    };
     if let Ok(mut e) = estado().lock() {
-        e.projetos.extend(lidos);
-        e.arquivo = Some(arquivo);
+        e.arquivo = lidos.is_some().then_some(arquivo);
+        e.projetos.extend(lidos.unwrap_or_default());
     }
 }
 
+/// Grava num arquivo ao lado e troca de nome: o app que fecha no meio não deixa o arquivo pela metade.
 fn gravar(e: &Estado) {
     if let Some(arquivo) = &e.arquivo {
         if let Some(pai) = arquivo.parent() {
             let _ = fs::create_dir_all(pai);
         }
-        let _ = fs::write(arquivo, serde_json::to_string_pretty(&e.projetos).unwrap_or_default());
+        let novo = arquivo.with_extension("json.novo");
+        if fs::write(&novo, serde_json::to_string_pretty(&e.projetos).unwrap_or_default()).is_ok() {
+            let _ = fs::rename(&novo, arquivo);
+        }
     }
 }
 
 /// A pasta principal do repositório, sem chamar o git: numa worktree, o `.git` é um arquivo que
-/// aponta para `<principal>/.git/worktrees/<nome>`. Fora disso, a própria pasta.
+/// aponta para `<principal>/.git/worktrees/<nome>`. Fora disso, a própria pasta: o submódulo, que
+/// aponta para `.git/modules/<nome>` do projeto de cima, é um projeto à parte.
 pub fn raiz_principal(pasta: &Path) -> PathBuf {
     let real = pasta.canonicalize().unwrap_or_else(|_| pasta.to_path_buf());
     let principal = fs::read_to_string(real.join(".git"))
         .ok()
-        .and_then(|t| t.trim().strip_prefix("gitdir:").map(|d| real.join(d.trim())))
-        .and_then(|d| d.parent()?.parent().filter(|g| g.ends_with(".git"))?.parent().map(Path::to_path_buf))
-        .and_then(|p| p.canonicalize().ok());
+        .and_then(|t| t.trim().strip_prefix("gitdir:").and_then(|d| real.join(d.trim()).canonicalize().ok()))
+        .and_then(|d| {
+            let worktrees = d.parent().filter(|w| w.file_name().is_some_and(|n| n == "worktrees"))?;
+            worktrees.parent().filter(|g| g.file_name().is_some_and(|n| n == ".git"))?.parent().map(Path::to_path_buf)
+        });
     principal.unwrap_or(real)
 }
 
@@ -118,17 +131,24 @@ pub fn apontado(pasta: &Path, qual: Qual) -> Option<PathBuf> {
 /// Confere e guarda o arquivo escolhido (RN-21): um `.md` dentro da pasta lida ou da principal;
 /// o quadro, com a tabela e a pasta `tarefas/` ao lado.
 pub fn apontar(pasta: &Path, qual: Qual, escolhido: &Path) -> Result<Apontados, String> {
-    if escolhido.extension().is_none_or(|x| x != "md") {
+    let real = escolhido.canonicalize().map_err(|_| "O arquivo escolhido não existe.".to_string())?;
+    if real.extension().is_none_or(|x| x != "md") {
         return Err("Só um arquivo .md pode ser apontado.".to_string());
     }
-    let real = escolhido.canonicalize().map_err(|_| "O arquivo escolhido não existe.".to_string())?;
     let lida = pasta.canonicalize().map_err(|_| "A pasta lida não existe.".to_string())?;
     let mut raizes = [lida, raiz_principal(pasta)];
     raizes.sort_by_key(|r| std::cmp::Reverse(r.as_os_str().len()));
     let raiz = raizes.iter().find(|r| real.starts_with(r)).ok_or("O arquivo está fora do projeto.")?;
     let relativo = real.strip_prefix(raiz).map_err(|_| "O arquivo está fora do projeto.")?.to_string_lossy().to_string();
+    // A pasta no meio do caminho com o próprio `.git` é outra worktree ou outro repositório.
+    if real.ancestors().skip(1).take_while(|a| a != raiz).any(|a| a.join(".git").exists()) {
+        return Err("O arquivo está dentro de outra worktree ou de outro repositório.".to_string());
+    }
     if qual == Qual::Quadro {
-        let texto = fs::read_to_string(&real).map_err(|_| "O arquivo não se deixa ler.".to_string())?;
+        if fs::metadata(&real).is_ok_and(|m| m.len() > quadro_construcao::TAMANHO_MAXIMO) {
+            return Err("O quadro passa de 1 MB, o limite que o painel lê.".to_string());
+        }
+        let texto = quadro_construcao::texto_dentro(raiz, &real).ok_or("O arquivo não se deixa ler.")?;
         if !quadro_construcao::tem_tabela(&texto) {
             return Err("Falta a tabela \"ID\", \"Tarefa\" e \"Depende de\" no arquivo.".to_string());
         }

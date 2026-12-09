@@ -16,7 +16,7 @@ use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 /// O arquivo maior do que isto não é lido: o quadro e as notas são texto curto.
-const TAMANHO_MAXIMO: u64 = 1_000_000;
+pub(crate) const TAMANHO_MAXIMO: u64 = 1_000_000;
 /// Das notas, só o fim: a última nota é o que o cartão mostra.
 const FIM_DAS_NOTAS: u64 = 64 * 1024;
 /// A lista das worktrees muda pouco; o quadro é relido a cada poucos segundos.
@@ -166,7 +166,7 @@ pub fn tem_tabela(texto: &str) -> bool {
 }
 
 /// O texto de um arquivo dentro de `dentro`, até o limite. O byte que não é UTF-8 vira "\u{fffd}".
-fn texto_dentro(dentro: &Path, caminho: &Path) -> Option<String> {
+pub(crate) fn texto_dentro(dentro: &Path, caminho: &Path) -> Option<String> {
     let (real, tamanho) = arquivo_dentro(dentro, caminho).filter(|(_, n)| *n <= TAMANHO_MAXIMO)?;
     let mut bytes = Vec::with_capacity(tamanho as usize);
     fs::File::open(real).ok()?.take(TAMANHO_MAXIMO).read_to_end(&mut bytes).ok()?;
@@ -265,20 +265,18 @@ fn o_apontado(raiz: &Path) -> Option<Candidato> {
     (!tarefas.is_empty()).then(|| ((usize::MAX, 0), md, ao_lado.canonicalize().unwrap_or(ao_lado), tarefas))
 }
 
-/// O quadro apontado na tela vem primeiro. Sem ele, o quadro é o Markdown com mais tarefas pegas
-/// na pasta `tarefas/` ao lado e, empatando, com mais linhas: o exemplo de um guia ao lado do
-/// quadro não toma o lugar dele.
-fn quadro_na_raiz(raiz: &Path) -> Option<QuadroDeConstrucao> {
-    let raiz = raiz.canonicalize().ok()?;
-    let mut melhor: Option<Candidato> = o_apontado(&raiz);
-    let pastas = if melhor.is_some() { Vec::new() } else { pastas_com_tarefas(&raiz) };
-    for pasta in pastas {
-        let Some(tarefas_dir) = pasta.join("tarefas").canonicalize().ok().filter(|p| p.starts_with(&raiz)) else { continue };
+/// O quadro que o painel acha sozinho numa raiz: o Markdown com mais tarefas pegas na pasta
+/// `tarefas/` ao lado e, empatando, com mais linhas. O exemplo de um guia ao lado do quadro não
+/// toma o lugar dele.
+fn achado_na_raiz(raiz: &Path) -> Option<Candidato> {
+    let mut melhor: Option<Candidato> = None;
+    for pasta in pastas_com_tarefas(raiz) {
+        let Some(tarefas_dir) = pasta.join("tarefas").canonicalize().ok().filter(|p| p.starts_with(raiz)) else { continue };
         let Ok(itens) = fs::read_dir(&pasta) else { continue };
         let mut mds: Vec<PathBuf> = itens.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "md")).collect();
         mds.sort();
         for md in mds {
-            let Some(texto) = texto_dentro(&raiz, &md) else { continue };
+            let Some(texto) = texto_dentro(raiz, &md) else { continue };
             let tarefas = linhas_do_quadro(&texto);
             let pegas = tarefas.iter().filter(|t| tarefas_dir.join(&t.id).is_dir()).count();
             let nota = (pegas, tarefas.len());
@@ -287,14 +285,18 @@ fn quadro_na_raiz(raiz: &Path) -> Option<QuadroDeConstrucao> {
             }
         }
     }
-    let (_, md, tarefas_dir, mut tarefas) = melhor?;
+    melhor
+}
+
+/// O quadro escolhido, com o que se lê ao lado dele.
+fn montar(raiz: &Path, (_, md, tarefas_dir, mut tarefas): Candidato) -> Option<QuadroDeConstrucao> {
     let largadas = largadas_em(&tarefas_dir);
     for t in &mut tarefas {
         ler_a_pasta(&tarefas_dir, &largadas, t);
     }
     // Ao lado do quadro, as perguntas ao dono e os achados da supervisão de cada tarefa (H16.2).
     let pasta = md.parent()?.to_path_buf();
-    let relativo = |p: &Path| p.strip_prefix(&raiz).map(|r| r.to_string_lossy().to_string()).unwrap_or_default();
+    let relativo = |p: &Path| p.strip_prefix(raiz).map(|r| r.to_string_lossy().to_string()).unwrap_or_default();
     let caminho_das_perguntas = pasta.join("perguntas.md");
     let existe = arquivo_dentro(&pasta, &caminho_das_perguntas).is_some();
     let perguntas = if existe { texto_dentro(&pasta, &caminho_das_perguntas) } else { None };
@@ -323,9 +325,13 @@ fn quadro_na_raiz(raiz: &Path) -> Option<QuadroDeConstrucao> {
     })
 }
 
-/// O primeiro quadro achado nas raízes, na ordem.
+/// O quadro apontado na tela vem antes, em qualquer das raízes (RN-21); sem ele, o primeiro
+/// que o painel acha sozinho nas raízes, na ordem.
 pub fn ler(raizes: &[PathBuf]) -> Option<QuadroDeConstrucao> {
-    raizes.iter().find_map(|r| quadro_na_raiz(r))
+    let raizes: Vec<PathBuf> = raizes.iter().filter_map(|r| r.canonicalize().ok()).collect();
+    let apontado = raizes.iter().find_map(|r| Some((r, o_apontado(r)?)));
+    let (raiz, escolhido) = apontado.or_else(|| raizes.iter().find_map(|r| Some((r, achado_na_raiz(r)?))))?;
+    montar(raiz, escolhido)
 }
 
 /// A pasta principal do repositório, a primeira da lista das worktrees, e a pasta lida, sem

@@ -509,8 +509,13 @@ Cenário: o mapa noutro lugar é apontado na tela
 
 Cenário: o quadro noutro lugar é apontado na tela
   Dado o quadro em "gestao/obra/QUADRO.md", com a pasta "tarefas/" ao lado, fundo demais para o painel achar sozinho
-  Quando o dono aponta o arquivo no item "Quadro de construção" do diagnóstico
-  Então as tarefas dele aparecem no Kanban
+  Quando o dono clica em "Apontar um", na linha do quadro de construção do diagnóstico, e escolhe o arquivo
+  Então o diagnóstico relê o quadro na hora e diz "apontado na tela", e as tarefas dele aparecem no Kanban
+
+Cenário: o quadro apontado vem antes do achado na pasta principal
+  Dado o quadro apontado numa worktree e outro quadro, com a pasta "tarefas/", na raiz da pasta principal
+  Quando o painel lê o quadro
+  Então o Kanban mostra as tarefas do apontado
 
 Cenário: a escolha fica no app, e não no projeto
   Dado o mapa apontado na tela
@@ -523,9 +528,14 @@ Cenário: o arquivo fora do projeto não vale
   Então a escolha não é guardada, e o item diz que o arquivo está fora do projeto
 
 Cenário: o quadro sem a tabela não vale
-  Dado um Markdown sem a tabela "ID", "Tarefa" e "Depende de"
+  Dado um Markdown sem a tabela "ID", "Tarefa" e "Depende de", ou com mais de 1 MB
   Quando o dono o aponta como quadro
-  Então a escolha não é guardada, e o item diz que falta a tabela
+  Então a escolha não é guardada, e o diagnóstico diz o motivo
+
+Cenário: o que é de outra worktree ou de outro repositório não vale
+  Dado um Markdown dentro de uma worktree que fica dentro da pasta lida, ou um submódulo aberto como projeto
+  Quando o dono aponta o Markdown, ou um arquivo do projeto de cima
+  Então a escolha não é guardada, e o diagnóstico diz que o arquivo é de outra worktree, de outro repositório ou de fora do projeto
 
 Cenário: esquecer a escolha
   Dado o mapa apontado na tela
@@ -535,7 +545,12 @@ Cenário: esquecer a escolha
 Cenário: o apontado que sumiu não vale
   Dado o mapa apontado e o arquivo apagado na worktree lida
   Quando o dono abre o diagnóstico
-  Então o painel procura o mapa sozinho, e o item diz que o apontado não está nesta worktree
+  Então o painel volta ao "docs/mapa-de-historias.md", e o item diz que o apontado não está nesta worktree
+
+Cenário: o quadro apontado que deixou de ser quadro não vale
+  Dado o quadro apontado, e a pasta "tarefas/" ao lado dele apagada
+  Quando o dono abre o diagnóstico
+  Então o painel procura o quadro sozinho, e o item diz que o apontado perdeu a tabela ou a pasta "tarefas/"
 ```
 
 ## Onda 17 · Os documentos em qualquer formato

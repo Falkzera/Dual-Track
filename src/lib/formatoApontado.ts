@@ -26,14 +26,19 @@ export function itemDoQuadroDeConstrucao(quadro: QuadroDeConstrucao | null | und
   if (quadro === undefined) return null;
   const base = { id: "quadro", rotulo: "Quadro de construção", pede: [], aponta: "quadro" as const };
   const doApontado = apontado?.quadro;
-  const sumiu = doApontado ? `o apontado (${doApontado}) não está nesta pasta nem na principal` : "";
-  if (!quadro) return doApontado ? { ...base, estado: "falta", detalhe: sumiu, apontado: doApontado } : null;
+  // O apontado que existe e não é o quadro lido perdeu o que faz dele um quadro (RN-21).
+  const naoVale = !doApontado
+    ? ""
+    : apontado?.quadro_aqui
+      ? `o apontado (${doApontado}) perdeu a tabela ou a pasta tarefas/ ao lado`
+      : `o apontado (${doApontado}) não está nesta pasta nem na principal`;
+  if (!quadro) return doApontado ? { ...base, estado: "falta", detalhe: naoVale, apontado: doApontado } : null;
   const feitas = quadro.tarefas.filter((t) => t.fim).length;
   const emAndamento = quadro.tarefas.filter((t) => t.pasta && !t.fim).length;
   const partes = [feitas ? plural(feitas, "feita", "feitas") : "", emAndamento ? `${emAndamento} em andamento` : ""].filter(Boolean);
   const resumo = `${quadro.arquivo}, ${plural(quadro.tarefas.length, "tarefa", "tarefas")}${partes.length ? `: ${partes.join(", ")}` : ""}`;
   if (!doApontado) return { ...base, estado: "pronto", detalhe: resumo };
-  const detalhe = quadro.arquivo === doApontado ? `apontado na tela: ${resumo}` : `${sumiu} · ${resumo}`;
+  const detalhe = quadro.arquivo === doApontado ? `apontado na tela: ${resumo}` : `${naoVale} · ${resumo}`;
   return { ...base, estado: "pronto", detalhe, apontado: doApontado };
 }
 

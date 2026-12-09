@@ -51,10 +51,18 @@ const VALIDADE_MS = 4000;
 const emCurso = new Map<string, Promise<QuadroDeConstrucao | null>>();
 const lidas = new Map<string, { quando: number; quadro: QuadroDeConstrucao | null }>();
 
-/** Nada fora do Tauri, sem quadro, ou se a leitura falhar: o Kanban fica com as outras fontes. */
-export function lerQuadroDeConstrucao(repoPath: string | null): Promise<QuadroDeConstrucao | null> {
+/** Nada fora do Tauri, sem quadro, ou se a leitura falhar: o Kanban fica com as outras fontes.
+ *  Com `nova`, depois de apontar ou esquecer o quadro (UC28), espera a leitura em curso, que pode
+ *  ter começado antes da mudança, e lê de novo. */
+export function lerQuadroDeConstrucao(repoPath: string | null, opcoes: { nova?: boolean } = {}): Promise<QuadroDeConstrucao | null> {
   if (!isTauriEnvironment()) return Promise.resolve(null);
   const chave = repoPath ?? "";
+  if (opcoes.nova) {
+    return (emCurso.get(chave) ?? Promise.resolve(null)).then(() => {
+      lidas.delete(chave);
+      return lerQuadroDeConstrucao(repoPath);
+    });
+  }
   const lendo = emCurso.get(chave);
   if (lendo) return lendo;
   const lida = lidas.get(chave);
