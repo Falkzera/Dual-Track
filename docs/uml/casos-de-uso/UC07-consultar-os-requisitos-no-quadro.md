@@ -1,4 +1,4 @@
-> **Estado:** em validação; a 0.2, com o C58, rascunho, a revisar pelo agente revisor · **Versão:** 0.2 · **Data:** 09/12/2026 · **Origem:** C07, C08, C09, C58, F2, F3 e F31, a história H18.2, o README (Diamante e Quadro), `lib/requisitos/quadro.ts`, `lib/requisitos/diamante.ts`, `components/requisitos/Diamante.tsx`, `QuadroDeRequisitos.tsx` e `useDocumentosDoProjeto.ts` · **Diagrama:** [Decidir o que construir](diagrama-decidir-o-que-construir.md)
+> **Estado:** em validação; a 0.2, com o C58, revisada pelo agente revisor em 09/12/2026, a validar pelo dono · **Versão:** 0.2 · **Data:** 09/12/2026 · **Origem:** C07, C08, C09, C58, F2, F3 e F31, a história H18.2, o README (Diamante e Quadro), `lib/requisitos/markdown.ts`, `quadro.ts`, `gruposDoQuadro.ts` e `diamante.ts`, `components/requisitos/Diamante.tsx`, `QuadroDeRequisitos.tsx` e `useDocumentosDoProjeto.ts` · **Diagrama:** [Decidir o que construir](diagrama-decidir-o-que-construir.md)
 
 # UC07 · Consultar os requisitos no quadro
 
@@ -28,12 +28,12 @@
 1. O sistema mostra o documento na aba Código, com a linha em que a parte começa marcada.
 2. O caso de uso termina.
 
-**2b. Uma parte que a fase pede não está escrita:**
+**2b. Uma parte que a fase pede não está escrita, ou está sem nada que o quadro leia:**
 1. O sistema mostra a parte como pendente, com o documento em que ela deveria estar, e não a conta como escrita.
 2. O fluxo volta ao passo 3.
 
-**4a. A parte de um frame não está nos documentos:**
-1. O sistema desenha o frame vazio, com o aviso da parte pendente e de onde ela deveria estar.
+**4a. Uma parte do frame não está nos documentos:**
+1. O sistema desenha o frame com o que está escrito, vazio quando nada está, e o aviso de cada parte pendente e de onde ela deveria estar.
 2. O fluxo volta ao passo 5.
 
 **4b. O documento mudou enquanto a visão está aberta:**
@@ -55,3 +55,4 @@
 | 0.1 | 07/12/2026 | Primeira versão, gerada do código |
 | 0.1 | 07/12/2026 | Revisão do agente revisor, aprovado sem ajustes |
 | 0.2 | 09/12/2026 | Onda 18 (H18.2, C58): o documento de discovery, a parte em negrito (RN-24), o andamento de cada fase no Diamante, o 2a (abrir o documento da parte) e o 2b (a parte pendente) |
+| 0.2 | 09/12/2026 | Revisão do agente revisor: a parte achada sem nada lido fica pendente (2b), o frame com parte pendente desenha o que está escrito (4a) e a origem com o `markdown.ts` e o `gruposDoQuadro.ts` |

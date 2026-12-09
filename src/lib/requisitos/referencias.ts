@@ -61,6 +61,11 @@ function legivel(corpo: string): string {
   return saida.join("\n").replace(/\n{3,}/g, "\n\n");
 }
 
+/** Os documentos em que as referências se definem: o produto, o discovery, o mapa e os ADRs. */
+export function documentosDasReferencias(d: { produto: Doc | null; mapa: Doc | null; discovery: Doc | null; adrs: Doc[] }): (Doc | null)[] {
+  return [d.produto, d.discovery, d.mapa, ...d.adrs];
+}
+
 /** Onde cada id e cada seção estão nos documentos. */
 export function indiceDeReferencias(docs: (Doc | null)[]): Indice {
   const porId = new Map<string, Definicao[]>();

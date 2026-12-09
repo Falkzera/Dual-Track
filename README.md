@@ -54,7 +54,7 @@ A voz da ligação de validação é opcional e, por enquanto, só funciona roda
 
 O topo troca entre duas visões do mesmo projeto.
 
-**Requisitos**, lida do documento de produto e do mapa de histórias da pasta, só lendo:
+**Requisitos**, lida do documento de produto, do de discovery e do mapa de histórias da pasta, só lendo:
 
 - **Diamante**: o Diamante Duplo com as quatro fases (descobrir, definir, desenvolver, entregar), cada uma com quantas das partes que ela pede já estão escritas e os frames dela. Cada parte escrita mostra o documento em que está, e o clique nele abre o documento na linha da parte, na aba Código; a que não está escrita aparece pendente. Um clique no frame abre o frame no Quadro.
 - **Quadro**: os frames de uma oficina de discovery, desenhados com o React Flow: matriz CSD, falas e síntese, persona e job stories, árvore de oportunidades, mapa de premissas, Lean Inception, story map e métricas. Cada parte é achada pelo título da seção (`## Visão`) ou, sem ele, pela parte em negrito no começo de um parágrafo (`**Visão.**`), e a matriz CSD e as falas, primeiro no `docs/discovery.md`, como o método gera hoje. A parte que não está nos documentos fica pendente, com o aviso de onde ela deveria estar. Cada fonte de um post-it (F1b, O3, Briefing) é clicável e mostra o trecho do documento de onde ela saiu, e o arquivo:linha do trecho abre o documento na aba Código, com a linha marcada.

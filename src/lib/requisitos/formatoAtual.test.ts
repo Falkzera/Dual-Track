@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { andamentoDasFases, estadoNoDiamante } from "./diamante";
-import { partesEmNegrito } from "./markdown";
+import { partesEmNegrito, secaoDasTabelas } from "./markdown";
 import { contextoDoProduto, montarQuadro, type Frame } from "./quadro";
 
 // Fictício, no formato que o método gera hoje: as partes em negrito dentro das seções do
@@ -158,7 +158,8 @@ describe("o produto no formato atual do método (H18.2)", () => {
     expect(csd.grupos[1].itens[0].detalhe).toBe("Tipo: Desejo");
     expect(csd.fonte).toBe("docs/discovery.md › ## Matriz CSD");
     const falas = frame(frames, "02");
-    expect(falas.grupos.map((g) => g.titulo)).toEqual(["Recepcionista, 01/12/2026", "Dono da clínica, 02/12/2026"]);
+    expect(falas.grupos.map((g) => g.titulo)).toEqual(["Registro", "Recepcionista, 01/12/2026", "Dono da clínica, 02/12/2026"]);
+    expect(textos(falas, "Registro")).toEqual(["As falas entram aqui depois de cada conversa."]);
     expect(textos(falas, "Recepcionista, 01/12/2026")).toEqual(['Sobre as faltas: "toda segunda alguém some".', 'Sobre a agenda: "marco no caderno e no sistema".']);
     expect(falas.fonte).toContain("docs/discovery.md");
   });
@@ -209,8 +210,9 @@ describe("o andamento de cada fase no Diamante (H18.2)", () => {
 
   it("o que ainda não está escrito aparece como pendente, com o documento em que deveria estar, e nunca em verde", () => {
     const persona = frame(frames, "03").pecas.find((p) => p.rotulo === "Persona");
-    expect(persona).toMatchObject({ achou: false, arquivo: "docs/produto.md", linha: null });
+    expect(persona).toMatchObject({ achou: false, escrita: false, arquivo: "docs/produto.md", linha: null });
     expect(estadoNoDiamante(frame(frames, "03"))).toEqual({ texto: "2 itens · 1 parte pendente", tom: "incompleto" });
+    expect(frame(frames, "03").aviso).toBe("Pendente: a seção ## Para quem ou ## Persona em docs/produto.md.");
     const premissas = frame(frames, "05");
     expect(estadoNoDiamante(premissas)).toEqual({ texto: "pendente", tom: "pendente" });
     expect(premissas.aviso).toMatch(/^Pendente/);
@@ -221,5 +223,44 @@ describe("o andamento de cada fase no Diamante (H18.2)", () => {
 
   it("sem nenhum documento, toda fase fica em zero, sem parte escrita", () => {
     expect(andamentoDasFases(montarQuadro(null, null, null)).every((f) => f.escritas === 0 && f.pedidas > 0)).toBe(true);
+  });
+});
+
+describe("os consertos da revisão (H18.2)", () => {
+  const doc = (texto: string) => ({ arquivo: "docs/produto.md", texto });
+
+  it("a parte achada sem nada que o quadro leia fica pendente, e não verde nem contada como escrita", () => {
+    const frames = montarQuadro(doc("## Matriz CSD\n\n## Funcionalidades\n\n- uma lista, sem tabela\n"), null, null);
+    const csd = frame(frames, "01");
+    expect(csd.pecas[0]).toMatchObject({ achou: true, escrita: false });
+    expect(estadoNoDiamante(csd).tom).toBe("pendente");
+    expect(csd.aviso).toBe("Pendente: a seção ## Matriz CSD em docs/produto.md está vazia ou noutro formato.");
+    expect(andamentoDasFases(frames)[0].escritas).toBe(0);
+    expect(frame(frames, "06").pecas.find((p) => p.rotulo === "Funcionalidades")?.escrita).toBe(false);
+  });
+
+  it("o mapa com o story map em negrito não conta: o formato do mapa fica com o C52", () => {
+    const mapa = { arquivo: "docs/mapa-de-historias.md", texto: "**O story map.** As atividades.\n\n| | Agendar |\n|---|---|\n| **Onda 1** | C01 ver horários |\n" };
+    expect(frame(montarQuadro(null, mapa, null), "07").pecas[0].achou).toBe(false);
+  });
+
+  it("a tabela de é e não é dentro de um bloco de código não conta", () => {
+    const p = doc("## Lean Inception\n\n```\n| É | Não é |\n|---|---|\n| exemplo | exemplo |\n```\n");
+    expect(secaoDasTabelas(p, "É, não é, faz, não faz", /^(e|faz)$/)).toBeNull();
+    expect(frame(montarQuadro(p, null, null), "06").pecas.find((x) => x.rotulo === "É, não é, faz, não faz")?.achou).toBe(false);
+  });
+
+  it("a árvore acha o código da oportunidade com outro separador ou com um comentário", () => {
+    const p = doc(
+      "## Oportunidades\n\n| # | Oportunidade | Evidência |\n|---|---|---|\n| OP1 | a | x |\n| OP2 | b | y |\n\n**Funcionalidades.**\n\n| # | Funcionalidade | Oportunidade |\n|---|---|---|\n| F01 | um | OP1 · OP2 |\n| F02 | dois | OP2 (agenda) |\n"
+    );
+    expect(textos(frame(montarQuadro(p, null, null), "04"), "Soluções")).toEqual(["F01 um", "F01 um", "F02 dois"]);
+  });
+
+  it("no discovery, o registro das conversas vem antes de uma seção de entrevistas com o roteiro", () => {
+    const discovery = { arquivo: "docs/discovery.md", texto: "## Entrevistas\n\n- Pergunta 1: como é hoje?\n\n## Registro\n\n### Conversa 1\n\n- uma fala\n" };
+    const falas = frame(montarQuadro(null, null, discovery), "02");
+    expect(falas.fonte).toBe("docs/discovery.md › ## Registro");
+    expect(textos(falas, "Conversa 1")).toEqual(["uma fala"]);
   });
 });

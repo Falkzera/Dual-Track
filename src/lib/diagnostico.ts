@@ -58,11 +58,12 @@ const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um :
 const documentoDe = (esperado: string): Documento => (esperado.includes("mapa") ? "mapa" : "produto");
 
 /** O frame é falta quando um documento dele não existe, ou quando falta uma seção num documento
- *  em que o painel reconhece outras; noutro formato quando o que falta está só em documentos em
- *  que o painel não reconhece nenhuma seção. */
+ *  em que o painel reconhece outras, ou quando a seção está lá sem nada que o quadro leia (RN-24);
+ *  noutro formato quando o que falta está só em documentos em que o painel não reconhece nenhuma
+ *  seção. */
 function itemDoFrame(f: Frame, reconhecidos: Set<string>): ItemDoDiagnostico {
   const base = { id: `frame-${f.id}`, rotulo: f.titulo };
-  const faltam = f.pecas.filter((p) => !p.achou);
+  const faltam = f.pecas.filter((p) => !p.escrita);
   if (!faltam.length) return { ...base, estado: "pronto", detalhe: f.fonte, pede: [] };
   const semDoc = faltam.filter((p) => !p.arquivo);
   if (semDoc.length) {
@@ -74,7 +75,7 @@ function itemDoFrame(f: Frame, reconhecidos: Set<string>): ItemDoDiagnostico {
     return {
       ...base,
       estado: "falta",
-      detalhe: noMetodo.map((p) => `Falta a seção ${p.nome} em ${p.arquivo}.`).join(" "),
+      detalhe: noMetodo.map((p) => (p.achou ? `A seção ${p.nome} em ${p.arquivo} está vazia ou noutro formato.` : `Falta a seção ${p.nome} em ${p.arquivo}.`)).join(" "),
       pede: [...new Set(noMetodo.map((p) => documentoDe(p.esperado)))],
     };
   }

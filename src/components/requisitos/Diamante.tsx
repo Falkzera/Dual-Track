@@ -128,10 +128,11 @@ function FrameNoDiamante({ frame, cor, onAbrir }: { frame: Frame; cor: string; o
 function ParteNoDiamante({ parte, cor, comRotulo }: { parte: ParteDoFrame; cor: string; comRotulo: boolean }) {
   const abrir = useContext(AbrirNoDocumento);
   const rotulo = comRotulo ? <span className="text-zinc-400">{parte.rotulo} · </span> : null;
-  if (!parte.achou) {
+  if (!parte.escrita) {
     const onde = parte.arquivo ?? parte.esperado.split(" ou ")[0];
+    const porque = parte.achou ? `${parte.nome} em ${onde} está vazia ou noutro formato` : `${parte.nome} em ${parte.arquivo ?? parte.esperado}`;
     return (
-      <li className="flex items-center gap-1.5 text-[10px] text-zinc-500 min-w-0" title={`Pendente: ${parte.nome} em ${parte.arquivo ?? parte.esperado}`}>
+      <li className="flex items-center gap-1.5 text-[10px] text-zinc-500 min-w-0" title={`Pendente: ${porque}`}>
         <span className="w-1.5 h-1.5 rounded-full border border-zinc-500 shrink-0" />
         <span className="truncate">
           {rotulo}pendente em <span className="font-mono">{onde}</span>

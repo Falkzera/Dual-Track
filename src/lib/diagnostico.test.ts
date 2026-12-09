@@ -33,4 +33,10 @@ describe("o diagnóstico do projeto aberto", () => {
     const itens = diagnosticar({ nome: "app", worktrees: 1, branch: "main", temClaudeMd: true, produto, mapa, discovery });
     expect(itens.find((i) => i.id === "frame-01")).toMatchObject({ estado: "pronto", detalhe: "docs/discovery.md › ## Matriz CSD" });
   });
+
+  it("a seção achada sem nada que o quadro leia não fica pronta no diagnóstico", () => {
+    const produto = { arquivo: "docs/produto.md", texto: "## Visão\n\nUm produto.\n\n## Matriz CSD\n\n## Métricas\n\n- uma métrica\n" };
+    const itens = diagnosticar({ nome: "app", worktrees: 1, branch: "main", temClaudeMd: true, produto, mapa, discovery: null });
+    expect(itens.find((i) => i.id === "frame-01")).toMatchObject({ estado: "falta", detalhe: "A seção ## Matriz CSD em docs/produto.md está vazia ou noutro formato." });
+  });
 });

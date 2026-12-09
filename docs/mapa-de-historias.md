@@ -787,7 +787,8 @@ Cenário: a CSD e as falas vêm do documento de discovery
   Dado o docs/discovery.md com a "## Matriz CSD" em "### Certezas", "### Suposições" e "### Dúvidas", cada uma numa tabela com a coluna "#", e o "## Registro" com uma subseção por conversa
   Quando o dono abre o quadro
   Então o frame 01 tem um grupo por quadrante, com um cartão por linha, o código na frente e a evidência no detalhe
-  E o frame 02 tem um grupo por conversa
+  E o frame 02 tem um grupo por conversa, e o texto antes da primeira, num grupo com o título da seção
+  E a referência "C1" de um post-it mostra o trecho do discovery
 
 Cenário: o discovery vem antes do produto
   Dado uma matriz CSD no docs/discovery.md e outra no docs/produto.md
@@ -816,6 +817,7 @@ Cenário: o que ainda não está escrito aparece como pendente
   Quando o dono abre o Diamante
   Então a persona aparece como pendente, com o documento em que ela deveria estar, e nunca em verde
   E o frame 03 diz o que está pendente, e não "falta nos documentos"
+  E uma seção achada sem nada que o quadro leia também aparece como pendente, e não conta como escrita
 
 Cenário: o diagnóstico conta o que está no discovery
   Dado a matriz CSD só no docs/discovery.md

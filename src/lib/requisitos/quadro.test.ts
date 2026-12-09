@@ -99,7 +99,7 @@ function textos(f: Frame, grupo: string): string[] {
 }
 
 describe("o quadro dos requisitos lido dos documentos", () => {
-  const frames = montarQuadro(PRODUTO, MAPA);
+  const frames = montarQuadro(PRODUTO, MAPA, null);
 
   it("devolve os frames 01 a 08, na ordem", () => {
     expect(frames.map((f) => f.id)).toEqual(["01", "02", "03", "04", "05", "06", "07", "08"]);
@@ -167,6 +167,46 @@ describe("o quadro dos requisitos lido dos documentos", () => {
     expect(frame(frames, "08").vazio).toBe(false);
   });
 
+  it("o formato de antes continua lido do mesmo lugar: a CSD e as falas do produto, sem o discovery", () => {
+    const antigo = {
+      arquivo: "docs/00-produto.md",
+      texto: `${PRODUTO.texto}\n## Matriz CSD\n\n| | Certeza | Fonte |\n|---|---|---|\n| C1 | Uma certeza | F1 |\n\n## Falas\n\n- "uma fala"\n`,
+    };
+    const frames = montarQuadro(antigo, MAPA, null);
+    expect(frame(frames, "01").fonte).toBe("docs/00-produto.md › ## Matriz CSD");
+    expect(frame(frames, "01").grupos.map((g) => [g.titulo, g.itens.map((i) => i.texto)])).toEqual([["Certeza", ["C1 Uma certeza"]]]);
+    expect(frame(frames, "02").grupos.map((g) => [g.titulo, g.itens.map((i) => i.texto)])).toEqual([["Falas", ['"uma fala"']]]);
+  });
+
+  it("as falas de antes: o que vem antes da primeira subseção continua no quadro", () => {
+    const p = {
+      arquivo: "docs/produto.md",
+      texto: '## A primeira conversa\n\nConversa com a recepcionista em 01/12.\n\n- "toda segunda alguém some"\n\n### O que concluímos\n\n- as faltas são às segundas\n',
+    };
+    const falas = frame(montarQuadro(p, null, null), "02");
+    expect(falas.grupos.map((g) => g.titulo)).toEqual(["A primeira conversa", "O que concluímos"]);
+    expect(falas.grupos.flatMap((g) => g.itens.map((i) => i.texto))).toEqual([
+      "Conversa com a recepcionista em 01/12.",
+      '"toda segunda alguém some"',
+      "as faltas são às segundas",
+    ]);
+  });
+
+  it("a tabela com # e números continua lida por coluna, sem a coluna do número", () => {
+    const p = {
+      arquivo: "docs/produto.md",
+      texto: "## Matriz CSD\n\n| # | Certezas | Suposições | Dúvidas |\n|---|---|---|---|\n| 1 | c1 | s1 | d1 |\n\n## É, não é, faz, não faz\n\n| # | É | Não é |\n|---|---|---|\n| 1 | agenda | prontuário |\n",
+    };
+    const frames = montarQuadro(p, null, null);
+    expect(frame(frames, "01").grupos.map((g) => [g.titulo, g.itens.map((i) => i.texto)])).toEqual([
+      ["Certezas", ["c1"]],
+      ["Suposições", ["s1"]],
+      ["Dúvidas", ["d1"]],
+    ]);
+    expect(textos(frame(frames, "06"), "É")).toEqual(["agenda"]);
+    expect(textos(frame(frames, "06"), "Não é")).toEqual(["prontuário"]);
+  });
+
   it("o formato de antes continua lido do mesmo lugar: sem o discovery, cada frame lê as mesmas seções de antes", () => {
     expect(montarQuadro(PRODUTO, MAPA, null).map((f) => f.fonte)).toEqual([
       "",
@@ -181,7 +221,7 @@ describe("o quadro dos requisitos lido dos documentos", () => {
   });
 
   it("dado a pasta sem documento de produto, então os frames dele dizem qual arquivo falta, sem dado de exemplo", () => {
-    const semProduto = montarQuadro(null, MAPA);
+    const semProduto = montarQuadro(null, MAPA, null);
     const persona = frame(semProduto, "03");
     expect(persona.vazio).toBe(true);
     expect(persona.grupos.flatMap((g) => g.itens)).toEqual([]);
@@ -211,7 +251,7 @@ const MAPA_DA_REVISAO = {
 
 describe("a revisão das funcionalidades com outro título", () => {
   it("dado a seção A revisão das funcionalidades, então o frame 06 tem os cartões com E, $ e ♥ e o sequenciador tem a onda", () => {
-    const inception = frame(montarQuadro(null, MAPA_DA_REVISAO), "06");
+    const inception = frame(montarQuadro(null, MAPA_DA_REVISAO, null), "06");
     const revisao = inception.grupos.find((g) => g.titulo === "Funcionalidades revisadas")?.itens ?? [];
     expect(revisao.map((i) => [i.texto, i.cor])).toEqual([
       ["C03 O tabuleiro que manda. O maior espaço da tela", "verde"],
@@ -285,7 +325,7 @@ const PRODUTO_CSD = {
 
 describe("a matriz CSD com a coluna de rótulo", () => {
   it("dado a tabela | | Certeza | Fonte |, então cada linha é um cartão com o rótulo e a fonte no detalhe, e não uma coluna solta", () => {
-    const csd = frame(montarQuadro(PRODUTO_CSD, null), "01");
+    const csd = frame(montarQuadro(PRODUTO_CSD, null, null), "01");
     expect(csd.grupos.map((g) => g.titulo)).toEqual(["Certeza", "Suposição", "Dúvida", "Dúvidas da solução"]);
     const certezas = csd.grupos[0].itens;
     expect(certezas.map((i) => i.texto)).toEqual(["C1 O dono quer treinar aberturas num formato de jogo", "C2 É web, no computador e no celular"]);

@@ -97,6 +97,7 @@ export function secaoDasTabelas(doc: Doc | null, titulo: string, primeiraColuna:
   let linha: number | undefined;
   let atual: string[] = [];
   let inicio = 0;
+  let emCodigo = false;
   const fechar = () => {
     const cabecalho = atual[0]?.trim().replace(/^\|/, "").split("|")[0] ?? "";
     if (atual.length && primeiraColuna.test(semAcento(limpo(cabecalho)))) {
@@ -106,7 +107,8 @@ export function secaoDasTabelas(doc: Doc | null, titulo: string, primeiraColuna:
     atual = [];
   };
   doc.texto.split("\n").forEach((l, i) => {
-    if (!l.trim().startsWith("|")) return fechar();
+    if (l.trim().startsWith("```")) emCodigo = !emCodigo;
+    if (emCodigo || !l.trim().startsWith("|")) return fechar();
     if (!atual.length) inicio = i;
     atual.push(l);
   });
@@ -114,9 +116,20 @@ export function secaoDasTabelas(doc: Doc | null, titulo: string, primeiraColuna:
   return blocos.length ? { titulo, corpo: `${blocos.join("\n\n")}\n`, linha } : null;
 }
 
-/** A primeira coluna é a do rótulo (C1, OP1, F01) quando o cabeçalho dela está vazio, é "#" ou "ID". */
-export function temColunaDeRotulo(cabecalho: string[]): boolean {
-  return cabecalho.length > 1 && /^(#|id)?$/.test(semAcento(limpo(cabecalho[0] ?? "")));
+const CODIGO = /^[a-z]{1,4}-?\d+[a-z]?$/i;
+
+/** A coluna só de numeração, "#" ou "ID" no cabeçalho, que a leitura por coluna pula. */
+export function ehColunaDeNumero(titulo: string): boolean {
+  return /^(#|id)$/.test(semAcento(limpo(titulo)));
+}
+
+/** A primeira coluna é a do rótulo, e a tabela vira um cartão por linha, quando o cabeçalho
+ *  dela está vazio, ou quando é "#" ou "ID" e cada linha traz um código (C1, OP1, F01, RN-01). */
+export function temColunaDeRotulo(tabela: string[][]): boolean {
+  const [cabecalho, ...linhas] = tabela;
+  if (!cabecalho || cabecalho.length < 2) return false;
+  if (!limpo(cabecalho[0] ?? "")) return true;
+  return ehColunaDeNumero(cabecalho[0]) && linhas.length > 0 && linhas.every((l) => CODIGO.test(limpo(l[0] ?? "")));
 }
 
 /** As tabelas do corpo, cada uma como linhas de células; a primeira linha é o cabeçalho. */
