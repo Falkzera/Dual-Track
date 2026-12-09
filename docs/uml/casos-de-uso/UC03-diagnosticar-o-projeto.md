@@ -1,4 +1,4 @@
-> **Estado:** em validação, revisado pelo agente revisor em 09/12/2026 · **Versão:** 0.3 · **Data:** 09/12/2026 · **Origem:** C17, C48, F12 e F25, a história H15.4 do mapa, o README, `lib/diagnostico.ts`, `components/projeto/DiagnosticoDoProjeto.tsx` e `src/App.tsx` · **Diagrama:** [Começar](diagrama-comecar.md)
+> **Estado:** em validação, revisado pelo agente revisor em 09/12/2026 · **Versão:** 0.4 · **Data:** 09/12/2026 · **Origem:** C17, C48, F12 e F25, a história H15.4 do mapa, o README, `lib/diagnostico.ts`, `components/projeto/DiagnosticoDoProjeto.tsx` e `src/App.tsx` · **Diagrama:** [Começar](diagrama-comecar.md)
 
 # UC03 · Diagnosticar o projeto
 
@@ -34,8 +34,8 @@
 1. O item do frame aparece faltando, e o aviso cita só o documento que falta.
 2. O fluxo volta ao passo 5.
 
-**4c. Todos os documentos de um frame existem, e o painel não acha neles nenhuma das seções que procura:**
-1. O item do frame aparece noutro formato, e não como falta, e fica fora do pedido ao agente (UC04), para ninguém reescrever o documento.
+**4c. Todos os documentos de um frame existem, e o que falta nele está só em documentos em que o painel não acha nenhuma das seções que procura:**
+1. O item do frame aparece noutro formato, e não como falta, e fica fora do pedido ao agente (UC04), que cita o documento entre os que não se reescrevem. Com o mapa noutro formato e sem cenários, o item dos cenários também aparece noutro formato.
 2. O fluxo volta ao passo 5.
 
 **4d. O documento tem ao menos uma seção reconhecida, mas não a do frame:**
@@ -43,11 +43,15 @@
 2. O fluxo volta ao passo 5.
 
 **4e. A UML existe, ou os cenários do mapa estão em lista:**
-1. O item aparece reconhecido, com o número achado e o aviso do que o painel ainda não mostra: os diagramas da UML (C53) e os cenários em lista nas histórias (C52).
+1. O item aparece reconhecido, e não pronto, com o número achado e o aviso do que o painel ainda não mostra: os diagramas da UML (C53) e os cenários em lista nas histórias (C52). O reconhecido fica fora da conta dos prontos e do pedido. Quando a leitura da UML para no limite de arquivos, o número vem como "pelo menos".
 2. O fluxo volta ao passo 5.
 
 **4f. Sem diário, sem branch em trabalho e sem PR na base, ou sem base (UC24, 1a):**
 1. O item do andamento aparece faltando e fica fora do pedido ao agente, porque o agente não escreve andamento.
+2. O fluxo volta ao passo 5.
+
+**4g. O CLAUDE.md, o produto ou o mapa ainda não foram lidos:**
+1. Os itens deles aparecem desconhecidos, e não como falta, e o pedido ao agente espera a leitura.
 2. O fluxo volta ao passo 5.
 
 - **Requisitos Não-Funcionais Específicos:**
@@ -66,3 +70,4 @@
 | 0.1 | 07/12/2026 | Revisão do agente revisor, aprovado sem ajustes |
 | 0.2 | 09/12/2026 | Onda 15 (H15.4): o andamento e a UML reconhecidos, o frame noutro formato fora do pedido e os cenários em lista contados |
 | 0.3 | 09/12/2026 | Revisão do agente revisor e decisões do desenvolvimento, a validar pelo dono: o 2.1 virou o passo 3, com os seguintes e os alternativos renumerados; a falta, o noutro formato e a seção que continua falta (4b a 4d), a UML em qualquer subpasta de `docs/` e os cenários em lista com aviso (4e), o andamento que falta fora do pedido (4f), e a origem e a breve descrição com a H15.4 |
+| 0.4 | 09/12/2026 | Revisão do código da H15.4: o noutro formato quando o que falta está só em documentos sem seção reconhecida (4c), os cenários com o mapa noutro formato, o reconhecido fora dos prontos e a UML "pelo menos" (4e), e o que não foi lido (4g) |
