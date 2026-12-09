@@ -1,4 +1,4 @@
-> **Estado:** em validação, revisado pelo agente revisor em 07/12/2026 · **Versão:** 0.3 · **Data:** 07/12/2026 · **Origem:** a atividade Começar do story map (C15 a C18), o C10, da atividade Por baixo, o README e o código na `main` (e301239)
+> **Estado:** em validação; a versão 0.4, da onda 15, para o agente revisor · **Versão:** 0.4 · **Data:** 09/12/2026 · **Origem:** a atividade Começar do story map (C15 a C18), o C10, da atividade Por baixo, o README e o código na `main` (e301239)
 
 # Diagrama de casos de uso · Começar
 
@@ -29,6 +29,7 @@ flowchart LR
   dono --- uc05
   dono --- uc06
   uc01 -.->|"«include»"| uc03
+  uc03 -.->|"«include»"| uc24(["UC24 Ler o andamento do git<br/>(Acompanhar a entrega)"])
   uc04 -.->|"«extend» o dono pede ao Claude"| uc03
 ```
 
@@ -53,3 +54,4 @@ flowchart LR
 | 0.1 | 07/12/2026 | Primeira versão, gerada do código |
 | 0.2 | 07/12/2026 | Revisão do agente revisor: o Dono ligado ao UC04, o Git do lado dos atores para a linha não cruzar o UC04, e o C10 na atividade dele |
 | 0.3 | 07/12/2026 | Segunda rodada do agente revisor: os casos e as ligações reordenados para nenhuma linha atravessar uma elipse |
+| 0.4 | 09/12/2026 | Onda 15: o diagnóstico inclui o UC24 (ler o andamento do git), que mora em Acompanhar a entrega |

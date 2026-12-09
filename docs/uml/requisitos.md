@@ -1,4 +1,4 @@
-> **Estado:** em validação, revisado pelo agente revisor em 07/12/2026 · **Versão:** 0.2 · **Data:** 07/12/2026 · **Origem:** o código na `main` (commit e301239), o `docs/produto.md`, o `docs/mapa-de-historias.md`, o README, o CLAUDE.md e os `agent.md`
+> **Estado:** em validação; a versão 0.3, da onda 15, para o agente revisor · **Versão:** 0.3 · **Data:** 09/12/2026 · **Origem:** o código na `main` (commit e301239), o `docs/produto.md`, o `docs/mapa-de-historias.md`, o README, o CLAUDE.md e os `agent.md`
 
 # Documento de requisitos · Dual-Track Studio
 
@@ -99,6 +99,7 @@ Um diagrama por assunto. Os assuntos seguem as atividades do story map que já t
 | UC21 | Acompanhar os testes | Acompanhar a entrega | Dono do projeto, OrbStack, Workflow das ondas | Importante | C04 | [UC21](casos-de-uso/UC21-acompanhar-os-testes.md) |
 | UC22 | Ler o código da história | Acompanhar a entrega | Dono do projeto, Git | Importante | C05, C27 | [UC22](casos-de-uso/UC22-ler-o-codigo-da-historia.md) |
 | UC23 | Ler a onda da worktree | Acompanhar a entrega | (incluído) | Essencial | C01 | [UC23](casos-de-uso/UC23-ler-a-onda-da-worktree.md) |
+| UC24 | Ler o andamento do git | Acompanhar a entrega | (incluído) | Essencial | C46, C47, C48 | [UC24](casos-de-uso/UC24-ler-o-andamento-do-git.md) |
 
 ## 4. Requisitos não funcionais genéricos
 
@@ -140,6 +141,7 @@ As RN-01 a RN-09 são as do `docs/produto.md`. As RN-10 em diante foram escritas
 | RN-14 | A coluna do Kanban sai do diário. Com um passo da história em andamento, a fase 1 é Teste, a 2 é Construção e a 3 ou 4 é Revisão e conserto. Sem passo em andamento, a história com a fase 1 feita espera em Construção, e a com a fase 2, 3 ou 4 feita, em Revisão e conserto. A história completa (construção e revisão feitas, e o conserto feito ou pulado) fica em Validação humana até o PR da onda entrar na `main`, e aí fica Feita. O cartão da onda que ainda não tem passo fica na Fila | UC19, UC23 | README, `telemetry.rs` e `diary.rs` |
 | RN-15 | A mesma história em duas worktrees aparece uma vez, na mais adiantada | UC19 | `src/agent.md` |
 | RN-16 | Os ajustes, o nome, a cor e o grupo das sessões e os limites do agente ficam guardados no aparelho, nunca no projeto | UC06, UC13, UC18 | Mapa, H9.1 (o nome, a cor e o grupo), RNF-09 e F8 (os ajustes); os limites, deduzidos do `useNaoFaz.ts` |
+| RN-17 | Todo estado no Kanban diz de que fonte veio (o diário da onda, o quadro de tarefas, o PR, o git), e duas fontes que discordam aparecem as duas, sem o painel escolher uma em silêncio | UC19, UC24 | Produto, proposta da onda 15 |
 
 ## Pontos a validar
 
@@ -156,3 +158,4 @@ As RN-01 a RN-09 são as do `docs/produto.md`. As RN-10 em diante foram escritas
 |---|---|---|
 | 0.1 | 07/12/2026 | Primeira versão, gerada do código e dos documentos que existiam |
 | 0.2 | 07/12/2026 | Revisão do agente revisor, 7 ajustes: a RN-14 como o código faz, a RN-04 com as regras do mapa, a origem da RN-16, o RNF-05 e o RNF-09 inteiros, os atores do UC01 e do UC02, os assuntos e a faixa dos cartões fora |
+| 0.3 | 09/12/2026 | Onda 15: o UC24 (ler o andamento do git) e a RN-17 (a fonte de cada estado) |

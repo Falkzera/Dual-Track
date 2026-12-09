@@ -1,8 +1,8 @@
-> **Estado:** em validação, revisado pelo agente revisor em 07/12/2026 · **Versão:** 0.2 · **Data:** 07/12/2026 · **Origem:** as atividades Acompanhar a entrega e Por baixo do story map (C01, C03 a C05, C12, C27), o README e o código na `main` (e301239)
+> **Estado:** em validação; a versão 0.3, da onda 15, para o agente revisor · **Versão:** 0.3 · **Data:** 09/12/2026 · **Origem:** as atividades Acompanhar a entrega e Por baixo do story map (C01, C03 a C05, C12, C27), o README e o código na `main` (e301239)
 
 # Diagrama de casos de uso · Acompanhar a entrega
 
-A visão de desenvolvimento: o dono vê onde cada história está, confere o que ela entregou, os testes e o código, tudo lido do diário, do mapa e do git.
+A visão de desenvolvimento: o dono vê onde cada história está, confere o que ela entregou, os testes e o código, tudo lido do diário, do mapa e do git, e o projeto sem diário pelo andamento do git.
 
 ```mermaid
 flowchart LR
@@ -16,6 +16,7 @@ flowchart LR
     uc22(["UC22 Ler o código da história"])
     uc23(["UC23 Ler a onda da worktree"])
     uc21(["UC21 Acompanhar os testes"])
+    uc24(["UC24 Ler o andamento do git"])
   end
   dono --- uc20
   dono --- uc19
@@ -24,9 +25,11 @@ flowchart LR
   uc20 -.->|"«extend» o dono escolhe um cartão"| uc19
   uc19 -.->|"«include»"| uc23
   uc22 -.->|"«include»"| uc23
+  uc19 -.->|"«include»"| uc24
   uc23 --- workflow
   uc23 --- git
   uc22 --- git
+  uc24 --- git
   uc21 --- workflow
   uc21 --- orbstack
 ```
@@ -38,6 +41,7 @@ flowchart LR
 | UC21 | Acompanhar os testes | Dono do projeto, OrbStack, Workflow das ondas | Importante | [UC21](UC21-acompanhar-os-testes.md) |
 | UC22 | Ler o código da história | Dono do projeto, Git | Importante | [UC22](UC22-ler-o-codigo-da-historia.md) |
 | UC23 | Ler a onda da worktree | (incluído) Git, Workflow das ondas | Essencial | [UC23](UC23-ler-a-onda-da-worktree.md) |
+| UC24 | Ler o andamento do git | (incluído) Git | Essencial | [UC24](UC24-ler-o-andamento-do-git.md) |
 
 ## Pontos a validar
 
@@ -50,3 +54,4 @@ flowchart LR
 |---|---|---|
 | 0.1 | 07/12/2026 | Primeira versão, gerada do código |
 | 0.2 | 07/12/2026 | Revisão do agente revisor: o Dono ligado ao UC20, e os casos reordenados para o «include» não ficar em cima da linha do Git |
+| 0.3 | 09/12/2026 | Onda 15: o UC24, incluído pelo Kanban e pelo diagnóstico (UC03, no diagrama Começar) |
