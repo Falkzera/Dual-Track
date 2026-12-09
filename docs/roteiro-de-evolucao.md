@@ -68,6 +68,7 @@ O backlog é o mapa de histórias (`docs/mapa-de-historias.md`): os cartões, as
 - A oportunidade que entra no contexto do agente vai vazia. O mapa já liga cada cartão a uma oportunidade pela origem, mas o contexto ainda não lê. A visão e o "para quem" já vêm do documento de produto.
 - Os comandos `validate_wave_command` e `lint_interview_command` do Rust ficaram sem uso na tela desde que a aba Escopo saiu. Saem na próxima mudança do backend, junto com as regras deles em `rules.rs`.
 - O quadro lê o documento de produto num arquivo só. A pasta `docs/produto/`, para quando ele passar de 400 linhas, ainda não é lida.
+- O `docs/mapa-de-historias.md` passa de 400 linhas desde os cenários da onda 15. As histórias feitas ficam no mesmo arquivo, porque os testes citam o número delas, e dividir o mapa pede que o painel leia mais de um arquivo, o mesmo caso da pasta `docs/produto/` (C52).
 - O título da janela e o número no Dock contam as sessões que esperam em todos os projetos, e não só no aberto.
 - O Gemini CLI deixou de funcionar para contas gratuitas e pessoais em junho de 2026, e o substituto é o Antigravity CLI. O painel já tem o botão `agy`.
 - O comando que grava markdown (`files::escrever_markdown`) aceita qualquer `.md` dentro da pasta aberta. A tela só grava o mapa, mas a regra 2 do CLAUDE.md devia valer no Rust, restrita aos documentos de acompanhamento, com o teste do que passa e do que é barrado. Junto com a CSP abaixo, é o endurecimento que mais importa agora que outras pessoas abrem os projetos delas.

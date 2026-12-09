@@ -118,6 +118,154 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | **Onda 16** | | | C50 o que espera o dono | C49 quadro de construção | | C51 formato apontado |
 | **Onda 17** | | C52 mapa em qualquer formato · C53 UML na tela | | | C54 portão da documentação | |
 
+## Onda 15 · Qualquer projeto no Kanban
+
+O primeiro projeto real construído pelo método apareceu vazio no painel, porque o Kanban só lia o diário da onda (C13 do produto). Aqui o andamento passa a vir também do git, que todo projeto tem, cada cartão diz de onde veio, a pasta lida deixa de ser um checkout parado num branch antigo e o diagnóstico diz o que reconheceu. O quadro de tarefas e os documentos noutro formato ficam para as ondas 16 e 17.
+
+### H15.1 · O andamento lido do git (C47) · trilha crítica
+
+Como dono, quero ver no Kanban cada branch em trabalho e cada PR que entrou na main, mesmo sem diário de onda, para acompanhar qualquer projeto que usa uma worktree por história ou tarefa.
+
+- Origem: O7, F24, F25 · RNF-01, RNF-02, RNF-03, RNF-04, RNF-10
+
+```gherkin
+Cenário: o branch com commits fora da main fica em construção
+  Dado uma worktree sem diário de onda, no branch "feature/e6-1-catalogo-dos-postos", com 3 commits que a main não tem e 2 arquivos alterados sem commit
+  Quando o dono abre o Kanban do projeto
+  Então aparece o cartão "E6.1", com o título "catalogo dos postos", na coluna Construção
+  E o cartão diz "3 commits · 2 arquivos sem commit" e mostra a pasta da worktree
+
+Cenário: o branch enviado ao remoto fica em revisão, sem PR inventado
+  Dado o mesmo branch, com o último commit também no "origin/feature/e6-1-catalogo-dos-postos"
+  Quando o dono abre o Kanban do projeto
+  Então o cartão "E6.1" fica na coluna Revisão e conserto, com "enviado ao remoto"
+  E nenhum número de PR aparece no cartão
+
+Cenário: o PR que entrou na main fica em feita
+  Dado na main, nos últimos 14 dias, o commit "feat(web): a rotina com todos os bairros (E7.3) (#41)"
+  Quando o dono abre o Kanban do projeto
+  Então aparece o cartão "E7.3", com o título "a rotina com todos os bairros" e "#41 · na main", na coluna Feita
+
+Cenário: o branch cujo trabalho já está na main não aparece de novo
+  Dado uma worktree no branch "feature/e7-3-rotina", cujo merge na main não muda nenhum arquivo, porque ele entrou por squash
+  Quando o dono abre o Kanban do projeto
+  Então não aparece cartão para esse branch, e o trabalho dele aparece só pelo commit do PR na main
+
+Cenário: a worktree da main, a destacada e a vazia não viram cartão
+  Dado a worktree principal na main, uma worktree destacada sem branch e uma worktree num branch sem commit nem alteração
+  Quando o dono abre o Kanban do projeto
+  Então nenhuma das três aparece como cartão
+
+Cenário: o branch sem código no nome usa o nome dele
+  Dado uma worktree no branch "fix/grafia-durval-de-goes", com 1 commit fora da main
+  Quando o dono abre o Kanban do projeto
+  Então aparece o cartão "grafia-durval-de-goes", com o título "grafia durval de goes", na coluna Construção
+
+Cenário: a worktree com diário continua vindo do diário
+  Dado uma worktree com o diário da onda 31 e o branch dela com commits fora da main
+  Quando o dono abre o Kanban do projeto
+  Então os cartões dessa worktree são as histórias do diário, sem um cartão do git repetido
+```
+
+Fora do escopo: ler o PR aberto no GitHub (o painel não chama a rede, RNF-10), o quadro de tarefas (onda 16), branch sem worktree.
+
+### H15.2 · A fonte de cada estado (C46) · trilha leve
+
+Como dono, quero ver em cada cartão de onde veio o estado dele e quando duas fontes discordam, para confiar no Kanban sem abrir o terminal.
+
+- Origem: O7, F25 · RN-10, RNF-04
+
+```gherkin
+Cenário: cada cartão diz a fonte
+  Dado um cartão do diário de uma worktree, um cartão do git e um cartão da fila do mapa
+  Quando o dono abre o Kanban do projeto
+  Então os cartões dizem "diário", "git" e "mapa"
+
+Cenário: o diário e o git discordam e o cartão mostra os dois
+  Dado o diário de uma worktree com a história 31.2 em Validação humana e o trabalho daquela worktree já na main pelo git
+  Quando o dono abre o Kanban do projeto
+  Então o cartão 31.2 fica na coluna que o diário diz
+  E o cartão avisa "o git diz que o trabalho desta worktree já está na main"
+
+Cenário: as fontes que concordam não avisam nada
+  Dado o diário de uma worktree com a história 31.1 em Construção e o branch dela com commits fora da main
+  Quando o dono abre o Kanban do projeto
+  Então o cartão 31.1 não traz aviso de fontes
+```
+
+Fora do escopo: escolher a fonte que vale pela tela.
+
+### H15.3 · A pasta lida em dia com a main (C47) · trilha leve
+
+Como dono, quero que o painel abra o projeto na worktree em dia com a main quando nenhuma tem diário, para não ler documentos velhos de um checkout parado num branch antigo.
+
+- Origem: O7, F24 · RNF-04
+
+```gherkin
+Cenário: sem diário, a pasta lida é a worktree em dia com a main
+  Dado nenhuma worktree com diário de onda, a principal num branch que não tem a ponta da main e a worktree "E7.2" na ponta da main
+  Quando o projeto abre
+  Então a pasta lida é a "E7.2"
+
+Cenário: entre as em dia, a mais perto da main
+  Dado nenhuma worktree com diário de onda, a "E6.1" com a ponta da main e 4 commits a mais e a "E6.4" com a ponta da main e 1 commit a mais
+  Quando o projeto abre
+  Então a pasta lida é a "E6.4"
+
+Cenário: com diário, continua a de diário mais recente
+  Dado a worktree "onda-31" com diário de 2 minutos atrás e outra worktree na ponta da main sem diário
+  Quando o projeto abre
+  Então a pasta lida é a "onda-31"
+
+Cenário: nenhuma em dia, a principal
+  Dado nenhuma worktree com diário e nenhuma com a ponta da main
+  Quando o projeto abre
+  Então a pasta lida é a principal
+```
+
+Fora do escopo: ler os documentos direto da main sem worktree.
+
+### H15.4 · O diagnóstico pelo que reconheceu (C48) · trilha leve
+
+Como dono, quero que o diagnóstico diga o que reconheceu no projeto e só peça ao Claude o que não existe, para não reescrever documentos que estão noutro formato.
+
+- Origem: O7, O1, F12, F25 · RNF-04
+
+```gherkin
+Cenário: o andamento pelo git aparece reconhecido
+  Dado um projeto sem diário de onda, com 3 branches em trabalho e 12 PRs na main nos últimos 14 dias
+  Quando o dono abre o diagnóstico
+  Então o item "Andamento" aparece reconhecido, com "pelo git: 3 branches em trabalho, 12 PRs na main"
+
+Cenário: sem diário, sem branch e sem PR, o andamento falta
+  Dado um projeto sem diário, sem branch em trabalho e sem PR na main
+  Quando o dono abre o diagnóstico
+  Então o item "Andamento" aparece como falta
+
+Cenário: o documento noutro formato não é falta
+  Dado o docs/produto.md existe, mas sem a seção "Matriz CSD"
+  Quando o dono abre o diagnóstico
+  Então o frame "01 · Matriz CSD" aparece como noutro formato, e não como falta
+  E o pedido ao Claude não pede para reescrever o docs/produto.md
+
+Cenário: o pedido só pede o que não existe
+  Dado um projeto sem docs/mapa-de-historias.md e com o docs/produto.md noutro formato
+  Quando o dono copia o pedido do diagnóstico
+  Então o pedido pede o mapa de histórias e não cita os frames do produto
+
+Cenário: os cenários em lista contam
+  Dado o mapa com cenários escritos em lista, com "- **Dado**", "- **Quando**" e "- **Então**", e nenhum bloco gherkin
+  Quando o dono abre o diagnóstico
+  Então o item "Cenários das histórias" aparece reconhecido, com o número de cenários em lista
+
+Cenário: a UML aparece reconhecida
+  Dado a pasta docs/uml com 30 documentos em Markdown
+  Quando o dono abre o diagnóstico
+  Então o item "UML" aparece reconhecido, com "30 documentos" e o aviso de que o painel ainda não desenha os diagramas
+```
+
+Fora do escopo: ler o quadro de tarefas (onda 16), entender o mapa noutro formato (onda 17), desenhar a UML (C53).
+
 ## Onda 8 · Tudo conectado
 
 O que o dono pediu e ficou de fora da onda 7. A fonte leva ao documento na linha certa, e o mapa ganha e perde cartões pela tela, com a conta da onda sempre refeita.
