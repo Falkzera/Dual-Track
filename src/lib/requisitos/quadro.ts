@@ -48,6 +48,8 @@ export interface ParteDoFrame {
   escrita: boolean;
   /** Como o aviso chama a parte (`## Matriz CSD`). */
   nome: string;
+  /** Como a parte foi achada (`a seção ## Matriz CSD`, `a parte **Visão**`); null quando não foi. */
+  onde: string | null;
   /** O nome curto, no Diamante (Matriz CSD). */
   rotulo: string;
   /** Os documentos que podem ter a parte, quando nenhum existe. */
@@ -101,20 +103,26 @@ function peca(docs: (Doc | null)[], padroes: RegExp | RegExp[], nome: string, ro
   return { secao: null, nome, rotulo, doc: docs.find((d): d is Doc => d !== null) ?? null, esperado };
 }
 
-/** A primeira das peças que achou a parte, ou a primeira, para dizer o que está pendente. */
-const umaDas = (...pecas: Peca[]): Peca => pecas.find((p) => p.secao) ?? pecas[0];
+/** Das opções para a mesma parte, a primeira com algo que o quadro leia; sem nenhuma, a primeira
+ *  achada, para o aviso de vazia; sem nenhuma achada, a primeira, para o aviso de pendente. */
+function escolher(...opcoes: [Peca, Grupo[]][]): [Peca, Grupo[]] {
+  return opcoes.find(([p, g]) => p.secao && g.some((x) => x.itens.length > 0)) ?? opcoes.find(([p]) => p.secao) ?? opcoes[0];
+}
 
-const aParte = (p: Peca) => `${p.nome.startsWith("##") ? "a seção" : "a parte"} ${p.nome} em ${p.doc?.arquivo}`;
+const ondeAchou = (p: Peca) => p.fonte ?? (p.secao?.negrito ? `**${p.secao.titulo}**` : `## ${p.secao?.titulo}`);
+
+/** `a seção ## X` ou `a parte **X**`; a descrição da tabela achada pelo cabeçalho fica como está. */
+const descrever = (texto: string) => (texto.startsWith("##") ? `a seção ${texto}` : texto.startsWith("**") ? `a parte ${texto}` : texto);
 
 function avisoDoQuePende(partes: [Peca, boolean][]): string {
   const faltam = partes.filter(([p]) => !p.secao).map(([p]) => p);
   const semDoc = [...new Set(faltam.filter((p) => !p.doc).map((p) => p.esperado))];
-  const semSecao = faltam.filter((p) => p.doc).map(aParte);
-  const vazias = partes.filter(([p, escrita]) => p.secao && !escrita).map(([p]) => `${aParte(p)} está vazia ou noutro formato`);
+  const semSecao = faltam.filter((p) => p.doc).map((p) => `${descrever(p.nome)} em ${p.doc?.arquivo}`);
+  const vazias = partes
+    .filter(([p, escrita]) => p.secao && !escrita)
+    .map(([p]) => `${descrever(ondeAchou(p))} em ${p.doc?.arquivo} está vazia ou noutro formato`);
   return [...semDoc.map((e) => `o documento ${e}`), ...semSecao, ...vazias].map((f) => `Pendente: ${f}.`).join(" ");
 }
-
-const ondeAchou = (p: Peca) => p.fonte ?? (p.secao?.negrito ? `**${p.secao.titulo}**` : `## ${p.secao?.titulo}`);
 
 /** O frame, com cada peça e os post-its que saíram dela. */
 function frame(
@@ -144,6 +152,7 @@ function frame(
       achou: !!p.secao,
       escrita,
       nome: p.nome,
+      onde: p.secao ? descrever(ondeAchou(p)) : null,
       rotulo: p.rotulo,
       esperado: p.esperado,
       linha: p.secao?.linha ?? null,
@@ -270,8 +279,9 @@ export function montarQuadro(produto: Doc | null, mapa: Doc | null, discovery: D
   const limites = limitesPorTitulo.secao || !limitesPorTabela ? limitesPorTitulo : { ...limitesPorTitulo, secao: limitesPorTabela, fonte: "as tabelas É e Faz" };
   const revisaoDoBacklog = M(SECAO_DA_REVISAO, "## O backlog ou ## A revisão das funcionalidades", "Funcionalidades");
   const funcionalidades = P(/^(as )?funcionalidades$/, "**Funcionalidades.**", "Funcionalidades");
-  const backlog = umaDas(revisaoDoBacklog, funcionalidades);
-  const ondas = umaDas(M(/^(as )?ondas\b/, "## As ondas", "Ondas"), P(/^sequenciador\b/, "**Sequenciador.**", "Ondas"));
+  const backlog = escolher([revisaoDoBacklog, revisao(revisaoDoBacklog.secao)], [funcionalidades, gruposDasFuncionalidades(funcionalidades.secao)]);
+  const [ondasDoMapa, sequenciadorDoProduto] = [M(/^(as )?ondas\b/, "## As ondas", "Ondas"), P(/^sequenciador\b/, "**Sequenciador.**", "Ondas")];
+  const ondas = escolher([ondasDoMapa, sequenciador(ondasDoMapa.secao)], [sequenciadorDoProduto, sequenciador(sequenciadorDoProduto.secao)]);
   const metricas = P(/^metricas/, "## Métricas ou a parte **Métricas**", "Métricas");
   const a = arvore(oport.secao, funcionalidades.secao);
 
@@ -287,8 +297,8 @@ export function montarQuadro(produto: Doc | null, mapa: Doc | null, discovery: D
     frame("06", "06 · Lean Inception", "desenvolver", "colunas", [
       [visao, visao.secao ? [{ titulo: "Visão", itens: textosEmOrdem(visao.secao.corpo).map((t, i) => postIt(`06-v${i}`, t, "roxo")) }] : []],
       [limites, gruposPorColuna(limites.secao, "06b")],
-      [backlog, backlog === funcionalidades ? gruposDasFuncionalidades(funcionalidades.secao) : revisao(revisaoDoBacklog.secao)],
-      [ondas, sequenciador(ondas.secao)],
+      backlog,
+      ondas,
     ]),
     storyMapFrame(mapa),
     frame("08", "08 · Métricas", "entregar", "colunas", [[metricas, grupoPorLinha(metricas.secao, "Métricas", "08")]]),

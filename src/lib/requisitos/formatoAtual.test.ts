@@ -257,6 +257,25 @@ describe("os consertos da revisão (H18.2)", () => {
     expect(textos(frame(montarQuadro(p, null, null), "04"), "Soluções")).toEqual(["F01 um", "F01 um", "F02 dois"]);
   });
 
+  it("uma linha com o código e um comentário na coluna # não manda a tabela para a leitura por coluna", () => {
+    const discovery = { arquivo: "docs/discovery.md", texto: "## Matriz CSD\n\n### Certezas\n\n| # | Certeza | Evidência |\n|---|---|---|\n| C1 | a | Conversa 1 |\n| C2 (nova) | b | Conversa 2 |\n" };
+    const csd = frame(montarQuadro(null, null, discovery), "01");
+    expect(csd.grupos.map((g) => [g.titulo, g.itens.map((i) => i.texto)])).toEqual([["Certeza", ["C1 a", "C2 (nova) b"]]]);
+  });
+
+  it("o mapa sem nada que o quadro leia não esconde as funcionalidades e o sequenciador escritos no produto", () => {
+    const mapa = { arquivo: "docs/mapa-de-historias.md", texto: "## O backlog\n\n- um item solto\n\n## As ondas\n\n| Onda | Histórias | Estado |\n|---|---|---|\n| 1 | H1.1 | feita |\n" };
+    const f06 = frame(montarQuadro(PRODUTO_ATUAL, mapa, null), "06");
+    expect(f06.pecas.find((p) => p.rotulo === "Funcionalidades")).toMatchObject({ escrita: true, arquivo: "docs/produto.md" });
+    expect(f06.pecas.find((p) => p.rotulo === "Ondas")).toMatchObject({ escrita: true, arquivo: "docs/produto.md" });
+    expect(textos(f06, "Sequenciador")).toEqual(["Onda 1 · F01, F02"]);
+  });
+
+  it("o aviso da parte vazia diz como ela foi achada, e não o nome do formato que se esperava", () => {
+    const f06 = frame(montarQuadro(doc("## Funcionalidades\n\n- uma lista, sem tabela\n"), null, null), "06");
+    expect(f06.aviso).toContain("Pendente: a seção ## Funcionalidades em docs/produto.md está vazia ou noutro formato.");
+  });
+
   it("no discovery, o registro das conversas vem antes de uma seção de entrevistas com o roteiro", () => {
     const discovery = { arquivo: "docs/discovery.md", texto: "## Entrevistas\n\n- Pergunta 1: como é hoje?\n\n## Registro\n\n### Conversa 1\n\n- uma fala\n" };
     const falas = frame(montarQuadro(null, null, discovery), "02");

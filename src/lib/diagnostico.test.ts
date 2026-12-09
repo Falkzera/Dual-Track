@@ -38,5 +38,9 @@ describe("o diagnóstico do projeto aberto", () => {
     const produto = { arquivo: "docs/produto.md", texto: "## Visão\n\nUm produto.\n\n## Matriz CSD\n\n## Métricas\n\n- uma métrica\n" };
     const itens = diagnosticar({ nome: "app", worktrees: 1, branch: "main", temClaudeMd: true, produto, mapa, discovery: null });
     expect(itens.find((i) => i.id === "frame-01")).toMatchObject({ estado: "falta", detalhe: "A seção ## Matriz CSD em docs/produto.md está vazia ou noutro formato." });
+    const funcionalidades = { arquivo: "docs/produto.md", texto: "## Visão\n\nUm produto.\n\n## Funcionalidades\n\n- uma lista, sem tabela\n" };
+    const comOndas = { arquivo: "docs/mapa-de-historias.md", texto: "## As ondas\n\n| Onda | O que entrega |\n|---|---|\n| 1 | o lembrete |\n" };
+    const itens06 = diagnosticar({ nome: "app", worktrees: 1, branch: "main", temClaudeMd: true, produto: funcionalidades, mapa: comOndas, discovery: null });
+    expect(itens06.find((i) => i.id === "frame-06")?.detalhe).toContain("A seção ## Funcionalidades em docs/produto.md está vazia ou noutro formato.");
   });
 });

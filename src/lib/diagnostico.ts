@@ -75,7 +75,7 @@ function itemDoFrame(f: Frame, reconhecidos: Set<string>): ItemDoDiagnostico {
     return {
       ...base,
       estado: "falta",
-      detalhe: noMetodo.map((p) => (p.achou ? `A seção ${p.nome} em ${p.arquivo} está vazia ou noutro formato.` : `Falta a seção ${p.nome} em ${p.arquivo}.`)).join(" "),
+      detalhe: noMetodo.map((p) => (p.onde ? `${p.onde[0].toUpperCase()}${p.onde.slice(1)} em ${p.arquivo} está vazia ou noutro formato.` : `Falta a seção ${p.nome} em ${p.arquivo}.`)).join(" "),
       pede: [...new Set(noMetodo.map((p) => documentoDe(p.esperado)))],
     };
   }
