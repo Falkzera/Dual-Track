@@ -1,3 +1,4 @@
+pub mod andamento;
 pub mod avisos;
 pub mod conflitos;
 pub mod diary;
@@ -22,7 +23,7 @@ pub mod worktree;
 pub mod worktree_files;
 
 use models::{
-    ArquivoEmComum, GuardrailCheckResult, InterviewBiasLintResult, LiveWorktreeSnapshot, OrbStackAndTestsSnapshot,
+    AndamentoDoGit, ArquivoEmComum, GuardrailCheckResult, InterviewBiasLintResult, LiveWorktreeSnapshot, OrbStackAndTestsSnapshot,
     SessaoAoVivo, SessaoEncerrada, TerminalCommandResponse, VaultFileEntry, WaveFeatureInput, WaveValidationResult,
     WorktreeEntry,
 };
@@ -110,6 +111,16 @@ async fn list_conflicts_command(repo_path: Option<String>) -> Result<Vec<Arquivo
     bloqueante(move || {
         let pasta = worktree::resolve_repo_root(repo_path)?;
         Ok(conflitos::arquivos_em_comum(&sessoes::info_da_pasta(&pasta).1))
+    })
+    .await?
+}
+
+/// O andamento do projeto lido do git (UC24): os branches em trabalho e os PRs que entraram na base.
+#[tauri::command]
+async fn read_git_progress_command(repo_path: Option<String>) -> Result<AndamentoDoGit, String> {
+    bloqueante(move || {
+        let pasta = worktree::resolve_repo_root(repo_path)?;
+        Ok(andamento::ler(&sessoes::info_da_pasta(&pasta).1))
     })
     .await?
 }
@@ -337,6 +348,7 @@ pub fn run() {
             list_closed_sessions_command,
             set_avisos_command,
             list_conflicts_command,
+            read_git_progress_command,
             list_vault_files_command,
             read_markdown_command,
             write_markdown_command,

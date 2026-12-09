@@ -39,7 +39,7 @@ export function QuadroKanban({
           <span className="font-medium text-zinc-200 truncate">Kanban de {projeto}</span>
           <span className="text-zinc-600">·</span>
           <span className="text-[11px] text-zinc-400 truncate">
-            todas as worktrees e a fila do mapa; um clique abre o cartão
+            as worktrees, os branches, os PRs que entraram e a fila do mapa; um clique abre o cartão
           </span>
         </div>
         <span className="shrink-0 text-[11px] text-zinc-400">

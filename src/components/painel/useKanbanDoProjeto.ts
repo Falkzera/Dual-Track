@@ -1,11 +1,13 @@
 // Os cartões do Kanban do projeto, lidos só enquanto o Kanban está aberto: a foto de cada
 // worktree do mesmo repositório que tem onda (a da pasta lida já vem da leitura de 2 s; as
-// outras são relidas a cada 5 s, uma leitura de cada vez) e a fila do mapa da pasta lida.
+// outras são relidas a cada 5 s, uma leitura de cada vez), o andamento do git (UC24) e a fila
+// do mapa da pasta lida.
 
 import { useEffect, useMemo, useState } from "react";
 import { inspectLiveWorktree, type LiveWorktreeSnapshot, type WorktreeEntry } from "../../services/tauriBridge";
 import { cartoesDoProjeto, filaDoMapa } from "../../lib/kanbanDoProjeto";
 import { useDocumentosDoProjeto } from "../requisitos/useDocumentosDoProjeto";
+import { useAndamentoDoGit } from "./useAndamentoDoGit";
 
 export function useKanbanDoProjeto(
   ativo: boolean,
@@ -43,10 +45,17 @@ export function useKanbanDoProjeto(
     };
   }, [ativo, chave]);
 
+  const andamento = useAndamentoDoGit(ativo, repoPath);
   const { mapa } = useDocumentosDoProjeto(repoPath, 5000, ativo);
   const fila = useMemo(() => filaDoMapa(mapa?.texto ?? ""), [mapa]);
   return useMemo(
-    () => cartoesDoProjeto([...(liveSnapshot ? [liveSnapshot] : []), ...fotos], fila),
-    [liveSnapshot, fotos, fila]
+    () =>
+      cartoesDoProjeto(
+        [...(liveSnapshot ? [liveSnapshot] : []), ...fotos],
+        fila,
+        andamento,
+        worktrees.filter((w) => w.wave_id).map((w) => w.path),
+      ),
+    [liveSnapshot, fotos, fila, andamento, worktrees]
   );
 }

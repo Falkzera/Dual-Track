@@ -336,3 +336,39 @@ pub struct ArquivoEmComum {
     /// O merge dos commits já dá conflito neste arquivo (testado com `git merge-tree`).
     pub certo: bool,
 }
+
+/// Um branch em trabalho numa worktree do projeto, lido do git (UC24, H15.1).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct BranchEmTrabalho {
+    pub worktree_path: String,
+    pub branch: String,
+    /// "E6.1" de `feature/e6-1-cadastro-de-clientes`, ou o nome sem o que vem antes da `/` quando não há código.
+    pub codigo: String,
+    pub titulo: String,
+    pub commits_fora_da_base: u32,
+    pub arquivos_sem_commit: u32,
+    /// O último commit do branch também está no `origin`.
+    pub enviado: bool,
+    /// O trabalho já entrou na base, pelo teste de merge ou por squash.
+    pub na_base: bool,
+}
+
+/// Um PR que entrou na base, achado pelo "(#N)" no título do commit (UC24, passo 5).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PrNaBase {
+    /// O commit da base, que identifica o cartão: o mesmo "(#N)" pode aparecer duas vezes.
+    pub commit: String,
+    pub numero: u32,
+    /// O código entre parênteses antes do "(#N)", como "E7.3", ou vazio.
+    pub codigo: String,
+    pub titulo: String,
+    pub segundos_atras: u64,
+}
+
+/// O andamento do projeto pelo git, que todo projeto tem, com ou sem diário de onda.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct AndamentoDoGit {
+    pub base: String,
+    pub branches: Vec<BranchEmTrabalho>,
+    pub prs: Vec<PrNaBase>,
+}

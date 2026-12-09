@@ -3,6 +3,8 @@
 // entram as histórias da onda de cada worktree do repositório (pelo diário) e a fila do mapa.
 
 import type { LiveWorktreeSnapshot } from "../services/tauriBridge";
+import type { AndamentoDoGit } from "../services/andamento";
+import { cartoesDoGit, numeroDoPr } from "./andamentoDoGit";
 import type { UserStoryCard } from "../types";
 import { COLUNAS_DO_KANBAN, cartoesDaFoto } from "./telemetria";
 import { acharSecao, limpo, semAcento, tabelas } from "./requisitos/markdown";
@@ -94,9 +96,14 @@ function cartaoDaFila(onda: OndaDaFila, cartao: { codigo: string; titulo: string
   };
 }
 
-/** As histórias de todas as worktrees (a mesma em duas fica na mais adiantada) e, na Fila, os
- *  cartões do mapa que ainda não viraram história em nenhuma delas. */
-export function cartoesDoProjeto(fotos: LiveWorktreeSnapshot[], fila: OndaDaFila[]): UserStoryCard[] {
+/** As histórias de todas as worktrees (a mesma em duas fica na mais adiantada), os branches e
+ *  os PRs do git (UC24) e, na Fila, os cartões do mapa que ainda não viraram história nem branch. */
+export function cartoesDoProjeto(
+  fotos: LiveWorktreeSnapshot[],
+  fila: OndaDaFila[],
+  andamento: AndamentoDoGit | null = null,
+  pastasComDiario: string[] = [],
+): UserStoryCard[] {
   const historias = new Map<string, UserStoryCard>();
   for (const foto of fotos) {
     for (const cartao of cartoesDaFoto(foto) ?? []) {
@@ -104,7 +111,12 @@ export function cartoesDoProjeto(fotos: LiveWorktreeSnapshot[], fila: OndaDaFila
       if (!antes || ordem(cartao) > ordem(antes)) historias.set(cartao.code, cartao);
     }
   }
-  const vistos = new Set([...historias.values()].map((c) => c.cardCode).filter(Boolean));
+  // As pastas com diário vêm também da lista das worktrees: a foto de uma delas pode não ter
+  // chegado ainda, e o branch dela não pode aparecer como cartão do git nesse meio tempo.
+  const comDiario = new Set([...pastasComDiario, ...fotos.filter((f) => f.wave_id).map((f) => f.worktree_path)]);
+  const prsDosDiarios = new Set(fotos.map((f) => numeroDoPr(f.pr_url ?? "")).filter((n): n is number => n !== null));
+  const doGit = cartoesDoGit(andamento, comDiario, prsDosDiarios);
+  const vistos = new Set([...historias.values(), ...doGit].map((c) => c.cardCode).filter(Boolean));
   const naFila: UserStoryCard[] = [];
   for (const onda of fila) {
     for (const cartao of onda.cartoes) {
@@ -113,5 +125,5 @@ export function cartoesDoProjeto(fotos: LiveWorktreeSnapshot[], fila: OndaDaFila
       naFila.push(cartaoDaFila(onda, cartao));
     }
   }
-  return [...historias.values(), ...naFila];
+  return [...historias.values(), ...doGit, ...naFila];
 }
