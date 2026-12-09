@@ -440,7 +440,7 @@ Cenário: sem quadro, o Kanban fica como era
 Como dono, quero ver no sino e no cartão da tarefa as perguntas que os agentes me deixaram e os achados da supervisão, separados do que eu já respondi, para não deixar uma sessão parada esperando por mim.
 
 - Origem: O7, O3, F24 · RNF-01, RNF-02, RNF-03, RNF-04, RNF-10
-- Crítica porque muda o sino, que hoje leva direto à sessão que espera, e lê dois arquivos novos do quadro. As perguntas ficam em `perguntas.md`, ao lado do quadro, uma por seção `## <data> · <referência> · <assunto>`, e a resposta é a linha que começa com "**Resposta". A supervisão fica em `supervisao/<ID>.md`. A pergunta respondida e a aberta seguem a RN-20 (UC27).
+- Crítica porque muda o sino, que hoje leva direto à sessão que espera, e lê dois arquivos novos do quadro. As perguntas ficam em `perguntas.md`, ao lado do quadro, uma por seção `## <data> · <referência> · <assunto>` fora dos blocos de código, e a resposta é a linha "**Resposta ...:**" com texto; a sugestão não é resposta. A supervisão fica em `supervisao/<ID>.md`. A pergunta respondida e a aberta seguem a RN-20 (UC27).
 
 ```gherkin
 Cenário: a pergunta sem resposta aparece no sino
@@ -449,14 +449,24 @@ Cenário: a pergunta sem resposta aparece no sino
   Então o sino conta 1, e a janela "Esperando você" mostra a pergunta com o texto dela
 
 Cenário: a pergunta respondida fica à parte
-  Dado a seção "## 09/12/2026 · E6.3 · O formato da data" com a linha "**Resposta do dono (09/12/2026):** sim."
+  Dado uma pergunta aberta e a seção "## 09/12/2026 · E6.3 · O formato da data" com a linha "**Resposta do dono (09/12/2026):** sim."
   Quando o dono abre a janela "Esperando você"
   Então a pergunta não conta no sino e aparece entre as respondidas, recolhidas
 
 Cenário: a resposta geral responde as perguntas até a data dela
-  Dado a seção "## Respostas do dono · 08/12/2026, 22h50 · valem as sugestões de todas as perguntas abaixo" e perguntas de 08/12/2026 e de 09/12/2026 sem resposta própria
+  Dado a seção "## Respostas do dono · 08/12/2026, 22h50 · ficam as sugestões das perguntas anteriores" e perguntas de 07/12/2026, de 08/12/2026 e de 09/12/2026 sem resposta própria
   Quando o dono abre a janela "Esperando você"
-  Então as de 08/12/2026 aparecem respondidas "pela resposta geral de 08/12/2026", e as de 09/12/2026 ficam abertas
+  Então as de 07/12/2026 aparecem respondidas "pela resposta geral de 08/12/2026", as de 08/12/2026 também, com "conferir na mão se ela veio depois", e as de 09/12/2026 ficam abertas
+
+Cenário: a sugestão não é resposta
+  Dado uma pergunta com "**Resposta sugerida.** a opção 1", "**Respostas possíveis.**" ou "**Resposta do dono:**" sem texto
+  Quando o dono olha o topo
+  Então a pergunta continua aberta, no sino
+
+Cenário: o arquivo de perguntas que não se deixa ler fica a conferir
+  Dado um "perguntas.md" de mais de 1 MB
+  Quando o dono olha o topo
+  Então o sino conta o arquivo, e a janela diz que as perguntas dele ficam a conferir na mão
 
 Cenário: a pergunta da tarefa aparece no cartão dela
   Dado a pergunta aberta "## 09/12/2026 · E2.4 · O atalho na busca" e a tarefa "E2.4" no quadro

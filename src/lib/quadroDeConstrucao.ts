@@ -80,7 +80,7 @@ export function cartoesDoQuadro(quadro: QuadroDeConstrucao | null, agora: Date):
   for (const p of espera.abertas) for (const id of tarefasDaPergunta(p)) perguntasDe.set(id, (perguntasDe.get(id) ?? 0) + 1);
   const comAchados = new Set(espera.achados.map((a) => a.id));
   return quadro.tarefas.map((t) => {
-    const n = perguntasDe.get(t.id) ?? 0;
+    const n = perguntasDe.get(t.id.toLowerCase()) ?? 0;
     const esperando = juntar(n ? `${plural(n, "pergunta", "perguntas")} esperando você` : undefined, comAchados.has(t.id) ? "a supervisão deixou achados" : undefined);
     return { ...cartaoDaTarefa(t, feitas, agora), origem: quadro.arquivo, ...(esperando ? { esperando } : {}) };
   });

@@ -8,9 +8,13 @@ const ARQUIVO = `# Perguntas para o dono
 
 Texto antes das perguntas.
 
-## Respostas do dono · 08/12/2026, 22h50 · valem as sugestões de todas as perguntas abaixo
+## Respostas do dono · 08/12/2026, 22h50 · ficam as sugestões das perguntas anteriores
 
-Nas palavras dele: "vou seguir as sugestões".
+As sugestões ficam valendo.
+
+## 07/12/2026 · E0.4 · O nome do relatório
+
+**A pergunta.** Fica assim?
 
 ## 08/12/2026 · E0.5 · A exportação mensal
 
@@ -42,17 +46,25 @@ describe("H16.2 · as perguntas do quadro", () => {
 
   it("cada seção é uma pergunta, com a data, a referência e o assunto, e a resposta geral não é pergunta", () => {
     expect(ps.map((p) => [p.data, p.referencia, p.assunto])).toEqual([
+      ["07/12/2026", "E0.4", "O nome do relatório"],
       ["08/12/2026", "E0.5", "A exportação mensal"],
       ["09/12/2026", "E6.3", "O formato da data"],
       ["09/12/2026", "E2.4", "O atalho na busca"],
       ["09/12/2026", "Supervisão", "O cadastro sem e-mail"],
       ["", "", "Uma pergunta sem data"],
     ]);
-    expect(ps[2].texto).toBe('**A pergunta.** O atalho fica?');
+    expect(ps[3].texto).toBe('**A pergunta.** O atalho fica?');
   });
 
   it("a pergunta respondida diz como foi, pela resposta escrita ou pela resposta geral até a data dela", () => {
-    expect(ps.map((p) => p.resposta)).toEqual(["pela resposta geral de 08/12/2026", "Resposta do dono (09/12/2026): sim.", "", "", ""]);
+    expect(ps.map((p) => p.resposta)).toEqual([
+      "pela resposta geral de 08/12/2026",
+      "pela resposta geral de 08/12/2026, do mesmo dia: conferir na mão se ela veio depois",
+      "Resposta do dono (09/12/2026): sim.",
+      "",
+      "",
+      "",
+    ]);
   });
 
   it("as abertas vêm da mais nova para a mais velha, e a sem data fica no fim", () => {
@@ -63,5 +75,28 @@ describe("H16.2 · as perguntas do quadro", () => {
     const sem = perguntasDoQuadro(ARQUIVO.replace(/## Respostas do dono[^\n]*\n/, ""));
     expect(sem.find((p) => p.referencia === "E0.5")?.resposta).toBe("");
     expect(perguntasDoQuadro("")).toEqual([]);
+  });
+
+  it("regressão: só a resposta escrita, com texto, responde; a sugestão, as possíveis e o rótulo vazio, não", () => {
+    const secao = (corpo: string) => perguntasDoQuadro(`## 09/12/2026 · E1 · Uma\n\n**A pergunta.** Fica?\n\n${corpo}\n`)[0].resposta;
+    expect(secao("**Respostas possíveis.** 1) sim 2) não")).toBe("");
+    expect(secao("**Resposta sugerida.** a opção 1")).toBe("");
+    expect(secao("**Resposta do dono:**")).toBe("");
+    expect(secao("**Resposta do dono:**\n\nsim, pode.")).toBe("Resposta do dono: sim, pode.");
+    expect(secao("```\n**Resposta do dono:** exemplo\n```")).toBe("");
+  });
+
+  it("regressão: o título dentro de um bloco de código não é pergunta, e não corta a pergunta de antes", () => {
+    const ps = perguntasDoQuadro("## 09/12/2026 · E1 · Uma\n\nO formato é:\n\n```\n## <data> · <referência> · <assunto>\n```\n\nFim.\n");
+    expect(ps.map((p) => p.assunto)).toEqual(["Uma"]);
+    expect(ps[0].texto).toContain("Fim.");
+  });
+
+  it("regressão: a data impossível não conta, e o título \"Respostas\" sem data é pergunta", () => {
+    const ps = perguntasDoQuadro("## Respostas · 99/99/2026\n\n## 09/12/2026 · E1 · Uma\n\n## Respostas em cache, pode?\n\n**A pergunta.** Pode?\n");
+    expect(ps.map((p) => [p.assunto, p.resposta])).toEqual([
+      ["Uma", ""],
+      ["Respostas em cache, pode?", ""],
+    ]);
   });
 });

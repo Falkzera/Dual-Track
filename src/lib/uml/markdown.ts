@@ -31,14 +31,14 @@ function celulas(linha: string): string[] {
 }
 
 /** A cerca que abre um bloco de código: o caractere (crase ou til), quantos e a linguagem. */
-function cerca(linha: string): { c: string; n: number; linguagem: string } | null {
+export function cerca(linha: string): { c: string; n: number; linguagem: string } | null {
   const m = /^(`{3,}|~{3,})(.*)$/.exec(linha.trimStart());
   if (!m || (m[1][0] === "`" && m[2].includes("`"))) return null;
   return { c: m[1][0], n: m[1].length, linguagem: (m[2].trim().split(/\s+/)[0] ?? "").toLowerCase() };
 }
 
 /** A linha que fecha o bloco: o mesmo caractere, pelo menos tantas vezes, e nada mais. */
-const fecha = (linha: string, c: string, n: number) => {
+export const fecha = (linha: string, c: string, n: number) => {
   const t = linha.trim();
   return t.length >= n && [...t].every((x) => x === c);
 };

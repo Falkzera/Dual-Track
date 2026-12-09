@@ -238,7 +238,14 @@ fn as_perguntas_e_a_supervisao_vem_com_o_quadro() {
     assert_eq!((q.arquivo_de_perguntas.as_str(), q.perguntas.as_str()), ("construcao/perguntas.md", "## 09/12/2026 · E2.4 · O atalho\n\n**A pergunta.** Fica?\n"));
     assert_eq!(q.supervisao, [AchadoDaSupervisao { id: "E1.2".into(), arquivo: "construcao/supervisao/E1.2.md".into(), texto: "# Supervisão da E1.2\n\n1. Falta o teste.\n".into() }]);
 
+    // Regressão (revisão da H16.2): as perguntas grandes demais voltavam vazias, como se nada
+    // esperasse o dono; agora voltam marcadas como ilegíveis.
+    escreve(&raiz, "construcao/perguntas.md", &"x".repeat(1_100_000));
+    let q = ler(std::slice::from_ref(&raiz)).expect("o quadro");
+    assert_eq!((q.arquivo_de_perguntas.as_str(), q.perguntas.as_str(), q.perguntas_ilegiveis), ("construcao/perguntas.md", "", true));
+
     fs::remove_file(raiz.join("construcao/perguntas.md")).unwrap();
+    fs::create_dir_all(raiz.join("construcao/perguntas.md")).unwrap();
     let q = ler(&[raiz]).expect("o quadro");
-    assert_eq!((q.arquivo_de_perguntas.as_str(), q.perguntas.as_str()), ("", ""));
+    assert_eq!((q.arquivo_de_perguntas.as_str(), q.perguntas.as_str(), q.perguntas_ilegiveis), ("", "", false), "a pasta com o nome não é o arquivo");
 }

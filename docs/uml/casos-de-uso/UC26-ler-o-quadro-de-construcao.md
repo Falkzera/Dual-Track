@@ -1,4 +1,4 @@
-> **Estado:** em validação; a 0.1 revisada pelo agente revisor em 09/12/2026 e a validar pelo dono, e a 0.2, com as perguntas e a supervisão, a revisar pelo agente revisor · **Versão:** 0.2 · **Data:** 09/12/2026 · **Origem:** C49, C50, O7, F24 e F25, as histórias H16.1 e H16.2 do mapa · **Diagrama:** [Acompanhar a entrega](diagrama-acompanhar-a-entrega.md)
+> **Estado:** em validação; a 0.1 revisada pelo agente revisor em 09/12/2026 e a validar pelo dono, e a 0.2, com as perguntas e a supervisão, revisado pelo agente revisor em 09/12/2026, a validar pelo dono · **Versão:** 0.2 · **Data:** 09/12/2026 · **Origem:** C49, C50, O7, F24 e F25, as histórias H16.1 e H16.2 do mapa · **Diagrama:** [Acompanhar a entrega](diagrama-acompanhar-a-entrega.md)
 
 # UC26 · Ler o quadro de construção
 
@@ -19,7 +19,7 @@
 | | 3. O sistema lê cada linha da tabela: o ID, a tarefa (a barra escapada `\|` fica no texto), as dependências, separadas por vírgula, ponto e vírgula, barra ou "e" ("nada", "nenhum", "nenhuma", "-" ou "—" quer dizer nenhuma), e o tipo, quando a coluna existe. O ID repetido noutra tabela fica com a primeira linha. |
 | | 4. Da pasta `tarefas/<ID>/` de cada tarefa, o sistema lê quem pegou e quando (`dono.txt`, as linhas `quem:` e `inicio:`), as notas, uma por linha com a data e a hora no começo (`notas.txt`, lidas pelo fim, os últimos 64 KB, e a última nota é a última com data), e o fim (`feito.txt`, a linha `fim:` e o resumo). O `feito.txt` que existe diz que a tarefa terminou, mesmo quando não se deixa ler ("sem data"). Conta também as vezes que a tarefa foi largada, pelas pastas `tarefas/.largadas/<ID>-AAAAMMDD-HHMMSS`. |
 | | 5. O sistema dá o estado de cada tarefa (RN-19): feita, com o `feito.txt`; em andamento, com a pasta e sem ele; livre, sem pasta e com todas as dependências feitas; esperando, sem pasta e com alguma dependência que não está feita. |
-| | 6. O sistema lê, ao lado do quadro, o arquivo `perguntas.md` e, na pasta `supervisao/`, o `<ID>.md` não vazio de cada tarefa do quadro, sem seguir link simbólico que saia do quadro e até 1 MB cada. |
+| | 6. O sistema lê, ao lado do quadro, o arquivo `perguntas.md` e, na pasta `supervisao/`, o `<ID>.md` não vazio de cada tarefa do quadro, sem seguir link simbólico que saia do quadro e até 1 MB cada, e os achados somam no máximo 1 MB. O arquivo de perguntas que existe e não se deixa ler volta marcado assim, e não vazio. |
 | | 7. O sistema devolve as tarefas a quem incluiu o caso, na ordem do quadro, com a fonte "quadro" (RN-17), a pasta e o arquivo do quadro, o texto das perguntas e os achados da supervisão. |
 
 - **Sequências Alternativas (Fluxos Alternativos):**

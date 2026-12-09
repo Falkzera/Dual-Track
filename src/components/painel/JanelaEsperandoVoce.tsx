@@ -17,8 +17,6 @@ interface Props {
   onFechar: () => void;
 }
 
-const SEM_IMAGEM = () => {};
-
 function Secao({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
     <section className="space-y-2">
@@ -31,7 +29,7 @@ function Secao({ titulo, children }: { titulo: string; children: React.ReactNode
 const tituloDa = (p: Pergunta) => [p.data, p.referencia].filter(Boolean).join(" · ");
 
 export function JanelaEsperandoVoce({ sessoes, nomeDa, doQuadro, arquivoDePerguntas, onEscolherSessao, onFechar }: Props) {
-  const { abertas, respondidas, achados } = doQuadro;
+  const { abertas, respondidas, achados, ilegivel } = doQuadro;
   return (
     <Janela titulo="Esperando você" onFechar={onFechar} largura="max-w-2xl">
       <div className="space-y-5">
@@ -56,7 +54,7 @@ export function JanelaEsperandoVoce({ sessoes, nomeDa, doQuadro, arquivoDePergun
               <article key={i} className="px-3 py-2 rounded-md border border-amber-500/30 space-y-1.5">
                 <p className="text-[10px] font-mono text-zinc-500">{tituloDa(p) || "sem data"}</p>
                 <p className="text-xs font-semibold text-zinc-100">{p.assunto}</p>
-                <MarkdownNaTela texto={p.texto} documento={arquivoDePerguntas} diagramaTemImagem={[]} onAbrirImagem={SEM_IMAGEM} />
+                <MarkdownNaTela texto={p.texto} documento={arquivoDePerguntas} diagramaTemImagem={[]} />
               </article>
             ))}
           </Secao>
@@ -66,12 +64,17 @@ export function JanelaEsperandoVoce({ sessoes, nomeDa, doQuadro, arquivoDePergun
             {achados.map((a) => (
               <article key={a.id} className="px-3 py-2 rounded-md border border-borda space-y-1.5">
                 <p className="text-[10px] font-mono text-zinc-500">{a.id} · {a.arquivo}</p>
-                <MarkdownNaTela texto={a.texto} documento={a.arquivo} diagramaTemImagem={[]} onAbrirImagem={SEM_IMAGEM} />
+                <MarkdownNaTela texto={a.texto} documento={a.arquivo} diagramaTemImagem={[]} />
               </article>
             ))}
           </Secao>
         )}
-        {sessoes.length + abertas.length + achados.length === 0 && <p className="text-xs text-zinc-500">Nada esperando você agora.</p>}
+        {ilegivel && (
+          <p className="text-xs text-amber-300">
+            {ilegivel} não se deixou ler (passa de 1 MB ou não se abre): as perguntas dele ficam a conferir na mão.
+          </p>
+        )}
+        {sessoes.length + abertas.length + achados.length === 0 && !ilegivel && <p className="text-xs text-zinc-500">Nada esperando você agora.</p>}
         {respondidas.length > 0 && (
           <details className="text-xs">
             <summary className="cursor-pointer text-[10px] uppercase tracking-wide text-zinc-500">Respondidas ({respondidas.length})</summary>

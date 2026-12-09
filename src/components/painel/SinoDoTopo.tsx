@@ -2,10 +2,10 @@
 // perguntas abertas do quadro de construção e as tarefas com achados da supervisão. Sem nada do
 // quadro, o clique leva direto à sessão mais recente, como antes; com algo, abre a janela.
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { BellRing } from "lucide-react";
 import type { SessaoAoVivo } from "../../services/tauriBridge";
-import { esperandoDoQuadro, oQueOSinoFaz } from "../../lib/esperandoVoce";
+import { contaDoSino, esperandoDoQuadro, oQueOSinoFaz } from "../../lib/esperandoVoce";
 import { useArrumacoes } from "../sessoes/useArrumacoes";
 import { useQuadroDeConstrucao } from "./useQuadroDeConstrucao";
 import { JanelaEsperandoVoce } from "./JanelaEsperandoVoce";
@@ -21,13 +21,16 @@ export function SinoDoTopo({ esperando, repoPath, onEscolherSessao }: Props) {
   const { arrumacoes } = useArrumacoes();
   const { quadro } = useQuadroDeConstrucao(true, repoPath, 10_000);
   const [aberta, setAberta] = useState(false);
-  const doQuadro = esperandoDoQuadro(quadro);
+  // A janela aberta noutra pasta não reabre sozinha quando se volta a ela.
+  useEffect(() => setAberta(false), [repoPath]);
+  const doQuadro = useMemo(() => esperandoDoQuadro(quadro), [quadro]);
   const faz = oQueOSinoFaz(esperando.length, doQuadro.total);
   const nomeDa = (s: SessaoAoVivo) => arrumacoes[s.session_id]?.nome || s.worktree_name;
   const linhas = [
     ...esperando.map((s) => `${nomeDa(s)}: ${s.waiting_for || "você"}`),
     ...doQuadro.abertas.map((p) => `Pergunta${p.referencia ? ` da ${p.referencia}` : ""}: ${p.assunto}`),
     ...doQuadro.achados.map((a) => `Supervisão da ${a.id}`),
+    ...(doQuadro.ilegivel ? [`${doQuadro.ilegivel} não se deixou ler`] : []),
   ];
 
   return (
@@ -40,15 +43,15 @@ export function SinoDoTopo({ esperando, repoPath, onEscolherSessao }: Props) {
           className="h-7 px-2 rounded-md border flex items-center gap-1 text-[11px] font-mono cursor-pointer bg-amber-500/10 text-amber-300 border-amber-500/40 hover:bg-amber-500/20"
         >
           <BellRing className="w-3.5 h-3.5" />
-          {esperando.length + doQuadro.total}
+          {contaDoSino(esperando.length, doQuadro)}
         </button>
       )}
-      {aberta && quadro && (
+      {aberta && (
         <JanelaEsperandoVoce
           sessoes={esperando}
           nomeDa={nomeDa}
           doQuadro={doQuadro}
-          arquivoDePerguntas={quadro.arquivo_de_perguntas}
+          arquivoDePerguntas={quadro?.arquivo_de_perguntas ?? ""}
           onEscolherSessao={(s) => {
             setAberta(false);
             onEscolherSessao(s);

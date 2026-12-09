@@ -68,6 +68,9 @@ pub struct QuadroDeConstrucao {
     pub tarefas: Vec<TarefaDoQuadro>,
     /// O texto de `perguntas.md`, ao lado do quadro; vazio quando não existe (H16.2).
     pub perguntas: String,
+    /// O arquivo existe, mas não se deixa ler (passa de 1 MB, por exemplo): o que espera o dono
+    /// fica desconhecido, e não vazio.
+    pub perguntas_ilegiveis: bool,
     pub arquivo_de_perguntas: String,
     /// Os achados não vazios da supervisão, um por tarefa do quadro.
     pub supervisao: Vec<AchadoDaSupervisao>,
@@ -274,23 +277,29 @@ fn quadro_na_raiz(raiz: &Path) -> Option<QuadroDeConstrucao> {
     // Ao lado do quadro, as perguntas ao dono e os achados da supervisão de cada tarefa (H16.2).
     let pasta = md.parent()?.to_path_buf();
     let relativo = |p: &Path| p.strip_prefix(&raiz).map(|r| r.to_string_lossy().to_string()).unwrap_or_default();
-    let (perguntas, arquivo_de_perguntas) = match texto_dentro(&pasta, &pasta.join("perguntas.md")) {
-        Some(texto) => (texto, relativo(&pasta.join("perguntas.md"))),
-        None => (String::new(), String::new()),
-    };
-    let supervisao = tarefas
-        .iter()
-        .filter_map(|t| {
-            let caminho = pasta.join("supervisao").join(format!("{}.md", t.id));
-            let texto = texto_dentro(&pasta, &caminho).filter(|x| !x.trim().is_empty())?;
-            Some(AchadoDaSupervisao { id: t.id.clone(), arquivo: relativo(&caminho), texto })
-        })
-        .collect();
+    let caminho_das_perguntas = pasta.join("perguntas.md");
+    let existe = arquivo_dentro(&pasta, &caminho_das_perguntas).is_some();
+    let perguntas = if existe { texto_dentro(&pasta, &caminho_das_perguntas) } else { None };
+    let perguntas_ilegiveis = existe && perguntas.is_none();
+    let arquivo_de_perguntas = if existe { relativo(&caminho_das_perguntas) } else { String::new() };
+    // Os achados somam no máximo o limite de um arquivo: a leitura se repete a cada poucos segundos.
+    let mut total = 0;
+    let mut supervisao = Vec::new();
+    for t in &tarefas {
+        let caminho = pasta.join("supervisao").join(format!("{}.md", t.id));
+        let Some(texto) = texto_dentro(&pasta, &caminho).filter(|x| !x.trim().is_empty()) else { continue };
+        total += texto.len() as u64;
+        if total > TAMANHO_MAXIMO {
+            break;
+        }
+        supervisao.push(AchadoDaSupervisao { id: t.id.clone(), arquivo: relativo(&caminho), texto });
+    }
     Some(QuadroDeConstrucao {
         raiz: raiz.to_string_lossy().to_string(),
         arquivo: relativo(&md),
         tarefas,
-        perguntas,
+        perguntas: perguntas.unwrap_or_default(),
+        perguntas_ilegiveis,
         arquivo_de_perguntas,
         supervisao,
     })

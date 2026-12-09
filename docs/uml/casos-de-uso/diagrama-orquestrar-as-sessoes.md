@@ -1,4 +1,4 @@
-> **Estado:** em validação; a 0.2, com o UC27, a revisar pelo agente revisor · **Versão:** 0.2 · **Data:** 09/12/2026 · **Origem:** a atividade Orquestrar as sessões do story map (C13, C14, C25, C26, C50), o README e o código na `main` (e301239)
+> **Estado:** em validação; a 0.2, com o UC27, revisado pelo agente revisor em 09/12/2026, a validar pelo dono · **Versão:** 0.2 · **Data:** 09/12/2026 · **Origem:** a atividade Orquestrar as sessões do story map (C13, C14, C25, C26, C50), o README e o código na `main` (e301239)
 
 # Diagrama de casos de uso · Orquestrar as sessões
 
