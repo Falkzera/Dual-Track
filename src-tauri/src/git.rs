@@ -5,6 +5,33 @@ use crate::models::LiveWorktreeFileStatus;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+/// `git merge-tree --write-tree <args>` sem gravar no repositório observado. O merge-tree grava
+/// a árvore e os blobs do resultado em `.git/objects`; aqui eles vão para uma pasta temporária,
+/// com os objetos do repositório como alternativos, e a pasta some depois.
+pub fn merge_tree(repositorio: &Path, args: &[&str]) -> Option<std::process::Output> {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static VEZ: AtomicU64 = AtomicU64::new(0);
+    let comum = git(repositorio, &["rev-parse", "--path-format=absolute", "--git-common-dir"])?;
+    let objetos = PathBuf::from(comum.trim()).join("objects");
+    let temporaria = std::env::temp_dir().join(format!(
+        "dual-track-merge-{}-{}",
+        std::process::id(),
+        VEZ.fetch_add(1, Ordering::Relaxed)
+    ));
+    std::fs::create_dir_all(&temporaria).ok()?;
+    let saida = Command::new("git")
+        .arg("-C")
+        .arg(repositorio)
+        .env("GIT_OBJECT_DIRECTORY", &temporaria)
+        .env("GIT_ALTERNATE_OBJECT_DIRECTORIES", &objetos)
+        .args(["--no-optional-locks", "merge-tree", "--write-tree"])
+        .args(args)
+        .output()
+        .ok();
+    let _ = std::fs::remove_dir_all(&temporaria);
+    saida
+}
+
 /// Roda `git -C <dir> --no-optional-locks <args>` e devolve a saída se o git terminou bem.
 pub fn git(dir: &Path, args: &[&str]) -> Option<String> {
     let saida = Command::new("git")

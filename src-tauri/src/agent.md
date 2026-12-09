@@ -14,7 +14,7 @@ Os comandos que a tela chama ficam em `lib.rs`, todos com `#[tauri::command(asyn
 | `subagentes.rs` | Os subagentes de cada sessão (`<conversa>/subagents/agent-*.meta.json` e o fim do `.jsonl`): tipo, descrição, se roda e o passo atual. Só os que mexeram na última hora são abertos |
 | `transcricao.rs` | A conversa de cada sessão, lida aos pedaços: título, último pedido, última fala, ações recentes, arquivos escritos e PRs |
 | `workflows.rs` | Os workflows em segundo plano de cada sessão: o jornal diz que agente começou, terminou ou falhou, e a conversa de cada agente diz o que ele está fazendo |
-| `conflitos.rs` | Os arquivos que mais de uma worktree do mesmo repositório está mudando, com o teste de merge que diz quando o conflito é certo |
+| `conflitos.rs` | Os arquivos que mais de uma worktree do mesmo repositório está mudando, com o teste de merge que diz quando o conflito é certo. O teste roda pelo `git::merge_tree`, que grava os objetos do resultado numa pasta temporária, e não no repositório observado |
 | `git.rs` | Leituras do git com `--no-optional-locks`, status e diff em `-z`, worktrees, base e merge |
 | `diary.rs` | O diário do workflow (`coverage/onda-<N>/`): passos, início e fim de cada história, cenários, PR do fechamento. Testes em `diary_tests.rs` |
 | `story_map.rs` | O mapa de histórias de qualquer onda e a divisão do cenário em Dado, Quando e Então. A história vem em `### 31.1 Título (Cxx)` ou `### H0.3 · Título (Cxx) · trilha`, e o cenário em `- **Dado** ...` ou num bloco gherkin com `Cenário:` (o nome dele casa o cenário do diário com o Dado, Quando e Então do mapa) |
