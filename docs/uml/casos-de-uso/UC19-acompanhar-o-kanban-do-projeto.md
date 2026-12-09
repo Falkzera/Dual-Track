@@ -1,4 +1,4 @@
-> **Estado:** em validação, revisado pelo agente revisor em 09/12/2026 · **Versão:** 0.3 · **Data:** 09/12/2026 · **Origem:** C03, C12, C46, C47, F2, F6, F24 e F25, as histórias H15.1 e H15.2 do mapa, o README (Kanban do projeto), `lib/kanbanDoProjeto.ts`, `lib/telemetria.ts`, `components/painel/QuadroKanban.tsx` e `useKanbanDoProjeto.ts` · **Diagrama:** [Acompanhar a entrega](diagrama-acompanhar-a-entrega.md)
+> **Estado:** em validação, revisado pelo agente revisor em 09/12/2026 · **Versão:** 0.4 · **Data:** 09/12/2026 · **Origem:** C03, C12, C46, C47, F2, F6, F24 e F25, as histórias H15.1 e H15.2 do mapa, o README (Kanban do projeto), `lib/kanbanDoProjeto.ts`, `lib/telemetria.ts`, `components/painel/QuadroKanban.tsx` e `useKanbanDoProjeto.ts` · **Diagrama:** [Acompanhar a entrega](diagrama-acompanhar-a-entrega.md)
 
 # UC19 · Acompanhar o Kanban do projeto
 
@@ -31,8 +31,8 @@
 1. O sistema mostra só os cartões do diário daquela worktree, e o branch dela não vira cartão do git.
 2. O fluxo volta ao passo 4.
 
-**3b.1a. Todas as histórias do diário estão em Feita e o branch tem commits fora da base:**
-1. O sistema mostra também o cartão do git daquela worktree, com "trabalho depois da onda N".
+**3b.1a. O PR do fechamento da onda entrou na base e o branch tem commits depois do fechamento que o diário registrou:**
+1. O sistema mostra também o cartão do git daquela worktree, com "trabalho depois da onda N" e os commits contados desde o fechamento, e não desde a base, onde os commits da onda nunca entram por squash. Sem commit depois do fechamento nem arquivo sem commit, não há cartão.
 2. O fluxo volta ao passo 4.
 
 **3c. O diário e o git discordam (RN-17):**
@@ -72,3 +72,4 @@
 | 0.1 | 07/12/2026 | Revisão do agente revisor, aprovado sem ajustes |
 | 0.2 | 09/12/2026 | Onda 15: o andamento do git (UC24) incluído, a fonte de cada cartão e as fontes que discordam (RN-17) |
 | 0.3 | 09/12/2026 | Revisão do agente revisor e decisões do desenvolvimento, a validar pelo dono: o 3.1 virou o passo 4, com os seguintes e as referências renumerados; o PR que o diário registrou fora do git, a RN-15 só para as histórias do diário, o branch enviado sem alteração nova, o trabalho depois da onda fechada (3b.1a), o aviso de conferir na mão (4a), o quadro sem mapa (5b) e o cartão de PR sem worktree (8a) |
+| 0.4 | 09/12/2026 | Revisão do código da H15.2: a onda fechada é a do PR do fechamento na base, e o trabalho depois dela conta desde o fechamento (3b.1a) |
