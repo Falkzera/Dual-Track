@@ -215,7 +215,7 @@ O rigor de um projeto vem de dois eixos. A zona diz quanto se sabe do problema e
 | RN-07 | A sessão sem trabalhar e sem mudar de estado há mais de 1 h fica quieta e sai do sino e do Dock | C13 | Teste das sessões |
 | RN-08 | A história da trilha crítica só passa da revisão quando a revisão de engenharia e a de segurança rodaram e cada achado foi consertado ou respondido. Sem o registro delas no diário, a história aparece como "conferir na mão" (proposta) | F17, Definition of Done | Onda 12 e 13 |
 | RN-09 | A história leve cujo diff toca um caminho crítico sobe de trilha, e o cartão diz qual caminho | Convenção do mapa, "A trilha de cada história" | Onda 11 |
-| RN-10 | Todo estado no Kanban diz de que fonte veio (o diário da onda, o quadro de tarefas, o PR, o git), e duas fontes que discordam aparecem as duas, sem o painel escolher uma em silêncio (proposta) | F25, RNF-04 | Onda 15 |
+| RN-17 | Todo estado no Kanban diz de que fonte veio (o diário da onda, o quadro de tarefas, o PR, o git), e duas fontes que discordam aparecem as duas, sem o painel escolher uma em silêncio (proposta; as RN-10 a RN-16 vieram do mapa e do código e estão no documento de requisitos da UML) | F25, RNF-04 | Onda 15 |
 
 ## Requisitos não funcionais
 

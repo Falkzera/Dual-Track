@@ -61,7 +61,7 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | C43 | Orquestrar as sessões | O texto do projeto é dado. O contexto que vai para o agente avisa o trecho de documento que tenta dar ordem a ele, antes de abrir o Claude | O6, F17 | `E` | `$$` | `♥` | verde | 13 |
 | C44 | Acompanhar a entrega | O limite do trabalho em andamento. O Kanban mostra as histórias em construção e em revisão contra o limite (3 e 3) e acende a coluna que passou | O4, F16 | `E` | `$$` | `♥♥` | verde | 14 |
 | C45 | Acompanhar a entrega | O checkpoint gerado. O planejado contra o realizado de cada onda, saído do mapa, do diário e do git, com a evidência de cada item | O4, F16 | `EE` | `$$` | `♥♥` | verde | 14 |
-| C46 | Por baixo | Os leitores por fonte. Cada fonte de estado (o git e os PRs, o diário da onda, um quadro de tarefas, o mapa, a UML) tem um leitor que se reconhece pelo conteúdo, e não pelo nome da pasta, e o painel junta o que eles dizem num modelo só, com a fonte de cada estado (RN-10) | O7, F25 | `EE` | `$$$` | `♥♥` | verde | 15 |
+| C46 | Por baixo | Os leitores por fonte. Cada fonte de estado (o git e os PRs, o diário da onda, um quadro de tarefas, o mapa, a UML) tem um leitor que se reconhece pelo conteúdo, e não pelo nome da pasta, e o painel junta o que eles dizem num modelo só, com a fonte de cada estado (RN-17) | O7, F25 | `EE` | `$$$` | `♥♥` | verde | 15 |
 | C47 | Acompanhar a entrega | O Kanban pelo git e pelos PRs. Sem diário nem quadro, cada worktree ou branch vira um cartão (em andamento com commits à frente da main, em revisão com o PR aberto, feita com o PR na main), e a pasta lida por padrão passa a ser a worktree em dia com a main, e não a principal parada num branch antigo | O7, F24 | `EE` | `$$$` | `♥♥♥` | verde | 15 |
 | C48 | Começar | O diagnóstico pelo que reconheceu. Diz que fontes achou (git, PRs, diário, quadro de tarefas, mapa, UML) e o que cada tela vai mostrar, e só pede ao Claude o que de fato não existe, sem reescrever o que está noutro formato | O7, O1, F12, F25 | `E` | `$$` | `♥♥♥` | verde | 15 |
 | C49 | Acompanhar a entrega | O quadro de construção no Kanban. Um quadro de tarefas em Markdown (ID, tarefa, depende de), com o estado de cada tarefa em arquivos (dono, notas, feita, largada) e um diário de eventos, vira as colunas livre, esperando dependência, em andamento e feita, com o dono, a última nota, a worktree e o PR da tarefa, e o alerta de 3 h sem nota | O7, F24, F25 | `EE` | `$$$` | `♥♥♥` | amarela, o formato só foi visto num projeto, e o quadro fica fora do git, só no checkout principal (D7) | 16 |
@@ -173,7 +173,7 @@ Fora do escopo: ler o PR aberto no GitHub (o painel não chama a rede, RNF-10), 
 
 Como dono, quero ver em cada cartão de onde veio o estado dele e quando duas fontes discordam, para confiar no Kanban sem abrir o terminal.
 
-- Origem: O7, F25 · RN-10, RNF-04
+- Origem: O7, F25 · RN-17, RNF-04
 
 ```gherkin
 Cenário: cada cartão diz a fonte
