@@ -131,7 +131,7 @@ export function QuadroKanban({
                               </span>
                             )}
                             {story.fonte && (
-                              <span className="text-zinc-500" title="De onde veio o estado deste cartão">
+                              <span className="text-zinc-500" title={story.origem ? `De onde veio o estado deste cartão: ${story.origem}` : "De onde veio o estado deste cartão"}>
                                 {story.fonte}
                               </span>
                             )}
@@ -141,6 +141,11 @@ export function QuadroKanban({
                         <p className="text-xs text-zinc-300 leading-snug mb-1.5">
                           {story.title}
                         </p>
+                        {story.nota && (
+                          <p className="text-[10px] text-zinc-400 leading-snug mb-1.5 line-clamp-2" title={story.nota}>
+                            {story.nota}
+                          </p>
+                        )}
                         {story.avisoDaFonte && (
                           <p className="text-[10px] text-amber-300 leading-snug mb-1.5">{story.avisoDaFonte}</p>
                         )}

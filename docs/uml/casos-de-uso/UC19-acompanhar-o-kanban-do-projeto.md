@@ -1,10 +1,10 @@
-> **Estado:** em validação, revisado pelo agente revisor em 09/12/2026 · **Versão:** 0.4 · **Data:** 09/12/2026 · **Origem:** C03, C12, C46, C47, F2, F6, F24 e F25, as histórias H15.1 e H15.2 do mapa, o README (Kanban do projeto), `lib/kanbanDoProjeto.ts`, `lib/telemetria.ts`, `components/painel/QuadroKanban.tsx` e `useKanbanDoProjeto.ts` · **Diagrama:** [Acompanhar a entrega](diagrama-acompanhar-a-entrega.md)
+> **Estado:** em validação; a 0.5, com o quadro de construção, revisado pelo agente revisor em 09/12/2026, a validar pelo dono · **Versão:** 0.5 · **Data:** 09/12/2026 · **Origem:** C03, C12, C46, C47, C49, F2, F6, F24 e F25, as histórias H15.1, H15.2 e H16.1 do mapa, o README (Kanban do projeto), `lib/kanbanDoProjeto.ts`, `lib/telemetria.ts`, `components/painel/QuadroKanban.tsx` e `useKanbanDoProjeto.ts` · **Diagrama:** [Acompanhar a entrega](diagrama-acompanhar-a-entrega.md)
 
 # UC19 · Acompanhar o Kanban do projeto
 
 - **Identificação:** UC19
 - **Caso de uso:** Acompanhar o Kanban do projeto
-- **Breve descrição:** O dono vê num quadro de seis colunas, da fila à feita, as histórias de todas as worktrees do projeto, os branches em trabalho e os PRs que entraram na base, e os cartões que o mapa põe na fila. A coluna de cada cartão sai do diário e do git, e não de quem arrasta o cartão, e cada cartão diz de que fonte veio.
+- **Breve descrição:** O dono vê num quadro de seis colunas, da fila à feita, as histórias de todas as worktrees do projeto, os branches em trabalho e os PRs que entraram na base, as tarefas do quadro de construção, quando o projeto tem um, e os cartões que o mapa põe na fila. A coluna de cada cartão sai do diário, do quadro e do git, e não de quem arrasta o cartão, e cada cartão diz de que fonte veio.
 - **Ator:** Dono do projeto
 - **Prioridade:** Essencial
 - **Pré-Condições:** um projeto aberto (UC01) que está no git, com a visão de Desenvolvimento escolhida no topo.
@@ -14,7 +14,7 @@
 
 | Ação do ator | Resposta do sistema |
 |---|---|
-| 1. Este caso de uso começa quando o Dono do projeto abre a aba Kanban. | 2. Include Ler a onda da worktree, para cada worktree do projeto, e Include Ler o andamento do git. |
+| 1. Este caso de uso começa quando o Dono do projeto abre a aba Kanban. | 2. Include Ler a onda da worktree, para cada worktree do projeto, Include Ler o andamento do git e Include Ler o quadro de construção. |
 | | 3. O sistema põe cada história do diário na coluna que o diário e o git dão (RN-14): fila, teste (vermelho), construção, revisão e conserto, validação humana ou feita, com o nome da worktree e a fonte "diário" no cartão (RN-17). |
 | | 4. O sistema põe cada branch em trabalho de uma worktree sem diário em Construção, ou em Revisão e conserto quando o último commit dele está no `origin` e não há arquivo sem commit, e cada PR que entrou na base em Feita, com a fonte "git". O PR que o fechamento de um diário registrou (o `pr_url` do diário) fica de fora, porque as histórias dele já aparecem pelo diário. O branch já na base e o sem trabalho não viram cartão (UC24). |
 | | 5. O sistema põe na fila os cartões das ondas que o mapa marca como "agora" ou "em seguida" e que ainda não viraram história, com a fonte "mapa". |
@@ -42,6 +42,12 @@
 **4a. O git não confirma que o trabalho do branch entrou, mas a base tem um commit com o código dele (UC24, 4b):**
 1. O cartão fica na coluna que o git diz e avisa "pode já estar na main (#N), conferir na mão".
 2. O fluxo volta ao passo 5.
+
+**4b. O projeto tem um quadro de construção (UC26):**
+1. O sistema põe cada tarefa do quadro numa coluna, com a fonte "quadro" (RN-17): a livre e a esperando na Fila, com "livre, pode pegar" ou "espera" e as dependências que faltam; a em andamento em Construção, com quem pegou e a última nota; e a feita em Feita, com o fim e o último "PR #N" que o resumo do `feito.txt` cita. A tarefa largada diz quantas vezes foi largada, e o selo "quadro" diz o arquivo do quadro.
+2. O branch em trabalho e o PR na base com o código de uma tarefa em andamento ou feita (UC24) entram no cartão dela, sem cartão próprio: só o primeiro branch, e o PR da feita só quando ela não cita outro número. O segundo branch, o PR de outro número e o branch ou PR de uma tarefa livre ou esperando ficam à parte, com a fonte "git" (RN-17). A tarefa em andamento cujo PR já entrou na base avisa. A tarefa em andamento com o branch enviado ao remoto sem alteração nova vai para Revisão e conserto, e a feita com o branch ainda em trabalho fica em Feita, com o aviso de conferir na mão (RNF-04).
+3. A tarefa em andamento sem nota há 3 h ou mais, contadas da última nota com data ou, sem nota nenhuma, de quando foi pega, avisa "3 h sem nota". Com notas, mas nenhuma com data, não se sabe, e não avisa. A hora com o fuso (`Z` ou `-03:00`) é lida no fuso dela.
+4. O fluxo segue no passo 5.
 
 **5a. O mapa não tem a seção "As ondas por tema":**
 1. O sistema põe na fila os cartões das ondas ainda não feitas da tabela de "As ondas".
@@ -73,3 +79,5 @@
 | 0.2 | 09/12/2026 | Onda 15: o andamento do git (UC24) incluído, a fonte de cada cartão e as fontes que discordam (RN-17) |
 | 0.3 | 09/12/2026 | Revisão do agente revisor e decisões do desenvolvimento, a validar pelo dono: o 3.1 virou o passo 4, com os seguintes e as referências renumerados; o PR que o diário registrou fora do git, a RN-15 só para as histórias do diário, o branch enviado sem alteração nova, o trabalho depois da onda fechada (3b.1a), o aviso de conferir na mão (4a), o quadro sem mapa (5b) e o cartão de PR sem worktree (8a) |
 | 0.4 | 09/12/2026 | Revisão do código da H15.2: a onda fechada é a do PR do fechamento na base, e o trabalho depois dela conta desde o fechamento (3b.1a) |
+| 0.5 | 09/12/2026 | Onda 16 (H16.1): o quadro de construção incluído (UC26), com as tarefas nas colunas, o branch e o PR da tarefa no cartão dela e as 3 h sem nota (4b) |
+| 0.5 | 09/12/2026 | Revisão do agente revisor: o segundo branch e o PR de outro número à parte, o PR que só o resumo do fim cita, as notas sem data e o fuso (4b) |

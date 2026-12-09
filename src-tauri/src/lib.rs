@@ -18,6 +18,7 @@ pub mod test_logs;
 pub mod test_monitor;
 pub mod transcricao;
 pub mod uml;
+mod quadro_construcao;
 mod uml_imagens;
 pub mod vigia;
 pub mod workflows;
@@ -361,6 +362,7 @@ pub fn run() {
             count_uml_docs_command,
             uml_imagens::list_uml_docs_command,
             uml_imagens::read_uml_image_command,
+            quadro_construcao::read_build_board_command,
             list_vault_files_command,
             read_markdown_command,
             write_markdown_command,

@@ -91,10 +91,10 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | 13 · A segurança e as cercas | C41, C42, C43 | 5 | 8 | 6 | 2 amarelas | proposta de 2026-11-26, a confirmar pelo dono |
 | 14 · A gestão que mede | C44, C45, C33 | 5 | 6 | 6 | verdes | proposta de 2026-11-26, a confirmar pelo dono |
 | 15 · Qualquer projeto no Kanban | C46, C47, C48 | 5 | 8 | 8 | verdes | feita, na main (b5c9da0) |
-| 16 · O quadro de construção | C49, C50, C51 | 4 | 7 | 8 | 2 amarelas | confirmada pelo dono em 2026-12-09, logo depois da H17.1 (F28) |
-| 17 · Os documentos em qualquer formato | C52, C53, C54, C55 | 6 | 10 | 10 | 2 amarelas | confirmada pelo dono em 2026-12-09; a H17.1 (C53) é a próxima, na frente da 16 (F28) |
+| 16 · O quadro de construção | C49, C50, C51 | 4 | 7 | 8 | 2 amarelas | confirmada pelo dono em 2026-12-09, logo depois da H17.1 (F28); a H16.1 (C49) é a próxima |
+| 17 · Os documentos em qualquer formato | C52, C53, C54, C55 | 6 | 10 | 10 | 2 amarelas | confirmada pelo dono em 2026-12-09; a H17.1 (C53) veio na frente da 16 (F28) |
 
-**A fila.** A H17.1 (a UML na tela), depois a onda 16 e o resto da 17, e então a 11 e a 10, por decisão do dono em 2026-12-09 (F28 e F26) e em 2026-11-26 (F19). As ondas 12 a 14 são a proposta do mesmo dia para a gestão do uso da IA (F16, F17, O6) e esperam o dono confirmar a ordem e os valores. O C31 (uma worktree por cartão) é o cartão que leva a C10 adiante, com o Dual-Track lançando o agente, e espera o dono escolher a onda dele. Os cartões C30 e C32 vêm do roteiro e ainda não têm onda, porque o dono não falou deles nestas conversas. O C34 espera o ghostty-web trocar o tema com o terminal aberto, ou o WebAssembly oficial do libghostty. As ondas 15 a 17 são a proposta de 2026-12-09 para o painel ler o formato de cada projeto (F23 a F25, O7), depois que o primeiro projeto real construído pelo método apareceu vazio nele (C13 do produto). A 15 passou na frente da 11 porque sem ela o Kanban de um projeto assim fica vazio (F26), e já está na main. A UML na tela passou na frente da 16 porque o projeto real já gera a imagem de cada diagrama, e o dono quer ver os diagramas desde a primeira conversa (F23, F28, F29). Pegar cartão fora da fila é decisão do dono, escrita aqui com o motivo.
+**A fila.** A H17.1 (a UML na tela), depois a onda 16, a começar pela H16.1 (o quadro de construção no Kanban), e o resto da 17, e então a 11 e a 10, por decisão do dono em 2026-12-09 (F28 e F26) e em 2026-11-26 (F19). As ondas 12 a 14 são a proposta do mesmo dia para a gestão do uso da IA (F16, F17, O6) e esperam o dono confirmar a ordem e os valores. O C31 (uma worktree por cartão) é o cartão que leva a C10 adiante, com o Dual-Track lançando o agente, e espera o dono escolher a onda dele. Os cartões C30 e C32 vêm do roteiro e ainda não têm onda, porque o dono não falou deles nestas conversas. O C34 espera o ghostty-web trocar o tema com o terminal aberto, ou o WebAssembly oficial do libghostty. As ondas 15 a 17 são a proposta de 2026-12-09 para o painel ler o formato de cada projeto (F23 a F25, O7), depois que o primeiro projeto real construído pelo método apareceu vazio nele (C13 do produto). A 15 passou na frente da 11 porque sem ela o Kanban de um projeto assim fica vazio (F26), e já está na main. A UML na tela passou na frente da 16 porque o projeto real já gera a imagem de cada diagrama, e o dono quer ver os diagramas desde a primeira conversa (F23, F28, F29). Pegar cartão fora da fila é decisão do dono, escrita aqui com o motivo.
 
 ## O story map
 
@@ -336,6 +336,104 @@ Cenário: a UML aparece reconhecida
 ```
 
 Fora do escopo: ler o quadro de tarefas (onda 16), entender o mapa noutro formato (onda 17), desenhar a UML (C53).
+
+## Onda 16 · O quadro de construção
+
+O projeto real construído pelo método coordena várias sessões ao mesmo tempo por um quadro de tarefas fora do git: uma tabela em Markdown com o ID, a tarefa e do que ela depende, uma pasta por tarefa pega, com quem pegou, as notas e o fim, e um diário de eventos (F24, F25). A onda põe esse quadro no Kanban (C49), o que espera o dono no sino (C50) e, quando o painel não reconhece o formato, a pessoa aponta na tela onde está cada coisa (C51). Se o quadro vira o formato que o método recomenda é a D7, que segue aberta: aqui ele é uma das variações que o painel reconhece.
+
+### H16.1 · O quadro de construção no Kanban (C49) · trilha crítica
+
+Como dono, quero ver no Kanban cada tarefa do quadro de construção do projeto, livre, esperando dependência, em andamento ou feita, com quem pegou, a última nota, a worktree e o PR, para acompanhar várias sessões ao mesmo tempo sem abrir o terminal.
+
+- Origem: O7, F24, F25 · RNF-01, RNF-02, RNF-03, RNF-04, RNF-10
+- Crítica porque pede uma leitura nova no Rust, fora do git: o quadro fica na pasta principal do repositório, ignorado pelo git. O quadro é o Markdown, na raiz ou numa pasta de primeiro nível, com uma tabela cujo cabeçalho tem "ID", "Tarefa" e "Depende de", ao lado de uma pasta `tarefas/`. O estado de cada tarefa sai da pasta dela (RN-19, UC26). Livre e esperando ficam na Fila, em andamento fica em Construção, ou em Revisão e conserto quando o git vê o branch da tarefa enviado ao remoto sem alteração nova, e feita fica em Feita. O branch e o PR com o código de uma tarefa em andamento ou feita entram no cartão dela; o da tarefa livre ou esperando, o segundo branch e o PR de outro número ficam à parte, com a fonte "git". O selo "quadro" do cartão diz de que arquivo veio.
+
+```gherkin
+Cenário: a tarefa feita fica em feita
+  Dado um quadro com a tarefa "E1.1" e a pasta "tarefas/E1.1" com "feito.txt" de "fim: 2026-12-08 15:51" e a linha "feature/e1-1-cadastro, PR #12: o cadastro lido"
+  Quando o dono abre o Kanban do projeto
+  Então o cartão "E1.1" fica na coluna Feita, com a fonte "quadro", "PR #12" e "concluída em 08/12 15:51"
+
+Cenário: a tarefa pega fica em construção, com quem pegou e a última nota
+  Dado a tarefa "E1.2", com "dono.txt" de "quem: agente A" e "notas.txt" com a última linha "2026-12-09 12:29 PR #48 aberto, revisão rodando"
+  Quando o dono abre o Kanban do projeto
+  Então o cartão "E1.2" fica na coluna Construção, com "agente A" e a nota "PR #48 aberto, revisão rodando" de 09/12 12:29
+
+Cenário: a tarefa sem dono com as dependências feitas fica livre
+  Dado a tarefa "E1.3", que depende de "E1.1", feita, e sem pasta em "tarefas/"
+  Quando o dono abre o Kanban do projeto
+  Então o cartão "E1.3" fica na Fila, com "livre, pode pegar"
+
+Cenário: a tarefa com dependência por fazer espera
+  Dado a tarefa "E1.4", que depende de "E1.1, E1.2", com a "E1.2" em andamento
+  Quando o dono abre o Kanban do projeto
+  Então o cartão "E1.4" fica na Fila, com "espera E1.2"
+
+Cenário: 3 horas sem nota
+  Dado a tarefa "E1.2" em andamento, com a última nota às 09:00, e agora são 12:01
+  Quando o dono abre o Kanban do projeto
+  Então o cartão "E1.2" avisa "3 h sem nota"
+
+Cenário: o branch da tarefa entra no cartão dela, sem cartão repetido
+  Dado a tarefa "E1.2" em andamento e uma worktree no branch "feature/e1-2-lista-de-pedidos", enviado ao remoto sem alteração nova
+  Quando o dono abre o Kanban do projeto
+  Então aparece um cartão "E1.2" só, na coluna Revisão e conserto, com a pasta da worktree e a fonte "quadro"
+
+Cenário: o PR da tarefa feita não aparece de novo
+  Dado a tarefa "E1.1" feita e na main o commit "feat: o cadastro (E1.1) (#12)"
+  Quando o dono abre o Kanban do projeto
+  Então a coluna Feita tem um cartão "E1.1" só
+
+Cenário: a tarefa feita com trabalho no git pede para conferir
+  Dado a tarefa "E1.1" feita e uma worktree no branch "feature/e1-1-cadastro" com commits que a main não tem
+  Quando o dono abre o Kanban do projeto
+  Então o cartão "E1.1" fica em Feita, com o aviso "o git ainda vê trabalho em feature/e1-1-cadastro, conferir na mão"
+
+Cenário: a tarefa largada volta a ser livre
+  Dado a tarefa "E2.1" sem pasta em "tarefas/" e com a pasta "tarefas/.largadas/E2.1-20261208-231142"
+  Quando o dono abre o Kanban do projeto
+  Então o cartão "E2.1" fica na Fila, livre ou esperando como as dependências mandam, com "largada 1 vez"
+
+Cenário: o quadro fora do git é lido da pasta principal
+  Dado o quadro em "construcao/", ignorado pelo git e só na pasta principal do repositório, e o painel lendo outra worktree
+  Quando o dono abre o Kanban do projeto
+  Então as tarefas do quadro aparecem
+
+Cenário: o ID que sai da pasta não é lido
+  Dado uma linha do quadro com o ID "../segredo"
+  Quando o dono abre o Kanban do projeto
+  Então a linha não vira cartão, e nenhum arquivo fora de "tarefas/" é lido
+
+Cenário: o branch de uma tarefa livre aparece à parte
+  Dado a tarefa "E1.3" livre no quadro e uma worktree no branch "feature/e1-3-plano" com commits
+  Quando o dono abre o Kanban do projeto
+  Então aparecem dois cartões "E1.3": o do quadro, na Fila, e o do git, em Construção, sem o painel escolher um
+
+Cenário: o PR já na base de uma tarefa em andamento avisa
+  Dado a tarefa "E1.2" em andamento no quadro e na main o commit "feat: a lista (E1.2) (#48)"
+  Quando o dono abre o Kanban do projeto
+  Então o cartão "E1.2" fica em Construção, com o aviso "o PR #48 já entrou na main, e o quadro ainda dá a tarefa em andamento"
+
+Cenário: a feita continua feita mesmo quando o fim não se deixa ler
+  Dado a pasta "tarefas/E1.1" com um "feito.txt" que não é UTF-8 ou passa de 1 MB
+  Quando o dono abre o Kanban do projeto
+  Então o cartão "E1.1" fica em Feita, e não em Construção
+
+Cenário: as notas sem data não contam as 3 h
+  Dado a tarefa "E1.2" pega às 08:00 e o "notas.txt" só com linhas sem data
+  Quando o dono abre o Kanban do projeto às 12:00
+  Então o cartão "E1.2" não avisa "h sem nota"
+
+Cenário: o guia ao lado do quadro não vira o quadro
+  Dado ao lado de "construcao/QUADRO.md" o "construcao/COMO-USAR.md" com uma tabela de exemplo "ID", "Tarefa" e "Depende de"
+  Quando o dono abre o Kanban do projeto
+  Então as tarefas vêm do quadro, que tem as tarefas pegas em "tarefas/", e o selo "quadro" diz "construcao/QUADRO.md"
+
+Cenário: sem quadro, o Kanban fica como era
+  Dado um projeto sem nenhum Markdown com a tabela "ID", "Tarefa" e "Depende de"
+  Quando o dono abre o Kanban do projeto
+  Então o Kanban mostra o diário, o git e o mapa, como antes
+```
 
 ## Onda 17 · Os documentos em qualquer formato
 

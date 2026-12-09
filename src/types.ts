@@ -78,11 +78,15 @@ export interface UserStoryCard {
   comments: AgentCommentItem[];
   /** De onde veio o estado do cartão no Kanban do projeto (RN-17). */
   fonte?: FonteDoEstado;
-  /** Quando outra fonte discorda do estado do cartão, o que ela diz. */
+  /** O aviso do cartão: outra fonte que discorda do estado, ou a tarefa do quadro sem nota há 3 h. */
   avisoDaFonte?: string;
+  /** A última nota da tarefa do quadro de construção, com a data e a hora. */
+  nota?: string;
+  /** O arquivo de onde veio o estado, como o Markdown do quadro de construção. */
+  origem?: string;
 }
 
-export type FonteDoEstado = "diário" | "git" | "mapa";
+export type FonteDoEstado = "diário" | "quadro" | "git" | "mapa";
 
 export interface TerminalLogEntry {
   id: string;
