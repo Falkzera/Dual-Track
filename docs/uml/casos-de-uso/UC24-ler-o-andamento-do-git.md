@@ -71,4 +71,4 @@
 | Versão | Data | O que mudou |
 |---|---|---|
 | 0.1 | 09/12/2026 | Primeira versão, da onda 15 (C46 a C48) |
-| 0.2 | 09/12/2026 | Revisão do agente revisor e decisões do dono: o teste de merge fora de `.git/objects`, o trabalho na base também pelo `patch-id` (3a) e o aviso de conferir na mão (4b), a regra do código e do título, o log com `--first-parent`, o PR sem código (6b), a identidade pela pasta e pelo commit, a base que não existe (1a), os alternativos que pulavam para o passo 4 e agora seguem para a próxima worktree, e os casos de borda nos pontos a validar |
+| 0.2 | 09/12/2026 | Revisão do agente revisor e decisões do desenvolvimento, a validar pelo dono: o teste de merge fora de `.git/objects`, o trabalho na base também pelo `patch-id` (3a) e o aviso de conferir na mão (4b), a regra do código e do título, o log com `--first-parent`, o PR sem código (6b), a identidade pela pasta e pelo commit, a base que não existe (1a), os alternativos que pulavam para o passo 4 e agora seguem para a próxima worktree, e os casos de borda nos pontos a validar |

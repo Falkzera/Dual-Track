@@ -65,4 +65,4 @@
 | 0.1 | 07/12/2026 | Primeira versão, gerada do código |
 | 0.1 | 07/12/2026 | Revisão do agente revisor, aprovado sem ajustes |
 | 0.2 | 09/12/2026 | Onda 15 (H15.4): o andamento e a UML reconhecidos, o frame noutro formato fora do pedido e os cenários em lista contados |
-| 0.3 | 09/12/2026 | Revisão do agente revisor e decisões do dono: o 2.1 virou o passo 3, com os seguintes e os alternativos renumerados; a falta, o noutro formato e a seção que continua falta (4b a 4d), a UML em qualquer subpasta de `docs/` e os cenários em lista com aviso (4e), o andamento que falta fora do pedido (4f), e a origem e a breve descrição com a H15.4 |
+| 0.3 | 09/12/2026 | Revisão do agente revisor e decisões do desenvolvimento, a validar pelo dono: o 2.1 virou o passo 3, com os seguintes e os alternativos renumerados; a falta, o noutro formato e a seção que continua falta (4b a 4d), a UML em qualquer subpasta de `docs/` e os cenários em lista com aviso (4e), o andamento que falta fora do pedido (4f), e a origem e a breve descrição com a H15.4 |

@@ -1,4 +1,4 @@
-> **Estado:** em validação, revisado pelo agente revisor em 09/12/2026 · **Versão:** 0.4 · **Data:** 09/12/2026 · **Origem:** C10, C47, F6 e F24, a história H15.3 do mapa, o README, `src-tauri/src/worktree.rs`, `components/painel/usePastaLida.ts` e `lib/pastas.ts` · **Diagrama:** [Começar](diagrama-comecar.md)
+> **Estado:** em validação, revisado pelo agente revisor em 09/12/2026 · **Versão:** 0.5 · **Data:** 09/12/2026 · **Origem:** C10, C47, F6 e F24, a história H15.3 do mapa, o README, `src-tauri/src/worktree.rs`, `components/painel/usePastaLida.ts` e `lib/pastas.ts` · **Diagrama:** [Começar](diagrama-comecar.md)
 
 # UC02 · Escolher a worktree lida
 
@@ -30,7 +30,7 @@
 2. O fluxo volta ao passo 5.
 
 **2a. Nenhuma worktree tem diário de onda:**
-1. A sugerida é a worktree que tem a ponta da base e menos commits a mais; sem nenhuma em dia com a base, a principal.
+1. A sugerida é a worktree mais perto da base: a com menos commits atrás dela e, no empate, menos commits a mais. Sem main nem master, a principal.
 2. O fluxo volta ao passo 3.
 
 **4a. A pasta pedida não é uma worktree do projeto aberto:**
@@ -56,4 +56,5 @@
 | 0.1 | 07/12/2026 | Primeira versão, gerada do código |
 | 0.2 | 07/12/2026 | Revisão do agente revisor: o fim do 4a, os 15 min do 4b e a releitura a cada 10 s |
 | 0.3 | 09/12/2026 | Onda 15 (H15.3): sem diário, a sugerida é a worktree em dia com a base, e não a principal parada num branch antigo |
-| 0.4 | 09/12/2026 | Revisão do agente revisor e decisões do dono: o 1c virou o 2a, desvio do passo 2, e o 1a diz que só a pasta escolhida pelo dono na tela fica guardada para a próxima abertura |
+| 0.4 | 09/12/2026 | Revisão do agente revisor e decisões do desenvolvimento, a validar pelo dono: o 1c virou o 2a, desvio do passo 2, e o 1a diz que só a pasta escolhida pelo dono na tela fica guardada para a próxima abertura |
+| 0.5 | 09/12/2026 | Segunda revisão do código: no 2a, a sugerida é a worktree mais perto da base, e não só a que tem a ponta dela, porque depois de um fetch noutra worktree nenhuma tinha a ponta e o painel voltava para a principal parada; a principal fica para o projeto sem main nem master |
