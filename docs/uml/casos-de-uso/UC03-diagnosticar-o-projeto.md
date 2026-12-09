@@ -1,4 +1,4 @@
-> **Estado:** em validação, revisado pelo agente revisor em 09/12/2026 · **Versão:** 0.5 · **Data:** 09/12/2026 · **Origem:** C17, C48, F12 e F25, a história H15.4 do mapa, o README, `lib/diagnostico.ts`, `components/projeto/DiagnosticoDoProjeto.tsx` e `src/App.tsx` · **Diagrama:** [Começar](diagrama-comecar.md)
+> **Estado:** em validação; a 0.5, com a UML pronta, revisada pelo agente revisor em 09/12/2026 e a validar pelo dono · **Versão:** 0.5 · **Data:** 09/12/2026 · **Origem:** C17, C48, F12 e F25, a história H15.4 do mapa, o README, `lib/diagnostico.ts`, `components/projeto/DiagnosticoDoProjeto.tsx` e `src/App.tsx` · **Diagrama:** [Começar](diagrama-comecar.md)
 
 # UC03 · Diagnosticar o projeto
 

@@ -1,4 +1,4 @@
-> **Estado:** em validação; a 0.3, com o UC25, a revisar pelo agente revisor · **Versão:** 0.3 · **Data:** 09/12/2026 · **Origem:** a atividade Decidir o que construir do story map (C06 a C09, C11, C19 a C24 e C53), o README e o código na `main` (e301239)
+> **Estado:** em validação; a 0.3, com o UC25, revisada pelo agente revisor em 09/12/2026 e a validar pelo dono · **Versão:** 0.3 · **Data:** 09/12/2026 · **Origem:** a atividade Decidir o que construir do story map (C06 a C09, C11, C19 a C24 e C53), o README e o código na `main` (e301239)
 
 # Diagrama de casos de uso · Decidir o que construir
 

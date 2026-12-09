@@ -383,6 +383,6 @@ pub struct UmlDoProjeto {
     pub pastas: Vec<String>,
     /// A leitura parou no limite de arquivos: o número é o mínimo, e não o total.
     pub cortada: bool,
-    /// Os documentos com Mermaid sem nenhuma imagem, que o painel ainda não desenha (C55).
+    /// Os diagramas Mermaid sem a imagem deles, contados um a um, que o painel ainda não desenha (C55).
     pub sem_imagem: u32,
 }

@@ -24,7 +24,7 @@ fn escreve(raiz: &Path, caminho: &str, texto: &str) {
 
 fn imagens_de<'a>(lista: &'a ListaDaUml, caminho: &str) -> Vec<&'a str> {
     let doc = lista.documentos.iter().find(|d| d.caminho == caminho).unwrap_or_else(|| panic!("sem {caminho}"));
-    doc.imagens.iter().map(String::as_str).collect()
+    doc.diagramas.iter().flatten().chain(&doc.outras).map(|i| i.caminho.as_str()).collect()
 }
 
 /// Os cenários da imagem citada, da pasta `imagens/` sem link, dos vários diagramas e do

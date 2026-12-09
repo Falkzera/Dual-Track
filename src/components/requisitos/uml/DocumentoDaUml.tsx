@@ -1,10 +1,10 @@
 // Um documento da UML aberto (UC25, passo 6): o título, o estado e a versão, as imagens que o
-// projeto gerou, na ordem, e o documento legível embaixo. O diagrama sem imagem mostra o Mermaid
-// com o aviso de que o painel ainda não o desenha (C55).
+// projeto gerou, uma por diagrama e na ordem, e o documento legível embaixo. O diagrama sem
+// imagem fica com o Mermaid aberto e o aviso de que o painel ainda não o desenha (C55).
 
 import { useContext } from "react";
 import { FileText } from "lucide-react";
-import type { DocumentoNaTela, EstadoDaUml } from "../../../lib/uml/documentos";
+import { avisoDeImagem, imagensDoDocumento, type DocumentoNaTela, type EstadoDaUml } from "../../../lib/uml/documentos";
 import { AbrirNoDocumento } from "../Referencias";
 import { ImagemDaUml } from "./ImagemDaUml";
 import { MarkdownNaTela } from "./MarkdownNaTela";
@@ -20,12 +20,12 @@ export const COR_DO_ESTADO: Record<EstadoDaUml, string> = {
 interface Props {
   documento: DocumentoNaTela;
   repoPath: string | null;
-  onAmpliar: (endereco: string, caminho: string) => void;
+  onAmpliar: (caminho: string) => void;
 }
 
 export function DocumentoDaUml({ documento: d, repoPath, onAmpliar }: Props) {
   const abrir = useContext(AbrirNoDocumento);
-  const semImagem = d.mermaid.length > 0 && d.imagens.length === 0;
+  const aviso = avisoDeImagem(d);
   return (
     <article className="max-w-5xl mx-auto px-6 py-5 space-y-4">
       <header className="space-y-1">
@@ -45,17 +45,12 @@ export function DocumentoDaUml({ documento: d, repoPath, onAmpliar }: Props) {
         </div>
       </header>
 
-      {d.imagens.map((imagem) => (
-        <ImagemDaUml key={imagem} repoPath={repoPath} caminho={imagem} onAmpliar={onAmpliar} />
+      {imagensDoDocumento(d).map((imagem) => (
+        <ImagemDaUml key={imagem.caminho} repoPath={repoPath} caminho={imagem.caminho} marca={imagem.marca} onAmpliar={onAmpliar} />
       ))}
-      {semImagem && (
-        <p className="rounded-md border border-borda px-3 py-2 text-[11px] text-amber-400">
-          O projeto não gerou a imagem {d.mermaid.length === 1 ? "deste diagrama" : "destes diagramas"}, e o painel ainda não desenha o Mermaid. O texto
-          do diagrama está abaixo.
-        </p>
-      )}
+      {aviso && <p className="rounded-md border border-borda px-3 py-2 text-[11px] text-amber-400">{aviso}</p>}
 
-      <MarkdownNaTela texto={d.texto} documento={d.caminho} mermaidRecolhido={!semImagem} />
+      <MarkdownNaTela texto={d.texto} documento={d.caminho} diagramaTemImagem={d.diagramas.map((i) => i !== null)} onAbrirImagem={onAmpliar} />
     </article>
   );
 }

@@ -30,8 +30,21 @@ function celulas(linha: string): string[] {
     .map((c) => c.trim().replace(/\\\|/g, "|"));
 }
 
+/** A cerca que abre um bloco de código: o caractere (crase ou til), quantos e a linguagem. */
+function cerca(linha: string): { c: string; n: number; linguagem: string } | null {
+  const m = /^(`{3,}|~{3,})(.*)$/.exec(linha.trimStart());
+  if (!m || (m[1][0] === "`" && m[2].includes("`"))) return null;
+  return { c: m[1][0], n: m[1].length, linguagem: (m[2].trim().split(/\s+/)[0] ?? "").toLowerCase() };
+}
+
+/** A linha que fecha o bloco: o mesmo caractere, pelo menos tantas vezes, e nada mais. */
+const fecha = (linha: string, c: string, n: number) => {
+  const t = linha.trim();
+  return t.length >= n && [...t].every((x) => x === c);
+};
+
 const comecaBloco = (linha: string) =>
-  linha.trim().startsWith("```") || TITULO.test(linha) || linha.startsWith(">") || linha.trim().startsWith("|") || REGUA.test(linha) || ITEM.test(linha);
+  cerca(linha) !== null || TITULO.test(linha) || linha.startsWith(">") || linha.trim().startsWith("|") || REGUA.test(linha) || ITEM.test(linha);
 
 export function blocosDoMarkdown(texto: string): Bloco[] {
   const linhas = texto.replace(/\r\n/g, "\n").split("\n");
@@ -42,10 +55,11 @@ export function blocosDoMarkdown(texto: string): Bloco[] {
     const t = linha.trim();
     if (!t) {
       i++;
-    } else if (t.startsWith("```")) {
+    } else if (cerca(linha)) {
+      const { c, n, linguagem } = cerca(linha)!;
       const corpo: string[] = [];
-      for (i++; i < linhas.length && !linhas[i].trim().startsWith("```"); i++) corpo.push(linhas[i]);
-      blocos.push({ tipo: "codigo", linguagem: t.slice(3).trim(), texto: corpo.join("\n") });
+      for (i++; i < linhas.length && !fecha(linhas[i], c, n); i++) corpo.push(linhas[i]);
+      blocos.push({ tipo: "codigo", linguagem, texto: corpo.join("\n") });
       i++;
     } else if (TITULO.test(linha)) {
       const [, marcas, titulo] = linha.match(TITULO)!;
@@ -79,7 +93,7 @@ export function blocosDoMarkdown(texto: string): Bloco[] {
   return blocos;
 }
 
-const MARCAS = /\*\*(.+?)\*\*|`([^`]+)`|!?\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
+const MARCAS = /\*\*(.+?)\*\*|`([^`]+)`|!?\[([^\]]*)\]\((?:<([^>]+)>|([^)\s]+))(?:\s+"[^"]*")?\)/g;
 
 export function pedacosDaLinha(linha: string): Pedaco[] {
   const texto = linha.replace(/<br\s*\/?>/gi, " ");
@@ -89,22 +103,32 @@ export function pedacosDaLinha(linha: string): Pedaco[] {
     if (m.index > desde) pedacos.push({ tipo: "texto", texto: texto.slice(desde, m.index) });
     if (m[1] !== undefined) pedacos.push({ tipo: "negrito", texto: m[1] });
     else if (m[2] !== undefined) pedacos.push({ tipo: "codigo", texto: m[2] });
-    else pedacos.push({ tipo: "link", texto: m[3], alvo: m[4] });
+    else pedacos.push({ tipo: "link", texto: m[3], alvo: m[4] ?? m[5] });
     desde = m.index + m[0].length;
   }
   if (desde < texto.length) pedacos.push({ tipo: "texto", texto: texto.slice(desde) });
   return pedacos;
 }
 
-/** O caminho de um link relativo, a partir da pasta do documento, sem sair da raiz. */
+/** O link aponta para uma imagem, pela extensão. */
+export const eImagem = (caminho: string) => /\.(png|jpe?g|gif|webp|svg)$/i.test(caminho);
+
+/** O caminho de um link relativo, a partir da pasta do documento, sem sair da raiz. O alvo é
+ *  decodificado antes de conferir, e o que não decodifica não vira caminho: nunca quebra a tela. */
 export function caminhoDoLink(documento: string, alvo: string): string | null {
-  if (alvo.includes(":")) return null;
-  const partes = alvo.startsWith("/") ? [] : documento.split("/").slice(0, -1);
-  for (const parte of alvo.split("#")[0].split("/")) {
+  let decodificado: string;
+  try {
+    decodificado = decodeURIComponent(alvo.split(/[#?]/)[0]);
+  } catch {
+    return null;
+  }
+  if (decodificado.includes(":") || decodificado.includes("\\")) return null;
+  const partes = decodificado.startsWith("/") ? [] : documento.split("/").slice(0, -1);
+  for (const parte of decodificado.split("/")) {
     if (parte === "..") {
       if (!partes.length) return null;
       partes.pop();
-    } else if (parte && parte !== ".") partes.push(decodeURIComponent(parte));
+    } else if (parte && parte !== ".") partes.push(parte);
   }
   return partes.length ? partes.join("/") : null;
 }

@@ -3,8 +3,8 @@
 // direita, o documento escolhido, com as imagens que o projeto gerou e o texto legível.
 
 import { useMemo, useState } from "react";
-import { gruposDaUml, quadroDeValidacao } from "../../../lib/uml/documentos";
-import { Janela } from "../../projeto/Janela";
+import { gruposDaUml, quadroDeValidacao, rotuloSemImagem } from "../../../lib/uml/documentos";
+import { ImagemAmpliada } from "./ImagemDaUml";
 import { COR_DO_ESTADO, DocumentoDaUml } from "./DocumentoDaUml";
 import { useUmlDoProjeto } from "./useUmlDoProjeto";
 
@@ -19,7 +19,7 @@ export function UmlNaTela({ repoPath }: { repoPath: string | null }) {
   const grupos = useMemo(() => gruposDaUml(documentos), [documentos]);
   const conta = useMemo(() => quadroDeValidacao(documentos), [documentos]);
   const [escolhido, setEscolhido] = useState<string | null>(null);
-  const [ampliada, setAmpliada] = useState<{ endereco: string; caminho: string } | null>(null);
+  const [ampliada, setAmpliada] = useState<string | null>(null);
 
   if (situacao === "lendo") return <Aviso texto="Lendo a UML do projeto..." />;
   if (situacao === "falhou") return <Aviso texto="Não deu para ler a UML desta pasta." />;
@@ -57,7 +57,7 @@ export function UmlNaTela({ repoPath }: { repoPath: string | null }) {
                     <span className={`block text-[10px] ${COR_DO_ESTADO[d.estado]}`}>
                       {d.estado}
                       {d.versao && <span className="text-zinc-500"> · {d.versao}</span>}
-                      {d.mermaid.length > 0 && d.imagens.length === 0 && <span className="text-zinc-500"> · sem imagem</span>}
+                      {d.semImagem > 0 && <span className="text-zinc-500"> · {rotuloSemImagem(d)}</span>}
                     </span>
                   </button>
                 </li>
@@ -67,13 +67,9 @@ export function UmlNaTela({ repoPath }: { repoPath: string | null }) {
         ))}
       </aside>
       <div className="flex-1 min-w-0 overflow-y-auto">
-        <DocumentoDaUml key={aberto.caminho} documento={aberto} repoPath={repoPath} onAmpliar={(endereco, caminho) => setAmpliada({ endereco, caminho })} />
+        <DocumentoDaUml key={aberto.caminho} documento={aberto} repoPath={repoPath} onAmpliar={setAmpliada} />
       </div>
-      {ampliada && (
-        <Janela titulo={ampliada.caminho} onFechar={() => setAmpliada(null)} largura="max-w-[95vw]">
-          <img src={ampliada.endereco} alt={ampliada.caminho} className="max-w-none bg-white" />
-        </Janela>
-      )}
+      {ampliada && <ImagemAmpliada repoPath={repoPath} caminho={ampliada} onFechar={() => setAmpliada(null)} />}
     </div>
   );
 }

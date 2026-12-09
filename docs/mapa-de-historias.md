@@ -375,6 +375,12 @@ Cenário: o diagrama sem imagem mostra o Mermaid e o aviso
   Quando o dono abre o diagrama
   Então aparece o texto do Mermaid, com o aviso de que o painel ainda não desenha o diagrama sem imagem
 
+Cenário: a imagem é de cada diagrama, e não do documento
+  Dado "classes.md" com três blocos Mermaid e só a imagem "imagens/classes-1.png"
+  Quando o dono abre o documento
+  Então aparece a imagem do primeiro, o aviso de que 2 dos 3 diagramas (o 2º e o 3º) não têm imagem, e o Mermaid deles aberto
+  E o diagnóstico conta 2 diagramas sem imagem
+
 Cenário: a ficha aparece legível
   Dado a ficha de um caso de uso, com o cabeçalho, a tabela da sequência típica de eventos e as sequências alternativas
   Quando o dono abre a ficha
@@ -396,12 +402,12 @@ Cenário: a imagem fora do projeto não é lida
   Então a imagem não aparece, e o painel não lê nada fora do projeto
 
 Cenário: o diagnóstico diz pronto quando todo diagrama tem imagem
-  Dado 30 documentos de UML, e todo documento com Mermaid tem a imagem dele
+  Dado 30 documentos de UML, e todo diagrama Mermaid tem a imagem dele
   Quando o dono abre o diagnóstico
   Então o item "UML" aparece pronto, com "30 documentos"
 
 Cenário: o diagrama sem imagem deixa a UML reconhecida
-  Dado 30 documentos de UML, 2 deles com Mermaid e sem imagem
+  Dado 30 documentos de UML, com 2 diagramas Mermaid sem imagem
   Quando o dono abre o diagnóstico
   Então o item "UML" aparece reconhecido, com "30 documentos; 2 diagramas sem imagem, que o painel ainda não desenha"
 ```

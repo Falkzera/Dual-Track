@@ -50,7 +50,8 @@ function Visao({ modo, repoPath, setCenterMode }: Omit<Props, "onAbrirNoDocument
   if (MODO_DEMONSTRACAO) {
     return <Aviso texto="No navegador não há como ler os documentos do projeto. Abra a janela do app para ver o Diamante, o Quadro, o Story map e a UML." />;
   }
-  if (modo === "uml") return <UmlNaTela repoPath={repoPath} />;
+  // A chave pela pasta: a imagem ampliada e o documento escolhido não passam para outra pasta.
+  if (modo === "uml") return <UmlNaTela key={repoPath ?? ""} repoPath={repoPath} />;
   if (!lido) return <Aviso texto="Lendo os documentos do projeto..." />;
 
   if (modo === "diamante") {

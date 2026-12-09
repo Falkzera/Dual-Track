@@ -2,7 +2,7 @@
 // biblioteca, para a tela montar sem HTML de fora.
 
 import { describe, expect, it } from "vitest";
-import { blocosDoMarkdown, caminhoDoLink, pedacosDaLinha } from "./markdown";
+import { blocosDoMarkdown, caminhoDoLink, eImagem, pedacosDaLinha } from "./markdown";
 
 const FICHA = `> **Estado:** em validação · **Versão:** 0.2
 
@@ -83,5 +83,30 @@ describe("o link de um documento", () => {
     expect(
       ["../imagens/a.png", "UC02-pagar.md#passo-3", "/docs/produto.md", "../../../../fora.md", "https://exemplo.com/x", "./sub/b%20c.md"].map((alvo) => caminhoDoLink(doc, alvo)),
     ).toEqual(["docs/uml/imagens/a.png", "docs/uml/casos-de-uso/UC02-pagar.md", "docs/produto.md", null, null, "docs/uml/casos-de-uso/sub/b c.md"]);
+  });
+});
+
+describe("os consertos da revisão da H17.1", () => {
+  it("o link com % que não decodifica, ou que só sai da raiz depois de decodificado, não vira caminho e não quebra a tela", () => {
+    const doc = "docs/uml/a.md";
+    expect(["relatorio-100%.md", "acao%E7.md", "%2e%2e/%2e%2e/%2e%2e/x.md", "/commit%3Aabcd", "sequ%C3%AAncia.md"].map((alvo) => caminhoDoLink(doc, alvo))).toEqual([
+      null,
+      null,
+      null,
+      null,
+      "docs/uml/sequência.md",
+    ]);
+  });
+
+  it("o bloco de código fecha com a mesma cerca, e o de dentro de uma cerca maior não abre outro", () => {
+    expect(blocosDoMarkdown("````markdown\n```mermaid\nx\n```\n````\n~~~Mermaid\ny\n~~~")).toEqual([
+      { tipo: "codigo", linguagem: "markdown", texto: "```mermaid\nx\n```" },
+      { tipo: "codigo", linguagem: "mermaid", texto: "y" },
+    ]);
+  });
+
+  it("o link entre sinais e a imagem pela extensão", () => {
+    expect(pedacosDaLinha("![o diagrama](<../imagens/meu diagrama.png> \"título\")")).toEqual([{ tipo: "link", texto: "o diagrama", alvo: "../imagens/meu diagrama.png" }]);
+    expect(["a.PNG", "b.svg", "c.md", "d.png.md"].map(eImagem)).toEqual([true, true, false, false]);
   });
 });

@@ -1,13 +1,17 @@
 // O documento da UML legível (UC25): os títulos, as tabelas, as listas e os blocos de código do
 // Markdown, montados em React, sem HTML de fora. O link para outro arquivo do projeto abre ele na
-// aba Código; o endereço da internet fica só como texto, porque o painel não chama a rede.
+// aba Código, e o link de imagem abre a imagem numa janela; o endereço da internet fica só como
+// texto, porque o painel não chama a rede.
 
-import { Fragment, useContext } from "react";
-import { blocosDoMarkdown, caminhoDoLink, pedacosDaLinha, type Bloco } from "../../../lib/uml/markdown";
+import { createContext, Fragment, useContext } from "react";
+import { blocosDoMarkdown, caminhoDoLink, eImagem, pedacosDaLinha, type Bloco } from "../../../lib/uml/markdown";
 import { AbrirNoDocumento } from "../Referencias";
 
+const AbrirImagem = createContext<((caminho: string) => void) | null>(null);
+
 function Linha({ texto, documento }: { texto: string; documento: string }) {
-  const abrir = useContext(AbrirNoDocumento);
+  const abrirNoCodigo = useContext(AbrirNoDocumento);
+  const abrirImagem = useContext(AbrirImagem);
   return (
     <>
       {pedacosDaLinha(texto).map((p, i) => {
@@ -15,6 +19,7 @@ function Linha({ texto, documento }: { texto: string; documento: string }) {
         if (p.tipo === "codigo") return <code key={i} className="px-1 rounded bg-elevado font-mono text-[0.92em]">{p.texto}</code>;
         if (p.tipo === "texto") return <Fragment key={i}>{p.texto}</Fragment>;
         const caminho = caminhoDoLink(documento, p.alvo);
+        const abrir = caminho && eImagem(caminho) ? (abrirImagem ? (c: string) => abrirImagem(c) : null) : abrirNoCodigo;
         if (!caminho || !abrir) return <span key={i} title={p.alvo} className="underline decoration-dotted">{p.texto || p.alvo}</span>;
         return (
           <button key={i} type="button" title={caminho} onClick={() => abrir(caminho, 1)} className="text-indigo-300 hover:underline cursor-pointer">
@@ -78,17 +83,24 @@ interface Props {
   texto: string;
   /** O caminho do documento, para resolver os links relativos. */
   documento: string;
-  /** Com a imagem na tela, o Mermaid fica recolhido. */
-  mermaidRecolhido: boolean;
+  /** Se cada bloco Mermaid, na ordem, tem a imagem na tela: o que tem fica recolhido. */
+  diagramaTemImagem: boolean[];
+  onAbrirImagem: (caminho: string) => void;
 }
 
-export function MarkdownNaTela({ texto, documento, mermaidRecolhido }: Props) {
+export function MarkdownNaTela({ texto, documento, diagramaTemImagem, onAbrirImagem }: Props) {
   const blocos = blocosDoMarkdown(texto);
   // O primeiro título já está no cabeçalho do documento.
   const primeiro = blocos.findIndex((b) => b.tipo === "titulo" && b.nivel === 1);
+  let diagrama = 0;
   return (
-    <div className="space-y-2 text-xs text-zinc-300 select-text">
-      {blocos.map((b, i) => (i === primeiro ? null : <BlocoNaTela key={i} bloco={b} documento={documento} mermaidRecolhido={mermaidRecolhido} />))}
-    </div>
+    <AbrirImagem.Provider value={onAbrirImagem}>
+      <div className="space-y-2 text-xs text-zinc-300 select-text">
+        {blocos.map((b, i) => {
+          const recolhido = b.tipo === "codigo" && b.linguagem === "mermaid" && diagramaTemImagem[diagrama++] === true;
+          return i === primeiro ? null : <BlocoNaTela key={i} bloco={b} documento={documento} mermaidRecolhido={recolhido} />;
+        })}
+      </div>
+    </AbrirImagem.Provider>
   );
 }

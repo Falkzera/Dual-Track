@@ -12,8 +12,6 @@ export interface UmlNaTela {
   situacao: "lendo" | "lida" | "falhou";
 }
 
-const assinatura = (docs: { caminho: string; texto: string; imagens: string[] }[]) =>
-  docs.map((d) => `${d.caminho}\u0000${d.texto}\u0000${d.imagens.join("\u0000")}`).join("\u0001");
 
 export function useUmlDoProjeto(repoPath: string | null, intervaloMs = 10000): UmlNaTela {
   const [uml, setUml] = useState<UmlNaTela & { chave: string }>({ documentos: [], cortada: false, situacao: "lendo", chave: "" });
@@ -32,7 +30,8 @@ export function useUmlDoProjeto(repoPath: string | null, intervaloMs = 10000): U
           setUml((antes) => (antes.situacao === "lida" ? antes : { ...antes, situacao: "falhou" }));
           return;
         }
-        const chave = `${lista.cortada}\u0002${assinatura(lista.documentos)}`;
+        // A marca de cada imagem entra na chave: a imagem gerada de novo é lida de novo.
+        const chave = JSON.stringify(lista);
         setUml((antes) =>
           antes.situacao === "lida" && antes.chave === chave
             ? antes
