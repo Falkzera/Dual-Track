@@ -1,4 +1,4 @@
-> **Estado:** em validação, revisado pelo agente revisor em 07/12/2026 · **Versão:** 0.1 · **Data:** 07/12/2026 · **Origem:** C25, F4 e a história H9.1, `lib/sessoesArrumadas.ts`, `components/sessoes/ArrumarSessao.tsx` e `useArrumacoes.ts` · **Diagrama:** [Orquestrar as sessões](diagrama-orquestrar-as-sessoes.md)
+> **Estado:** em validação; a 0.1 revisada pelo agente revisor em 07/12/2026, e a 0.2, com o grupo só nas sessões sem cartão, rascunho, a revisar pelo agente revisor · **Versão:** 0.2 · **Data:** 09/12/2026 · **Origem:** C25, C57, F4 e as histórias H9.1 e H18.1, `lib/sessoesArrumadas.ts`, `components/sessoes/ArrumarSessao.tsx` e `useArrumacoes.ts` · **Diagrama:** [Orquestrar as sessões](diagrama-orquestrar-as-sessoes.md)
 
 # UC13 · Arrumar uma sessão
 
@@ -16,13 +16,17 @@
 |---|---|
 | 1. Este caso de uso começa quando o Dono do projeto escreve um nome para a sessão. | 2. O sistema mostra o nome no cartão no lugar do título, com o título embaixo. |
 | 3. O Dono do projeto escolhe uma cor entre anil, azul, violeta, rosa, laranja e cinza. | 4. O sistema pinta o cartão com a cor. |
-| 5. O Dono do projeto escreve um grupo. | 6. O sistema põe a sessão no grupo, que aparece antes das worktrees, com as outras sessões do mesmo grupo. |
+| 5. O Dono do projeto escreve um grupo. | 6. Quando a sessão está entre as sem cartão, no topo do Kanban (RN-23), o sistema a põe no grupo, que aparece antes das worktrees, com as outras sessões do mesmo grupo. |
 | | 7. O sistema guarda o nome, a cor e o grupo no aparelho, pelo id da sessão. |
 
 - **Sequências Alternativas (Fluxos Alternativos):**
 
 **1a, 5a. O dono apaga o nome ou o grupo:**
 1. O sistema volta a mostrar o título, ou devolve a sessão ao grupo da worktree dela.
+2. O fluxo volta ao passo 7.
+
+**6a. A sessão está no cartão de uma tarefa (RN-23):**
+1. O sistema guarda o grupo, e a sessão continua no cartão. O grupo vale quando ela voltar às sem cartão.
 2. O fluxo volta ao passo 7.
 
 **7a. O guardado das sessões está quebrado (não é JSON, ou tem uma cor que não existe):**
@@ -42,3 +46,4 @@
 |---|---|---|
 | 0.1 | 07/12/2026 | Primeira versão, gerada do código |
 | 0.1 | 07/12/2026 | Revisão do agente revisor, aprovado sem ajustes |
+| 0.2 | 09/12/2026 | Onda 18 (H18.1): o grupo vale só entre as sessões sem cartão, e a sessão no cartão de uma tarefa fica nele (6a) |

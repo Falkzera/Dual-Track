@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { tomDaLinha } from "./diff";
-import { cartoesDaFoto, codigoDoCartao, historiaDoPasso, rotuloDoPasso, trilhasDoQuadro } from "./telemetria";
+import { cartoesDaFoto, codigoDoCartao, historiaDoPasso, rotuloDoPasso } from "./telemetria";
 import type { LiveWorktreeSnapshot } from "../services/tauriBridge";
 
 describe("a cor das linhas no visualizador", () => {
@@ -78,32 +78,5 @@ describe("o Kanban a partir da foto da worktree", () => {
   it("acha a história do passo em andamento", () => {
     expect(historiaDoPasso("31.2-2-construcao")).toBe("31.2");
     expect(historiaDoPasso("fechamento")).toBeNull();
-  });
-});
-
-describe("o quadro ao lado do inspetor", () => {
-  // A largura do quadro numa janela de 1512 px com a pasta e o inspetor abertos.
-  const QUADRO_AO_LADO_DO_INSPETOR = 800;
-  const VAO_ENTRE_COLUNAS = 12;
-
-  function larguraMinima(trilhas: string): { colunas: number; total: number } {
-    const minimos = [...trilhas.matchAll(/minmax\((\d+)px/g)].map((m) => Number(m[1]));
-    const total = minimos.reduce((a, b) => a + b, 0) + VAO_ENTRE_COLUNAS * (minimos.length - 1);
-    return { colunas: minimos.length, total };
-  }
-
-  it("dado uma onda terminada, com cartões só na coluna Feita, então as seis colunas cabem na tela", () => {
-    const { colunas, total } = larguraMinima(trilhasDoQuadro([0, 0, 0, 0, 0, 4]));
-    expect(colunas).toBe(6);
-    expect(total).toBeLessThanOrEqual(QUADRO_AO_LADO_DO_INSPETOR);
-  });
-
-  it("dado duas colunas com cartões, então ainda cabe tudo", () => {
-    expect(larguraMinima(trilhasDoQuadro([1, 0, 2, 0, 0, 0])).total).toBeLessThanOrEqual(QUADRO_AO_LADO_DO_INSPETOR);
-  });
-
-  it("a coluna com cartão fica mais larga que a vazia", () => {
-    const [vazia, cheia] = [...trilhasDoQuadro([0, 3]).matchAll(/minmax\((\d+)px/g)].map((m) => Number(m[1]));
-    expect(cheia).toBeGreaterThan(vazia);
   });
 });

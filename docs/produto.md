@@ -90,6 +90,7 @@ Nas falas deste dia, o que está entre colchetes substitui o nome de um projeto 
 - **F28** "sim, pode começar pela UML e seguir pra 16" (resposta à proposta de mostrar a UML na tela pelas imagens que o projeto já gera, antes da onda 16)
 - **F29** "veja como o projeto [real] montou os diagramas! os png! achei MUITO BOM no formato tanto .md quanto no PNG, gostei demais, ficou muito legivel para mim!"
 - **F30** "vi que tem alguns pontos esperando com perguntas para mim. poderiamos ter algum canal, onde eu vejo a pergunta e consiga "responder" por ali mesmo! ai sim seria muito bacana!" (olhando o cartão de uma tarefa com perguntas esperando por ele)
+- **F31** "eu estou gostando muito! da parte de sessão! porém a parte de kanban que achei que seria muito massa, nao está sendo tanto. em vez de termos duas telas, kanban e sessões, podemos unificar em uma unica tela? chamando apenas de Kanban? [...] sobre essa tela para o projeto [real], porque nao está preenchido? se [ele] seguiu [o método]?" (olhando o Diamante vazio do projeto real) e, sobre fazer primeiro a tela única e depois o Diamante, "sim, pode seguir nessa ordem"
 
 ## Problema declarado
 
@@ -109,7 +110,7 @@ Quem orquestra agentes em vários projetos precisa ver, num lugar só, o que cad
 |---|---|---|---|
 | O1 | Não dá para ver de uma vez o que o projeto tem e o que falta | Abrir a pasta como no VS Code, o diagnóstico com o Claude, o tutorial | F2, F10, F12 |
 | O2 | Os requisitos que a IA sugere ficam sem dono e sem rastro | O cartão detalhado e editável, as referências com o trecho, abrir na linha da referência, criar e apagar cartão | F11, F13 |
-| O3 | Várias sessões e agentes ao mesmo tempo, sem saber quem espera | O aviso, as sessões em cartões com a árvore dos agentes, o mapa das sessões, as abas de terminal | F4, F5, F8 |
+| O3 | Várias sessões e agentes ao mesmo tempo, sem saber quem espera | O aviso, as sessões em cartões com a árvore dos agentes, a sessão no cartão da tarefa em que ela trabalha, o mapa das sessões, as abas de terminal | F4, F5, F8, F31 |
 | O4 | A entrega dos agentes é difícil de conferir | O Kanban do projeto, a fila de testes, o código por história | F0, F2, F6, F7 |
 | O5 | A tela poluída esconde o que importa | A tela enxuta, o tema claro e escuro, os ajustes | F8, F9 |
 | O6 | A IA entrega rápido o que ninguém conferiu | O rigor do projeto, a Definition of Ready à vista, a trilha conferida no diff, o raio-x, os achados da revisão e da segurança por história, o desvio do plano, as cercas do agente valendo | F16, F17 |

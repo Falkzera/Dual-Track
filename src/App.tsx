@@ -4,12 +4,11 @@ import { INITIAL_STORIES } from "./data/initialProject";
 import { gravarContextoDoAgente, type CodeViewMode, type LiveModifiedFileEntry, type SessaoAoVivo } from "./services/tauriBridge";
 import { cartoesDaFoto, rotuloDaOnda } from "./lib/telemetria";
 import { montarPautaDaOnda } from "./lib/voz/pauta";
-import { sessoesDaPasta, sessoesDoProjeto } from "./lib/sessoes";
+import { sessoesDoProjeto } from "./lib/sessoes";
 import { ondaNoutraPasta } from "./lib/pastas";
 import { GavetaInferior, type AbaDaGaveta } from "./components/GavetaInferior";
 import { useSessoes } from "./components/sessoes/useSessoes";
 import { useConflitos } from "./components/sessoes/useConflitos";
-import { VisaoDasSessoes } from "./components/sessoes/VisaoDasSessoes";
 import { useAjustes } from "./components/painel/useAjustes";
 import type { TerminalIntegradoHandle } from "./components/TerminalIntegrado";
 import { DraculaCodeViewer } from "./components/DraculaCodeViewer";
@@ -72,13 +71,24 @@ export function App() {
   // Se o centro for "codigo", o painel direito NUNCA mostra "codigo_split" (evita 2 terminais/editores abertos!)
   const effectiveRightMode: RightPaneMode = centerMode === "codigo" ? "historia" : rightMode;
 
+  // A sessão abre no Kanban, ao lado, no lugar do cartão da história (UC12).
   function escolherSessao(sessao: SessaoAoVivo) {
     setSessaoEscolhida(sessao.session_id);
     if (sessao.worktree_root !== repoPath) {
       setRepoPath(sessao.worktree_root);
       setSelectedStoryCode("");
     }
-    setCenterMode("sessoes");
+    setCenterMode("kanban");
+  }
+  const sessaoAoLado = centerMode === "kanban" && sessoes.some((s) => s.session_id === sessaoEscolhida);
+
+  function abrirArquivoDaSessao(caminho: string, raiz?: string) {
+    if (raiz && raiz !== repoPath) {
+      setRepoPath(raiz);
+      setSelectedStoryCode("");
+    }
+    setCodeViewMode("diff");
+    handleOpenFile(caminho, true);
   }
 
   // Os cartões vêm da onda que a worktree está rodando (mapa + diário + git). As quatro
@@ -125,6 +135,7 @@ export function App() {
   }
 
   function handleSelectStoryCard(storyCode: string) {
+    setSessaoEscolhida(null);
     setSelectedStoryCode(storyCode);
     setRightOpen(true);
     setRightMode("historia");
@@ -158,7 +169,6 @@ export function App() {
   const completedStepsList = liveSnapshot?.completed_workflow_steps || [];
   const worktreeAtual = worktrees.find((w) => w.path === (liveSnapshot?.worktree_path || repoPath));
   const nomeDaPasta = worktreeAtual?.name || liveSnapshot?.worktree_path.split("/").pop() || repoPath?.split("/").pop() || "";
-  const sessoesNaPasta = sessoesDaPasta(sessoes, repoPath);
   const ondaAoLado = MODO_DEMONSTRACAO ? null : ondaNoutraPasta(worktrees, repoPath);
 
   // O visor do arquivo aberto: no palco (modo Código) ou ao lado dele, nunca nos dois.
@@ -257,35 +267,20 @@ export function App() {
                 pastaAtual={repoPath}
                 conflitos={conflitos}
                 cartoes={cartoesDoQuadro}
-                sessoesNaPasta={sessoesNaPasta}
-                setCenterMode={setCenterMode}
                 selectedStory={selectedStory}
                 onAbrirCartao={abrirCartao}
+                sessoes={sessoes}
+                carregandoSessoes={carregandoSessoes}
+                sessaoEscolhida={sessaoEscolhida}
+                onEscolherSessao={escolherSessao}
+                onFecharSessao={() => setSessaoEscolhida(null)}
+                onAbrirArquivo={abrirArquivoDaSessao}
+                onRetomar={colarNoTerminal}
               />
             )}
 
             {centerMode === "testes" && (
               <OrbStackTestQueueView repoPath={repoPath} onOpenTestFile={(testFilePath) => handleOpenFile(testFilePath)} />
-            )}
-
-            {centerMode === "sessoes" && (
-              <VisaoDasSessoes
-                sessoes={sessoes}
-                carregando={carregandoSessoes}
-                pastaAtual={repoPath}
-                escolhida={sessaoEscolhida}
-                conflitos={conflitos}
-                onEscolher={escolherSessao}
-                onFechar={() => setSessaoEscolhida(null)} onRetomar={colarNoTerminal}
-                onAbrirArquivo={(caminho, raiz) => {
-                  if (raiz && raiz !== repoPath) {
-                    setRepoPath(raiz);
-                    setSelectedStoryCode("");
-                  }
-                  setCodeViewMode("diff");
-                  handleOpenFile(caminho, true);
-                }}
-              />
             )}
 
             {centerMode === "codigo" && (
@@ -331,7 +326,7 @@ export function App() {
             )}
           </main>
 
-          {particoes.rightOpen && (centerMode === "kanban" || centerMode === "testes") && (
+          {particoes.rightOpen && ((centerMode === "kanban" && !sessaoAoLado) || centerMode === "testes") && (
             <PainelDireito
               draggingDivider={draggingDivider}
               setDraggingDivider={setDraggingDivider}

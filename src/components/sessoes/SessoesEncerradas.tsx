@@ -1,6 +1,6 @@
-// As sessões do projeto que terminaram nas últimas 8 horas, recolhidas no fim da aba Sessões.
+// As sessões do projeto que terminaram nas últimas 8 horas, recolhidas no topo do Kanban.
 // "Retomar aqui" deixa o `claude --resume` no terminal integrado, e o dono confere e dá o Enter.
-// A lista é lida a cada 30 s, só com a aba aberta, e de novo na hora em que a pasta lida muda
+// A lista é lida a cada 30 s, só com o Kanban aberto, e de novo na hora em que a pasta lida muda
 // (outro projeto ou outra worktree), para não sobrar a lista do projeto de antes.
 
 import { useEffect, useState } from "react";

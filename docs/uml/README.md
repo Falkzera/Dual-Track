@@ -23,6 +23,7 @@ A primeira rodada do agente revisor, em 07/12/2026, não reprovou nenhum documen
 | B | Onda 16, de 09/12/2026 (H16.2): a UC27 nova (0.1) e as versões novas da UC26 (0.2), do documento de requisitos (0.7) e do diagrama Orquestrar as sessões (0.2) | em validação, revisado pelo agente revisor em 09/12/2026 | |
 | B | Onda 16, de 09/12/2026 (H16.3): a UC28 nova (0.1) e as versões novas da UC03 (0.6), do documento de requisitos (0.8) e do diagrama Começar (0.6) | em validação, revisado pelo agente revisor em 09/12/2026 | |
 | B | Onda 16, de 09/12/2026 (H16.4): a UC29 nova (0.1) e as versões novas da UC27 (0.2), do documento de requisitos (0.9) e do diagrama Orquestrar as sessões (0.3) | em validação, revisado pelo agente revisor em 09/12/2026 | |
+| B | Onda 18, de 09/12/2026 (H18.1): as versões novas da UC12 (0.3), da UC13 (0.2), da UC14 (0.2) e da UC19 (0.6), do documento de requisitos (0.10, com a RN-23) e dos objetos (0.5) | rascunho, a revisar pelo agente revisor | |
 | C | [Classes · os requisitos e a entrega](classes.md) | em validação, revisado pelo agente revisor em 07/12/2026 | |
 | C | [Classes · as sessões e o terminal](classes-sessoes-e-terminal.md) | em validação, revisado pelo agente revisor em 07/12/2026 | |
 | C | [Objetos](objetos.md) | em validação, revisado pelo agente revisor em 07/12/2026 | |

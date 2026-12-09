@@ -14,15 +14,6 @@ export const COLUNAS_DO_KANBAN: { id: KanbanColumnId; title: string; dotColor: s
   { id: "DONE", title: "Feita", dotColor: "bg-emerald-400" },
 ];
 
-/**
- * As trilhas do quadro (grid-template-columns), na ordem das colunas. A coluna com cartão
- * ocupa o espaço e a vazia encolhe, para as seis caberem ao lado do inspetor. Com a mesma
- * largura para todas, a coluna Feita ficava fora da tela e a onda terminada parecia vazia.
- */
-export function trilhasDoQuadro(cartoesPorColuna: number[]): string {
-  return cartoesPorColuna.map((n) => (n > 0 ? "minmax(180px, 1fr)" : "minmax(84px, 0.5fr)")).join(" ");
-}
-
 /** "31.1 (C93)"; o cartão do backlog que ainda não virou história é só "C93". */
 export function codigoDoCartao(t: Pick<LiveStoryTelemetry, "story_id" | "card_code">): string {
   return t.card_code && t.card_code !== t.story_id ? `${t.story_id} (${t.card_code})` : t.story_id;

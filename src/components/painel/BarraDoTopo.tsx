@@ -3,7 +3,6 @@
 
 import React, { useRef } from "react";
 import {
-  Bot,
   Diamond,
   FileCode2,
   FlaskConical,
@@ -89,7 +88,6 @@ export function BarraDoTopo({
         ]
       : [
           { id: "kanban", label: "Kanban", icon: <Kanban className="w-3.5 h-3.5" /> },
-          { id: "sessoes", label: "Sessões", icon: <Bot className="w-3.5 h-3.5" /> },
           { id: "testes", label: "Testes", icon: <FlaskConical className="w-3.5 h-3.5" /> },
           { id: "codigo", label: "Código", icon: <FileCode2 className="w-3.5 h-3.5" />, badge: dirtyCount > 0 ? dirtyCount : undefined },
         ];

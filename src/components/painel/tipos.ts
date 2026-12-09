@@ -1,6 +1,6 @@
 import { isTauriEnvironment } from "../../services/tauriBridge";
 
-export type CenterStageMode = "diamante" | "quadro" | "storymap" | "uml" | "voz" | "kanban" | "sessoes" | "testes" | "codigo";
+export type CenterStageMode = "diamante" | "quadro" | "storymap" | "uml" | "voz" | "kanban" | "testes" | "codigo";
 export type RightPaneMode = "historia" | "codigo_split";
 export type Visao = "requisitos" | "desenvolvimento";
 
