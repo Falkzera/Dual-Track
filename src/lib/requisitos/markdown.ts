@@ -123,12 +123,12 @@ export function ehColunaDeNumero(titulo: string): boolean {
 
 /** A primeira coluna é a do rótulo, e a tabela vira um cartão por linha, quando o cabeçalho
  *  dela está vazio, ou quando é "#" ou "ID" e traz códigos (C1, OP1, F01, RN-01). Com só números
- *  ou nada nessa coluna, ela é só numeração, e a tabela se lê por coluna. */
+ *  ("1", "1."), traços ou nada nessa coluna, ela é só numeração, e a tabela se lê por coluna. */
 export function temColunaDeRotulo(tabela: string[][]): boolean {
   const [cabecalho, ...linhas] = tabela;
   if (!cabecalho || cabecalho.length < 2) return false;
   if (!limpo(cabecalho[0] ?? "")) return true;
-  return ehColunaDeNumero(cabecalho[0]) && !linhas.every((l) => /^\d*$/.test(limpo(l[0] ?? "")));
+  return ehColunaDeNumero(cabecalho[0]) && !linhas.every((l) => /^(\d+\.?|[-—–])?$/.test(limpo(l[0] ?? "")));
 }
 
 /** As tabelas do corpo, cada uma como linhas de células; a primeira linha é o cabeçalho. */

@@ -111,8 +111,8 @@ function escolher(...opcoes: [Peca, Grupo[]][]): [Peca, Grupo[]] {
 
 const ondeAchou = (p: Peca) => p.fonte ?? (p.secao?.negrito ? `**${p.secao.titulo}**` : `## ${p.secao?.titulo}`);
 
-/** `a seção ## X` ou `a parte **X**`; a descrição da tabela achada pelo cabeçalho fica como está. */
-const descrever = (texto: string) => (texto.startsWith("##") ? `a seção ${texto}` : texto.startsWith("**") ? `a parte ${texto}` : texto);
+/** `a seção ## X`, `a parte **X**` ou, para as tabelas achadas pelo cabeçalho, `a parte das tabelas É e Faz`. */
+const descrever = (texto: string) => (texto.startsWith("##") ? `a seção ${texto}` : texto.startsWith("**") ? `a parte ${texto}` : `a parte das ${texto}`);
 
 function avisoDoQuePende(partes: [Peca, boolean][]): string {
   const faltam = partes.filter(([p]) => !p.secao).map(([p]) => p);
@@ -276,7 +276,7 @@ export function montarQuadro(produto: Doc | null, mapa: Doc | null, discovery: D
   const visao = P(/^visao\b/, "## Visão ou a parte **Visão.**", "Visão");
   const limitesPorTitulo = P(/^(e, nao e|e e nao e)|nao faz/, "## É, não é, faz, não faz", "É, não é, faz, não faz");
   const limitesPorTabela = secaoDasTabelas(produto, "É, não é, faz, não faz", /^(e|faz)$/);
-  const limites = limitesPorTitulo.secao || !limitesPorTabela ? limitesPorTitulo : { ...limitesPorTitulo, secao: limitesPorTabela, fonte: "as tabelas É e Faz" };
+  const limites = limitesPorTitulo.secao || !limitesPorTabela ? limitesPorTitulo : { ...limitesPorTitulo, secao: limitesPorTabela, fonte: "tabelas É e Faz" };
   const revisaoDoBacklog = M(SECAO_DA_REVISAO, "## O backlog ou ## A revisão das funcionalidades", "Funcionalidades");
   const funcionalidades = P(/^(as )?funcionalidades$/, "**Funcionalidades.**", "Funcionalidades");
   const backlog = escolher([revisaoDoBacklog, revisao(revisaoDoBacklog.secao)], [funcionalidades, gruposDasFuncionalidades(funcionalidades.secao)]);

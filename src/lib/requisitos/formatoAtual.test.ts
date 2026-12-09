@@ -276,6 +276,11 @@ describe("os consertos da revisão (H18.2)", () => {
     expect(f06.aviso).toContain("Pendente: a seção ## Funcionalidades em docs/produto.md está vazia ou noutro formato.");
   });
 
+  it("o aviso das tabelas de é e faz sem nenhuma linha concorda com a parte", () => {
+    const f06 = frame(montarQuadro(doc("## Visão\n\nUm produto.\n\n| É | Não é |\n|---|---|\n\n| Faz | Não faz |\n|---|---|\n"), null, null), "06");
+    expect(f06.aviso).toContain("Pendente: a parte das tabelas É e Faz em docs/produto.md está vazia ou noutro formato.");
+  });
+
   it("no discovery, o registro das conversas vem antes de uma seção de entrevistas com o roteiro", () => {
     const discovery = { arquivo: "docs/discovery.md", texto: "## Entrevistas\n\n- Pergunta 1: como é hoje?\n\n## Registro\n\n### Conversa 1\n\n- uma fala\n" };
     const falas = frame(montarQuadro(null, null, discovery), "02");

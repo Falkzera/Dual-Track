@@ -207,6 +207,15 @@ describe("o quadro dos requisitos lido dos documentos", () => {
     expect(textos(frame(frames, "06"), "Não é")).toEqual(["prontuário"]);
   });
 
+  it("a numeração com ponto ou com traço na coluna # também continua lida por coluna", () => {
+    const p = { arquivo: "docs/produto.md", texto: "## Matriz CSD\n\n| # | Certezas | Suposições | Dúvidas |\n|---|---|---|---|\n| 1. | c1 | s1 | d1 |\n| — | c2 | s2 | |\n" };
+    expect(frame(montarQuadro(p, null, null), "01").grupos.map((g) => [g.titulo, g.itens.map((i) => i.texto)])).toEqual([
+      ["Certezas", ["c1", "c2"]],
+      ["Suposições", ["s1", "s2"]],
+      ["Dúvidas", ["d1"]],
+    ]);
+  });
+
   it("o formato de antes continua lido do mesmo lugar: sem o discovery, cada frame lê as mesmas seções de antes", () => {
     expect(montarQuadro(PRODUTO, MAPA, null).map((f) => f.fonte)).toEqual([
       "",
