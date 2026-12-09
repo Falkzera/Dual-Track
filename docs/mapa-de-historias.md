@@ -226,7 +226,7 @@ Fora do escopo: escolher a fonte que vale pela tela.
 
 ### H15.3 · A pasta lida em dia com a main (C47) · trilha crítica
 
-Como dono, quero que o painel abra o projeto na worktree em dia com a main quando nenhuma tem diário, para não ler documentos velhos de um checkout parado num branch antigo.
+Como dono, quero que o painel abra o projeto na worktree mais perto da main quando nenhuma tem diário, para não ler documentos velhos de um checkout parado num branch antigo.
 
 - Origem: O7, F24 · RNF-04
 - Crítica porque muda a pasta que todo comando lê quando a tela não manda nenhuma. Só a pasta que o dono escolhe na tela fica guardada para a próxima abertura.
@@ -257,8 +257,18 @@ Cenário: com diário, continua a de diário mais recente
   Quando o projeto abre
   Então a pasta lida é a "onda-31"
 
-Cenário: nenhuma em dia, a principal
-  Dado nenhuma pasta escolhida pelo dono, nenhuma worktree com diário e nenhuma com a ponta da main
+Cenário: nenhuma na ponta, a mais perto da main
+  Dado nenhuma pasta escolhida pelo dono, nenhuma worktree com diário, a principal num branch antigo e a "velha" 1 commit atrás da main
+  Quando o projeto abre
+  Então a pasta lida é a "velha"
+
+Cenário: depois de um fetch, continua a mais perto
+  Dado nenhuma pasta escolhida pelo dono, nenhuma worktree com diário, o "origin/main" 1 commit à frente da "E7.2" e a principal num branch antigo
+  Quando o projeto abre
+  Então a pasta lida é a "E7.2"
+
+Cenário: sem main nem master, a principal
+  Dado nenhuma pasta escolhida pelo dono, nenhuma worktree com diário e nem main nem master no git
   Quando o projeto abre
   Então a pasta lida é a principal
 ```
