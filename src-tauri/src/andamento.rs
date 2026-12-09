@@ -115,33 +115,6 @@ pub fn prs_do_log(texto: &str, agora: u64) -> Vec<PrNaBase> {
         .collect()
 }
 
-fn existe(pasta: &Path, referencia: &str) -> bool {
-    git::git(pasta, &["rev-parse", "--verify", "--quiet", referencia]).is_some()
-}
-
-/// A base: a `main` (ou a `master` do legado), local ou no `origin`, a que tiver a outra
-/// dentro dela. O agente costuma buscar o `origin/main` sem mexer na `main` local.
-fn base_mais_nova(repositorio: &Path) -> Option<String> {
-    for nome in ["main", "master"] {
-        let local = existe(repositorio, &format!("refs/heads/{}", nome)).then(|| nome.to_string());
-        let remota = format!("origin/{}", nome);
-        let remota = existe(repositorio, &format!("refs/remotes/{}", remota)).then_some(remota);
-        match (local, remota) {
-            (Some(l), Some(r)) => {
-                return Some(if git::ja_entrou(repositorio, &l, &r) {
-                    r
-                } else {
-                    l
-                })
-            }
-            (Some(l), None) => return Some(l),
-            (None, Some(r)) => return Some(r),
-            (None, None) => {}
-        }
-    }
-    None
-}
-
 /// O merge do commit na base não muda nenhum arquivo: a árvore do merge é a da base. O teste
 /// não grava no repositório (`git::merge_tree`).
 fn ja_na_base(repositorio: &Path, base: &str, commit: &str) -> bool {
@@ -292,7 +265,7 @@ fn branch_da_worktree(
 }
 
 fn ler_agora(repositorio: &Path) -> AndamentoDoGit {
-    let Some(base) = base_mais_nova(repositorio) else {
+    let Some(base) = git::base_mais_nova(repositorio) else {
         return AndamentoDoGit::default();
     };
     let nome_da_base = base.trim_start_matches("origin/");

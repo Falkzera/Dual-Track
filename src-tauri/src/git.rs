@@ -43,6 +43,33 @@ fn alternativo(caminho: &Path) -> String {
     format!("\"{}\"", texto.replace('\\', "\\\\").replace('"', "\\\""))
 }
 
+fn existe(pasta: &Path, referencia: &str) -> bool {
+    git(pasta, &["rev-parse", "--verify", "--quiet", referencia]).is_some()
+}
+
+/// A base: a `main` (ou a `master` do legado), local ou no `origin`, a que tiver a outra
+/// dentro dela. O agente costuma buscar o `origin/main` sem mexer na `main` local.
+pub fn base_mais_nova(repositorio: &Path) -> Option<String> {
+    for nome in ["main", "master"] {
+        let local = existe(repositorio, &format!("refs/heads/{}", nome)).then(|| nome.to_string());
+        let remota = format!("origin/{}", nome);
+        let remota = existe(repositorio, &format!("refs/remotes/{}", remota)).then_some(remota);
+        match (local, remota) {
+            (Some(l), Some(r)) => {
+                return Some(if ja_entrou(repositorio, &l, &r) {
+                    r
+                } else {
+                    l
+                })
+            }
+            (Some(l), None) => return Some(l),
+            (None, Some(r)) => return Some(r),
+            (None, None) => {}
+        }
+    }
+    None
+}
+
 /// Roda `git -C <dir> --no-optional-locks <args>` e devolve a saída se o git terminou bem.
 pub fn git(dir: &Path, args: &[&str]) -> Option<String> {
     let saida = Command::new("git")

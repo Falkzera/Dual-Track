@@ -2,6 +2,7 @@
 // "Abrir pasta" (ou um dos recentes); as worktrees dele são relidas a cada 10 s, porque uma
 // sessão pode criar outra. A pasta lida só é escolhida sozinha na primeira leitura de cada
 // projeto; depois quem escolhe é a pessoa, e o topo avisa quando a onda anda noutra worktree.
+// Só a escolha da pessoa fica guardada para a próxima vez.
 
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -14,20 +15,22 @@ import {
   type VaultFileEntry,
   type WorktreeEntry,
 } from "../../services/tauriBridge";
-import { pastaInicial } from "../../lib/pastas";
+import { escolhaGuardada, escolherPelaPessoa, primeiraLeitura, type Guarda } from "../../lib/pastas";
+
+function guardaDoAparelho(): Guarda | null {
+  try {
+    return localStorage;
+  } catch {
+    return null;
+  }
+}
 
 export function usePastaLida() {
   // null enquanto lê os projetos guardados, para a tela não piscar as boas-vindas.
   const [projetos, setProjetos] = useState<Projetos | null>(null);
   const [erro, setErro] = useState("");
   const [worktrees, setWorktrees] = useState<WorktreeEntry[]>([]);
-  const [repoPath, setRepoPath] = useState<string | null>(() => {
-    try {
-      return localStorage.getItem("dt-worktree");
-    } catch {
-      return null;
-    }
-  });
+  const [repoPath, setRepoPathLida] = useState<string | null>(() => escolhaGuardada(guardaDoAparelho()));
   const [docs, setDocs] = useState<VaultFileEntry[]>([]);
   const raiz = projetos?.atual?.raiz ?? null;
 
@@ -48,7 +51,7 @@ export function usePastaLida() {
         setWorktrees(lista);
         if (primeira) {
           primeira = false;
-          setRepoPath((atual) => pastaInicial(lista, atual));
+          setRepoPathLida(primeiraLeitura(lista, guardaDoAparelho()));
         }
       } finally {
         lendo = false;
@@ -60,13 +63,14 @@ export function usePastaLida() {
   }, [raiz]);
 
   useEffect(() => {
-    try {
-      if (repoPath) localStorage.setItem("dt-worktree", repoPath);
-    } catch {
-      // sem armazenamento no aparelho: a escolha vale até fechar
-    }
     listDocs(repoPath).then(setDocs);
   }, [repoPath]);
+
+  /** A pasta que a pessoa escolhe na tela, a única que fica guardada. */
+  const setRepoPath = useCallback((caminho: string | null) => {
+    setRepoPathLida(caminho);
+    if (caminho) escolherPelaPessoa(guardaDoAparelho(), caminho);
+  }, []);
 
   /** Abre a janela de escolher pasta, ou reabre um recente quando vem a raiz dele. */
   const abrir = useCallback(async (recente?: string) => {
