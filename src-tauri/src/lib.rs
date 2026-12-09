@@ -17,15 +17,17 @@ pub mod telemetry;
 pub mod test_logs;
 pub mod test_monitor;
 pub mod transcricao;
+pub mod uml;
 pub mod vigia;
 pub mod workflows;
 pub mod worktree;
 pub mod worktree_files;
 
 use models::{
-    AndamentoDoGit, ArquivoEmComum, GuardrailCheckResult, InterviewBiasLintResult, LiveWorktreeSnapshot, OrbStackAndTestsSnapshot,
-    SessaoAoVivo, SessaoEncerrada, TerminalCommandResponse, VaultFileEntry, WaveFeatureInput, WaveValidationResult,
-    WorktreeEntry,
+    AndamentoDoGit, ArquivoEmComum, GuardrailCheckResult, InterviewBiasLintResult,
+    LiveWorktreeSnapshot, OrbStackAndTestsSnapshot, SessaoAoVivo, SessaoEncerrada,
+    TerminalCommandResponse, UmlDoProjeto, VaultFileEntry, WaveFeatureInput,
+    WaveValidationResult, WorktreeEntry,
 };
 use std::path::PathBuf;
 use std::process::Child;
@@ -113,6 +115,12 @@ async fn list_conflicts_command(repo_path: Option<String>) -> Result<Vec<Arquivo
         Ok(conflitos::arquivos_em_comum(&sessoes::info_da_pasta(&pasta).1))
     })
     .await?
+}
+
+/// A UML da pasta lida, contada pelo conteúdo dos documentos de docs/ (UC03, 4e).
+#[tauri::command]
+async fn count_uml_docs_command(repo_path: Option<String>) -> Result<UmlDoProjeto, String> {
+    bloqueante(move || Ok(uml::contar(&worktree::resolve_repo_root(repo_path)?))).await?
 }
 
 /// O andamento do projeto lido do git (UC24): os branches em trabalho e os PRs que entraram na base.
@@ -349,6 +357,7 @@ pub fn run() {
             set_avisos_command,
             list_conflicts_command,
             read_git_progress_command,
+            count_uml_docs_command,
             list_vault_files_command,
             read_markdown_command,
             write_markdown_command,
