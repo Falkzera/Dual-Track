@@ -18,6 +18,7 @@ function cartao(id: string, code: string, title: string, column: KanbanColumnId,
     storyPoints: 0,
     column,
     activeAgent,
+    fonte: "git",
     worktreePath: pasta,
     branchName: branch,
     asA: "",
@@ -36,14 +37,16 @@ function cartao(id: string, code: string, title: string, column: KanbanColumnId,
 
 /** O branch vira cartão quando tem trabalho fora da base; o que já entrou aparece pelo PR.
  *  Quando o git não confirma que entrou, mas a base tem um PR com o mesmo código, o cartão
- *  pede para conferir na mão: o painel não decide sozinho. */
-function cartaoDoBranch(b: BranchEmTrabalho, prs: PrNaBase[], base: string): UserStoryCard | null {
+ *  pede para conferir na mão: o painel não decide sozinho. Na worktree de uma onda fechada, o
+ *  trabalho conta desde o fechamento, e não desde a base (H15.2). */
+function cartaoDoBranch(b: BranchEmTrabalho, prs: PrNaBase[], base: string, ondaFechada?: string): UserStoryCard | null {
   const semCommit = b.arquivos_sem_commit > 0 ? plural(b.arquivos_sem_commit, "arquivo sem commit", "arquivos sem commit") : "";
-  if (!semCommit && (b.commits_fora_da_base === 0 || b.na_base)) return null;
-  const trabalho = b.commits_fora_da_base > 0 && !b.na_base;
-  const mesmoCodigo = trabalho ? prs.find((pr) => pr.codigo && pr.codigo === b.codigo) : undefined;
+  const commits = ondaFechada ? (b.commits_depois_da_onda ?? 0) : b.na_base ? 0 : b.commits_fora_da_base;
+  if (!semCommit && commits === 0) return null;
+  const mesmoCodigo = commits > 0 && !ondaFechada ? prs.find((pr) => pr.codigo && pr.codigo === b.codigo) : undefined;
   const partes = [
-    b.enviado ? "enviado ao remoto" : trabalho ? plural(b.commits_fora_da_base, "commit", "commits") : "",
+    ondaFechada ? `trabalho depois da onda ${ondaFechada}` : "",
+    b.enviado ? "enviado ao remoto" : commits > 0 ? plural(commits, "commit", "commits") : "",
     semCommit,
     mesmoCodigo ? `pode já estar na ${base} (#${mesmoCodigo.numero}), conferir na mão` : "",
   ];
@@ -61,15 +64,16 @@ export function cartoesDoGit(
   andamento: AndamentoDoGit | null,
   pastasComDiario: Set<string>,
   prsDosDiarios: Set<number> = new Set(),
+  ondasFechadas: Map<string, string> = new Map(),
 ): UserStoryCard[] {
   if (!andamento) return [];
   const base = andamento.base.replace(/^origin\//, "");
+  const prs = andamento.prs.filter((pr) => !prsDosDiarios.has(pr.numero));
   const branches = andamento.branches
-    .filter((b) => !pastasComDiario.has(b.worktree_path))
-    .map((b) => cartaoDoBranch(b, andamento.prs, base))
+    .filter((b) => !pastasComDiario.has(b.worktree_path) || ondasFechadas.has(b.worktree_path))
+    .map((b) => cartaoDoBranch(b, prs, base, ondasFechadas.get(b.worktree_path)))
     .filter((c): c is UserStoryCard => c !== null);
-  const prs = andamento.prs.filter((pr) => !prsDosDiarios.has(pr.numero)).map((pr) => cartaoDoPr(pr, base));
-  return [...branches, ...prs];
+  return [...branches, ...prs.map((pr) => cartaoDoPr(pr, base))];
 }
 
 /** O número do PR que o fechamento de um diário registrou, pelo endereço dele. */

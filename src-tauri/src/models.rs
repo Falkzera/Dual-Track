@@ -351,6 +351,8 @@ pub struct BranchEmTrabalho {
     pub enviado: bool,
     /// O trabalho já entrou na base, pelo teste de merge ou por squash.
     pub na_base: bool,
+    /// Os commits depois do fechamento que o diário da worktree registrou; nada sem diário fechado.
+    pub commits_depois_da_onda: Option<u32>,
 }
 
 /// Um PR que entrou na base, achado pelo "(#N)" no título do commit (UC24, passo 5).

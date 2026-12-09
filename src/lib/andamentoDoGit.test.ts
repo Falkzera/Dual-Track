@@ -16,6 +16,7 @@ function branch(parcial: Partial<BranchEmTrabalho>): BranchEmTrabalho {
     arquivos_sem_commit: 2,
     enviado: false,
     na_base: false,
+    commits_depois_da_onda: null,
     ...parcial,
   };
 }

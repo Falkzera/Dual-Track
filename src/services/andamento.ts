@@ -13,6 +13,8 @@ export interface BranchEmTrabalho {
   arquivos_sem_commit: number;
   enviado: boolean;
   na_base: boolean;
+  /** Os commits depois do fechamento que o diário da worktree registrou; null sem diário fechado. */
+  commits_depois_da_onda?: number | null;
 }
 
 export interface PrNaBase {
