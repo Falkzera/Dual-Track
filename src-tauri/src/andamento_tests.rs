@@ -309,6 +309,35 @@ pub(super) fn objetos_soltos(repo: &Path) -> usize {
         .sum()
 }
 
+/// Onda 15 do mapa, H15.2: o trabalho depois da onda fechada conta desde o commit do fechamento
+/// que o diário registrou, e não desde a main, onde os commits da onda nunca entram por squash.
+#[test]
+fn o_trabalho_depois_da_onda_conta_desde_o_fechamento() {
+    let (base, repo) = repositorio_vazio("depois-da-onda");
+    commit(&repo, ".gitignore", "coverage/\n", "chore: começo");
+    let wt = base.join("onda-31");
+    rodar(&repo, &["worktree", "add", "-q", "-b", "feature/onda-31", wt.to_str().unwrap(), "main"]);
+    commit(&wt, "a.md", "a\n", "feat: a");
+    commit(&wt, "b.md", "b\n", "feat: b");
+    let fechamento = rodar(&wt, &["rev-parse", "HEAD"]);
+    let diario = wt.join("coverage/onda-31");
+    fs::create_dir_all(&diario).unwrap();
+    fs::write(diario.join("fechamento.json"), format!(r#"{{"prUrl":"https://exemplo.com/p/pull/12","shaDepois":"{}"}}"#, fechamento)).unwrap();
+    commit(&wt, "c.md", "c\n", "feat: c, depois da onda");
+    let sem_diario = base.join("E6.1");
+    rodar(&repo, &["worktree", "add", "-q", "-b", "feature/e6-1-x", sem_diario.to_str().unwrap(), "main"]);
+    commit(&sem_diario, "x.md", "x\n", "feat: x");
+
+    let andamento = ler(&repo);
+    let resumo: Vec<(&str, u32, u32, Option<u32>)> = andamento
+        .branches
+        .iter()
+        .map(|b| (b.codigo.as_str(), b.commits_fora_da_base, b.arquivos_sem_commit, b.commits_depois_da_onda))
+        .collect();
+    assert_eq!(resumo, vec![("E6.1", 1, 0, None), ("onda-31", 3, 0, Some(1))]);
+    fs::remove_dir_all(&base).ok();
+}
+
 /// O `origin/main` que o agente buscou é mais novo que a `main` local: a base é ele.
 #[test]
 fn a_base_e_a_main_mais_nova_entre_a_local_e_a_do_origin() {

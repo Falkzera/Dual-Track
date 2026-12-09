@@ -124,17 +124,26 @@ export function QuadroKanban({
                           <span className="font-mono text-xs font-semibold text-zinc-100">
                             {story.code}
                           </span>
-                          {story.gherkinScenarios.length > 0 && (
-                            <span className="text-[10px] font-mono text-zinc-400">
-                              {passedCount}/
-                              {story.gherkinScenarios.length} BDD
-                            </span>
-                          )}
+                          <span className="flex items-center gap-1.5 text-[10px] font-mono shrink-0">
+                            {story.gherkinScenarios.length > 0 && (
+                              <span className="text-zinc-400">
+                                {passedCount}/{story.gherkinScenarios.length} BDD
+                              </span>
+                            )}
+                            {story.fonte && (
+                              <span className="text-zinc-500" title="De onde veio o estado deste cartão">
+                                {story.fonte}
+                              </span>
+                            )}
+                          </span>
                         </div>
 
                         <p className="text-xs text-zinc-300 leading-snug mb-1.5">
                           {story.title}
                         </p>
+                        {story.avisoDaFonte && (
+                          <p className="text-[10px] text-amber-300 leading-snug mb-1.5">{story.avisoDaFonte}</p>
+                        )}
                         <p
                           className="text-[10px] font-mono text-zinc-500 truncate mb-2"
                           title={story.worktreePath || story.epicTitle}

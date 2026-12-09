@@ -76,7 +76,13 @@ export interface UserStoryCard {
   schemaImpact: string[];
   screens: ScreenPreviewOption[];
   comments: AgentCommentItem[];
+  /** De onde veio o estado do cartão no Kanban do projeto (RN-17). */
+  fonte?: FonteDoEstado;
+  /** Quando outra fonte discorda do estado do cartão, o que ela diz. */
+  avisoDaFonte?: string;
 }
+
+export type FonteDoEstado = "diário" | "git" | "mapa";
 
 export interface TerminalLogEntry {
   id: string;

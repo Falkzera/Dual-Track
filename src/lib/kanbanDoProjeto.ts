@@ -5,6 +5,7 @@
 import type { LiveWorktreeSnapshot } from "../services/tauriBridge";
 import type { AndamentoDoGit } from "../services/andamento";
 import { cartoesDoGit, numeroDoPr } from "./andamentoDoGit";
+import { avisarDiscordancia, diariosFechados } from "./fonteDoEstado";
 import type { UserStoryCard } from "../types";
 import { COLUNAS_DO_KANBAN, cartoesDaFoto } from "./telemetria";
 import { acharSecao, limpo, semAcento, tabelas } from "./requisitos/markdown";
@@ -80,6 +81,7 @@ function cartaoDaFila(onda: OndaDaFila, cartao: { codigo: string; titulo: string
     storyPoints: 0,
     column: "BACKLOG",
     activeAgent: onda.quando,
+    fonte: "mapa",
     worktreePath: "",
     branchName: "",
     asA: "",
@@ -113,10 +115,13 @@ export function cartoesDoProjeto(
   }
   // As pastas com diário vêm também da lista das worktrees: a foto de uma delas pode não ter
   // chegado ainda, e o branch dela não pode aparecer como cartão do git nesse meio tempo.
+  // A onda fechada deixa o git mostrar o que veio depois dela na mesma worktree (H15.2).
+  const fechados = diariosFechados(fotos);
   const comDiario = new Set([...pastasComDiario, ...fotos.filter((f) => f.wave_id).map((f) => f.worktree_path)]);
   const prsDosDiarios = new Set(fotos.map((f) => numeroDoPr(f.pr_url ?? "")).filter((n): n is number => n !== null));
-  const doGit = cartoesDoGit(andamento, comDiario, prsDosDiarios);
-  const vistos = new Set([...historias.values(), ...doGit].map((c) => c.cardCode).filter(Boolean));
+  const doGit = cartoesDoGit(andamento, comDiario, prsDosDiarios, fechados);
+  const doDiario = avisarDiscordancia([...historias.values()], fotos, andamento);
+  const vistos = new Set([...doDiario, ...doGit].map((c) => c.cardCode).filter(Boolean));
   const naFila: UserStoryCard[] = [];
   for (const onda of fila) {
     for (const cartao of onda.cartoes) {
@@ -125,5 +130,5 @@ export function cartoesDoProjeto(
       naFila.push(cartaoDaFila(onda, cartao));
     }
   }
-  return [...historias.values(), ...doGit, ...naFila];
+  return [...doDiario, ...doGit, ...naFila];
 }

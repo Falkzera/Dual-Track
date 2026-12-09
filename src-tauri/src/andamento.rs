@@ -231,6 +231,13 @@ fn igual_na_base(repositorio: &Path, base: &str, commit: &str) -> bool {
 /// um dos dois anda. Fica só o que a última leitura viu, uma entrada por worktree.
 type RespostasNaBase = HashMap<(String, String), bool>;
 
+/// Os commits depois do fechamento que o diário da worktree registrou (`shaDepois`). Os commits
+/// da onda nunca entram na base por squash, e contar desde a base os somaria ao trabalho novo.
+fn commits_depois_do_fechamento(pasta: &Path) -> Option<u32> {
+    let (_, sha, _) = crate::diary::diario_ativo(pasta)?.pr_do_fechamento()?;
+    git::git(pasta, &["rev-list", "--count", &format!("{}..HEAD", sha?)])?.trim().parse().ok()
+}
+
 fn branch_da_worktree(
     pasta: &Path,
     branch: &str,
@@ -261,6 +268,7 @@ fn branch_da_worktree(
         arquivos_sem_commit: git::status(pasta).len() as u32,
         enviado: no_origin.is_some_and(|r| r.trim() == cabeca),
         na_base: na_base(&cabeca, commits),
+        commits_depois_da_onda: commits_depois_do_fechamento(pasta),
     })
 }
 

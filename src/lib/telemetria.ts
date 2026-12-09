@@ -42,6 +42,7 @@ export function cartaoDaTelemetria(
     storyPoints: 0,
     column: t.kanban_column,
     activeAgent: t.active_agent_label,
+    fonte: "diário",
     worktreePath: foto.worktree_path,
     branchName: foto.branch,
     asA: "",
