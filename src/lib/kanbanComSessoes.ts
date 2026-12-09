@@ -41,10 +41,23 @@ export function raiasDoKanban(cartoes: UserStoryCard[]): RaiaDoKanban[] {
   ];
 }
 
+const quantos = (raias: RaiaDoKanban[], id: Raia) => raias.find((r) => r.id === id)?.cartoes.length ?? 0;
+const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
+
 /** A Feita começa recolhida, e aberta só quando nada anda nem espera na fila. */
 export function feitaAbertaDeInicio(raias: RaiaDoKanban[]): boolean {
-  const n = (id: Raia) => raias.find((r) => r.id === id)?.cartoes.length ?? 0;
-  return n("fila") === 0 && n("andando") === 0 && n("feita") > 0;
+  return quantos(raias, "fila") === 0 && quantos(raias, "andando") === 0 && quantos(raias, "feita") > 0;
+}
+
+/** A Feita aberta ou recolhida: a escolha do dono, quando ele fez uma; senão, aberta quando nada
+ *  anda nem espera, e a que já abriu sozinha não se recolhe sozinha quando algo começa a andar. */
+export function feitaAberta(escolha: boolean | null, jaAbriu: boolean, raias: RaiaDoKanban[]): boolean {
+  return escolha ?? (jaAbriu || feitaAbertaDeInicio(raias));
+}
+
+/** A conta do topo: "2 em andamento · 3 na fila · 1 feita". */
+export function resumoDasRaias(raias: RaiaDoKanban[]): string {
+  return `${quantos(raias, "andando")} em andamento · ${quantos(raias, "fila")} na fila · ${plural(quantos(raias, "feita"), "feita", "feitas")}`;
 }
 
 export interface SessoesNoKanban {
@@ -98,8 +111,10 @@ export function contarSessoes(sessoes: SessaoAoVivo[]) {
   return [
     { rotulo: "esperando você", n: rotulos.filter((r) => r === "Esperando você").length, ponto: "bg-amber-400" },
     { rotulo: "trabalhando", n: rotulos.filter((r) => r.endsWith("rabalhando")).length, ponto: "bg-emerald-400" },
-    { rotulo: "paradas", n: rotulos.filter((r) => r === "Parada").length, ponto: "bg-zinc-500" },
-  ].filter((c) => c.n > 0);
+    { rotulo: "parada", n: rotulos.filter((r) => r === "Parada").length, ponto: "bg-zinc-500" },
+  ]
+    .filter((c) => c.n > 0)
+    .map((c) => (c.rotulo === "parada" && c.n > 1 ? { ...c, rotulo: "paradas" } : c));
 }
 
 /** As trilhas das raias (grid-template-columns): Em andamento com o dobro das outras e a Feita

@@ -747,15 +747,17 @@ Cenário: sem nada andando nem na fila, a Feita aparece aberta
   Dado três histórias feitas e nenhuma em andamento nem na fila
   Quando o dono abre o Kanban
   Então a raia "Feita" aparece aberta, com os três cartões
+  E quando uma tarefa começa a andar, a "Feita" continua aberta
 
 Cenário: escolher a sessão abre o detalhe no lugar da história
   Dado o cartão de uma história aberto ao lado
   Quando o dono clica na sessão do cartão da "E2.4"
-  Então o detalhe da sessão aparece ao lado, no lugar da história, e o painel passa a ler a worktree dela
+  Então o detalhe da sessão aparece no painel da direita, no lugar da história, e o painel passa a ler a worktree dela
+  E um arquivo aberto pela busca (⌘K) aparece no painel, com a sessão na aba dela
   E clicar no cartão de outra tarefa volta a mostrar a história ao lado
 
 Cenário: o sino leva à sessão no Kanban
-  Dado uma sessão esperando o dono
+  Dado uma sessão esperando o dono, e nenhuma pergunta nem achado do quadro esperando por ele
   Quando o dono clica no sino
   Então o Kanban abre com o detalhe da sessão ao lado
 

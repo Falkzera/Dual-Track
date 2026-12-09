@@ -9,13 +9,14 @@ import { ondaNoutraPasta } from "./lib/pastas";
 import { GavetaInferior, type AbaDaGaveta } from "./components/GavetaInferior";
 import { useSessoes } from "./components/sessoes/useSessoes";
 import { useConflitos } from "./components/sessoes/useConflitos";
+import { PainelDaSessao } from "./components/sessoes/PainelDaSessao";
 import { useAjustes } from "./components/painel/useAjustes";
 import type { TerminalIntegradoHandle } from "./components/TerminalIntegrado";
 import { DraculaCodeViewer } from "./components/DraculaCodeViewer";
 import { VoiceRequirementsCall } from "./components/VoiceRequirementsCall";
 import { OrbStackTestQueueView } from "./components/OrbStackTestQueueView";
 import { PAUTA_ONDA_30 } from "./data/pautaOnda30";
-import { MODO_DEMONSTRACAO, type CenterStageMode, type RightPaneMode, visaoDoModo } from "./components/painel/tipos";
+import { MODO_DEMONSTRACAO, oQueFicaAoLado, type CenterStageMode, type RightPaneMode, visaoDoModo } from "./components/painel/tipos";
 import { useParticoes } from "./components/painel/useParticoes";
 import { usePastaLida } from "./components/painel/usePastaLida";
 import { useConteudoDoArquivo, useFotoDaWorktree } from "./components/painel/useLeituraDaWorktree";
@@ -68,8 +69,10 @@ export function App() {
   const { liveSnapshot, refreshLiveWorktree } = useFotoDaWorktree(repoPath, autoFollowAgent, setInspectedFilePath, setSelectedStoryCode);
   const inspectedFileContent = useConteudoDoArquivo(inspectedFilePath, codeViewMode, repoPath);
 
-  // Se o centro for "codigo", o painel direito NUNCA mostra "codigo_split" (evita 2 terminais/editores abertos!)
-  const effectiveRightMode: RightPaneMode = centerMode === "codigo" ? "historia" : rightMode;
+  // O lado mostra a história, o arquivo ou, no Kanban, a sessão escolhida (UC12, H18.1).
+  const sessaoEmFoco = sessoes.find((s) => s.session_id === sessaoEscolhida) ?? null;
+  const effectiveRightMode: RightPaneMode = oQueFicaAoLado(centerMode, rightMode, sessaoEmFoco !== null);
+  const sessaoAoLado = particoes.rightOpen && effectiveRightMode === "sessao" ? sessaoEscolhida : null;
 
   // A sessão abre no Kanban, ao lado, no lugar do cartão da história (UC12).
   function escolherSessao(sessao: SessaoAoVivo) {
@@ -79,8 +82,9 @@ export function App() {
       setSelectedStoryCode("");
     }
     setCenterMode("kanban");
+    setRightMode("sessao");
+    setRightOpen(true);
   }
-  const sessaoAoLado = centerMode === "kanban" && sessoes.some((s) => s.session_id === sessaoEscolhida);
 
   function abrirArquivoDaSessao(caminho: string, raiz?: string) {
     if (raiz && raiz !== repoPath) {
@@ -271,10 +275,8 @@ export function App() {
                 onAbrirCartao={abrirCartao}
                 sessoes={sessoes}
                 carregandoSessoes={carregandoSessoes}
-                sessaoEscolhida={sessaoEscolhida}
+                sessaoAoLado={sessaoAoLado}
                 onEscolherSessao={escolherSessao}
-                onFecharSessao={() => setSessaoEscolhida(null)}
-                onAbrirArquivo={abrirArquivoDaSessao}
                 onRetomar={colarNoTerminal}
               />
             )}
@@ -326,7 +328,7 @@ export function App() {
             )}
           </main>
 
-          {particoes.rightOpen && ((centerMode === "kanban" && !sessaoAoLado) || centerMode === "testes") && (
+          {particoes.rightOpen && (centerMode === "kanban" || centerMode === "testes") && (
             <PainelDireito
               draggingDivider={draggingDivider}
               setDraggingDivider={setDraggingDivider}
@@ -341,6 +343,9 @@ export function App() {
               inspectedFilePath={inspectedFilePath}
               onFechar={() => setRightOpen(false)}
               visor={visor}
+              sessao={centerMode === "kanban" && sessaoEmFoco && (
+                <PainelDaSessao sessao={sessaoEmFoco} conflitos={conflitos} onFechar={() => setRightMode("historia")} onAbrirArquivo={abrirArquivoDaSessao} />
+              )}
               inspetor={
                 <InspetorDaHistoria
                   selectedStory={selectedStory}

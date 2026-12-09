@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { SessaoAoVivo } from "../services/tauriBridge";
 import type { KanbanColumnId, UserStoryCard } from "../types";
-import { contarSessoes, esperaODono, etapaDoCartao, feitaAbertaDeInicio, raiasDoKanban, sessoesNoKanban, trilhasDasRaias } from "./kanbanComSessoes";
+import { contarSessoes, esperaODono, etapaDoCartao, feitaAberta, feitaAbertaDeInicio, raiasDoKanban, resumoDasRaias, sessoesNoKanban, trilhasDasRaias } from "./kanbanComSessoes";
 
 function cartao(code: string, column: KanbanColumnId, worktreePath = ""): UserStoryCard {
   return {
@@ -171,5 +171,24 @@ describe("as raias ao lado do inspetor", () => {
     const [fila, andando, feita] = minimos(trilhasDasRaias(false));
     expect(andando).toBeGreaterThan(fila);
     expect(feita).toBeLessThan(fila);
+  });
+});
+
+describe("os consertos da revisão da H18.1", () => {
+  it("a Feita que abriu sozinha não se recolhe quando algo começa a andar", () => {
+    const comAndando = raiasDoKanban([cartao("X1", "DONE"), cartao("E2.4", "CODING_GREEN")]);
+    expect(feitaAberta(null, true, comAndando)).toBe(true);
+    expect(feitaAberta(null, false, comAndando)).toBe(false);
+    // A escolha do dono vale sobre as duas.
+    expect(feitaAberta(false, true, comAndando)).toBe(false);
+    expect(feitaAberta(true, false, comAndando)).toBe(true);
+  });
+
+  it("o topo conta no singular quando é um só", () => {
+    expect(contarSessoes([sessao("s1", E24, "PARADA", 60)]).map((c) => `${c.n} ${c.rotulo}`)).toEqual(["1 parada"]);
+    expect(contarSessoes([sessao("s1", E24, "PARADA", 60), sessao("s2", E24, "PARADA", 60)]).map((c) => `${c.n} ${c.rotulo}`)).toEqual(["2 paradas"]);
+    expect(resumoDasRaias(raiasDoKanban([cartao("X1", "DONE"), cartao("F1", "BACKLOG"), cartao("A", "TDD_RED"), cartao("B", "TDD_RED")]))).toBe(
+      "2 em andamento · 1 na fila · 1 feita",
+    );
   });
 });

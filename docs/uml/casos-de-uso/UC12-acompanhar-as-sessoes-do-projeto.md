@@ -1,4 +1,4 @@
-> **Estado:** em validação; a 0.2 revisada pelo agente revisor em 07/12/2026, e a 0.3, com as sessões no Kanban, rascunho, a revisar pelo agente revisor · **Versão:** 0.3 · **Data:** 09/12/2026 · **Origem:** C14, C57, F4, F5, F8 e F31, a história H18.1 do mapa, o README (Sessões), `src-tauri/src/sessoes.rs`, `subagentes.rs`, `workflows.rs`, `transcricao.rs`, `conflitos.rs`, `lib/sessoes.ts`, `lib/arvoreDaSessao.ts` `lib/kanbanComSessoes.ts`, `components/sessoes/` e `components/painel/QuadroKanban.tsx` · **Diagrama:** [Orquestrar as sessões](diagrama-orquestrar-as-sessoes.md)
+> **Estado:** em validação; a 0.2 revisada pelo agente revisor em 07/12/2026, e a 0.3, com as sessões no Kanban, revisada pelo agente revisor em 09/12/2026, a validar pelo dono · **Versão:** 0.3 · **Data:** 09/12/2026 · **Origem:** C14, C57, F4, F5, F8 e F31, a história H18.1 do mapa, o README (As sessões no Kanban), `src-tauri/src/sessoes.rs`, `subagentes.rs`, `workflows.rs`, `transcricao.rs`, `conflitos.rs`, `lib/sessoes.ts`, `lib/arvoreDaSessao.ts`, `lib/kanbanComSessoes.ts`, `components/sessoes/` e `components/painel/QuadroKanban.tsx` · **Diagrama:** [Orquestrar as sessões](diagrama-orquestrar-as-sessoes.md)
 
 # UC12 · Acompanhar as sessões do projeto
 
@@ -14,11 +14,11 @@
 
 | Ação do ator | Resposta do sistema |
 |---|---|
-| 1. Este caso de uso começa quando o Dono do projeto abre o Kanban (UC19). | 2. O sistema lê o registro que o Claude Code grava de cada sessão aberta na máquina e fica com as de qualquer worktree do projeto. |
+| 1. Este caso de uso começa quando o Dono do projeto abre o Kanban, que o inclui (UC19, passo 6). | 2. O sistema lê o registro que o Claude Code grava de cada sessão aberta na máquina e fica com as de qualquer worktree do projeto. |
 | | 3. O sistema lê de cada sessão a conversa (título, último pedido, última fala, ações e arquivos escritos), os subagentes e os workflows em segundo plano, com os agentes de cada um. |
 | | 4. O sistema mostra um cartão por sessão, com o estado (trabalhando, esperando você e o que espera, parada ou desconhecido), o título, o último pedido e a árvore dos agentes, com o passo de cada um que roda. Cada sessão fica no cartão em andamento da worktree em que ela roda (RN-23), e o cartão com uma sessão esperando o dono ganha a borda âmbar. As que não têm cartão ficam no topo do Kanban, agrupadas pelos grupos do dono (UC13) e depois por worktree. O topo conta as sessões esperando, trabalhando e paradas. |
 | | 5. O sistema mostra os arquivos que mais de uma worktree do projeto está mudando, com o conflito certo marcado. |
-| 6. O Dono do projeto escolhe uma sessão. | 7. O sistema passa a ler a worktree da sessão (UC02) e mostra ao lado, no lugar do cartão da história (UC20), o detalhe: o último pedido, a última fala do Claude, as ações recentes e os arquivos que ela escreveu, tirados da conversa dela, porque o git não sabe quem escreveu o quê quando duas sessões rodam na mesma pasta. |
+| 6. O Dono do projeto escolhe uma sessão. | 7. O sistema passa a ler a worktree da sessão (UC02) e mostra no painel da direita, no lugar do cartão da história (UC20), o detalhe, numa aba ao lado da história e do arquivo aberto: o último pedido, a última fala do Claude, as ações recentes e os arquivos que ela escreveu, tirados da conversa dela, porque o git não sabe quem escreveu o quê quando duas sessões rodam na mesma pasta. |
 | 8. O Dono do projeto escolhe um arquivo escrito. | 9. O sistema abre o diff do arquivo na aba Código (UC22). |
 
 - **Sequências Alternativas (Fluxos Alternativos):**
@@ -43,12 +43,16 @@
 1. O sistema põe a sessão entre as sem cartão, porque não sabe em qual delas ela trabalha (RN-23).
 2. O fluxo volta ao passo 5.
 
-**7a. O dono escolhe depois o cartão de uma tarefa:**
-1. O sistema fecha o detalhe da sessão e mostra ao lado o cartão (UC20).
+**8a. O dono escolhe o cartão de uma tarefa:**
+1. O sistema mostra o cartão no painel da direita (UC20), e a aba da sessão sai dele.
+2. O caso termina.
+
+**8b. O dono abre um arquivo pela busca (⌘K) com o detalhe da sessão aberto:**
+1. O sistema mostra o arquivo no painel da direita, e o detalhe da sessão continua na aba dele.
 2. O caso termina.
 
 - **Requisitos Não-Funcionais Específicos:**
-  - As sessões são relidas a cada 3 s, com a aba aberta ou não, porque o sino do topo depende delas, sem empilhar leituras (RNF-02).
+  - As sessões são relidas a cada 3 s, com o Kanban aberto ou não, porque o sino do topo depende delas, sem empilhar leituras (RNF-02).
   - A conversa e o jornal do workflow são lidos aos pedaços, de onde a leitura anterior parou, e só os subagentes que mexeram na última hora são abertos.
   - Da pasta das sessões só se abrem os `*.json`; os `*.key`, que são credenciais, nunca são lidos.
   - O detalhe mostra até 25 ações e 40 arquivos.
@@ -64,4 +68,5 @@
 |---|---|---|
 | 0.1 | 07/12/2026 | Primeira versão, gerada do código |
 | 0.2 | 07/12/2026 | Revisão do agente revisor: a releitura das sessões vale com a aba fechada, e o 7a entrou no passo 7, porque é o comportamento de sempre |
-| 0.3 | 09/12/2026 | Onda 18 (H18.1): as sessões no Kanban, cada uma no cartão da tarefa em que trabalha (RN-23); a aba Sessões deixou de existir; o 4b e o 7a novos |
+| 0.3 | 09/12/2026 | Onda 18 (H18.1): as sessões no Kanban, cada uma no cartão da tarefa em que trabalha (RN-23); a aba Sessões deixou de existir; o 4b, o 8a e o 8b novos, e o detalhe da sessão no painel da direita |
+| 0.3 | 09/12/2026 | Revisão do agente revisor: o UC12 incluído pelo Kanban (passo 1), o detalhe da sessão no painel da direita, o 7a renumerado para 8a (o id 7a saiu na 0.2), o 8b do ⌘K e o requisito da releitura sem a aba que saiu |
