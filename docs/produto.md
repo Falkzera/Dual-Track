@@ -78,6 +78,15 @@ Nas falas deste dia, o que está entre colchetes substitui o nome de um guia pes
 - **F21** "MIT" (resposta à pergunta sobre a licença, entre MIT, Apache-2.0 e GPL-3.0)
 - **F22** "Híbrido" (resposta à pergunta de onde fica o backlog quando outras pessoas contribuírem: issues para bug, dúvida e proposta, e o mapa como o backlog do produto, que o app continua lendo)
 
+### 2026-12-09
+
+Nas falas deste dia, o que está entre colchetes substitui o nome de um projeto pessoal do dono e o de um guia pessoal dele pelo que eles são.
+
+- **F23** "no dualtrack já é possível visualizar os diagramas e tudo mais? [...] para eu ver se o sistema já está mostarndo corretamente os diagramas de uso, casos de uso, diagramas de classe, objeto, etc"
+- **F24** "eu pedi pro [projeto real], construir o projeto todo baseado na [guia do método]. então, temos um case verdadeiro! [...] a ideia é que o dual track consiga pegar tudo que está em andamento, o que foi finalizado, etc etc!"
+- **F25** "quero que o dual track seja realmente flexivel em relacao ao formato de desenvolvimento e tudo mais, entnede? inclusive até pegando esse mapa de construção por exemplo, e colocando no kanban e acompanhando o desenvolvimento"
+- **F26** "sim, passa a 15 na frente e abre o PR e pode seguir o desenvolvimento" (resposta à pergunta se a onda 15 passa na frente da 11)
+
 ## Problema declarado
 
 Quem orquestra agentes em vários projetos precisa ver, num lugar só, o que cada projeto decidiu construir e o que os agentes estão entregando, porque entre vários terminais a pessoa perde em que pé cada projeto está e quem espera por ela.
@@ -100,6 +109,7 @@ Quem orquestra agentes em vários projetos precisa ver, num lugar só, o que cad
 | O4 | A entrega dos agentes é difícil de conferir | O Kanban do projeto, a fila de testes, o código por história | F0, F2, F6, F7 |
 | O5 | A tela poluída esconde o que importa | A tela enxuta, o tema claro e escuro, os ajustes | F8, F9 |
 | O6 | A IA entrega rápido o que ninguém conferiu | O rigor do projeto, a Definition of Ready à vista, a trilha conferida no diff, o raio-x, os achados da revisão e da segurança por história, o desvio do plano, as cercas do agente valendo | F16, F17 |
+| O7 | O projeto que segue o método num formato diferente do que o painel espera aparece vazio nele | Os leitores por fonte, o Kanban pelo git e pelos PRs, o quadro de construção no Kanban, o mapa e a UML em qualquer formato do método, o diagnóstico pelo que reconheceu | F12, F23, F24, F25 |
 
 ## Matriz CSD
 
@@ -119,6 +129,8 @@ Quem orquestra agentes em vários projetos precisa ver, num lugar só, o que cad
 | C10 | O Dual-Track lança os agentes de cada cartão, e não só deixa o comando no terminal. A regra 2 do CLAUDE.md muda junto com o cartão que construir isso (C31) | F18 |
 | C11 | O código é aberto, sob a licença MIT, e recebe contribuições de outras pessoas | F20, F21 |
 | C12 | O backlog do produto continua no mapa, que o app lê. As issues são a porta de entrada de quem contribui, e a proposta aceita vira cartão com o número da issue | F22 |
+| C13 | Um projeto real construído pelo método se organizou de outro jeito: uma worktree por tarefa, um quadro de tarefas fora do git (dono, notas, tarefa largada, diário de eventos, perguntas ao dono e achados de um supervisor), títulos numerados no mapa, cenários em lista e a UML em Mermaid. Aberto no painel em 2026-12-09, mostrou o Kanban vazio, o story map vazio, nenhum cenário e os oito frames como falta | F24, leitura do projeto em 2026-12-09 |
+| C14 | O painel se adapta ao formato do projeto, e não o contrário. Ele lê o andamento de onde o projeto já registra (o diário da onda, um quadro de tarefas, os PRs, o git) e mostra de que fonte veio cada estado | F25 |
 
 ### Suposições
 
@@ -126,7 +138,7 @@ Quem orquestra agentes em vários projetos precisa ver, num lugar só, o que cad
 |---|---|---|
 | S1 | Outras pessoas que orquestram agentes têm a mesma dor | Inferência, n=1 |
 | S2 | Ver o agente mover o Kanban devolve o controle a quem revisa | Discovery antigo, S-02 |
-| S3 | Um projeto qualquer cabe no formato do mapa (revisão, ondas, story map) depois do diagnóstico | Inferência |
+| S3 | Um projeto qualquer cabe no formato do mapa (revisão, ondas, story map) depois do diagnóstico. Refutada em 2026-12-09 pela C13: o projeto seguiu o método e não coube, e a resposta é ler o formato dele (C14) | Inferência |
 | S4 | O Claude monta os documentos de um projeto existente sem inventar requisito, se o pedido mandar marcar o que é hipótese | Inferência |
 | S5 | Os arquivos internos do Claude Code (o registro das sessões e os subagentes) ficam estáveis entre as versões | O vAgents lê os mesmos |
 | S6 | Travar o "pronto" pelos cenários diferencia o Dual-Track das ferramentas parecidas | Estudo do roteiro, de Conductor, Vibe Kanban, Claude Squad e outras |
@@ -142,6 +154,8 @@ Quem orquestra agentes em vários projetos precisa ver, num lugar só, o que cad
 | D4 | "Modificar as cores" quer dizer só a confiança, ou uma cor livre por cartão? | F11 |
 | D5 | O limite de trabalho em andamento é de 3 histórias e 3 PRs, ou de 2 por coluna, como no discovery antigo? | Discovery antigo, D-01 |
 | D6 | Quando o repositório for para o GitHub, o mapa continua no arquivo ou vai para as issues? Respondida em 2026-12-04 pela C12 | Inferência |
+| D7 | O quadro de construção daquele projeto vira o formato que o método recomenda para várias sessões ao mesmo tempo, ou fica como uma das variações que o painel reconhece? | C13 |
+| D8 | Quando o painel não reconhece o formato, a pessoa aponta na tela onde está cada coisa, guardado no app, ou o projeto declara isso num arquivo dele? | F25, RNF-03 |
 
 ## Premissas
 
@@ -164,7 +178,7 @@ As importantes e sem evidência são as primeiras a testar.
 |---|---|
 | Um app de desktop local que acompanha um projeto feito com agentes | Serviço na nuvem que guarda os arquivos do projeto |
 | Duas visões do mesmo projeto, requisitos e desenvolvimento | Editor de código ou IDE |
-| Um painel ligado ao git, ao diário da onda e às sessões do Claude | Kanban solto, desconectado do código e dos testes |
+| Um painel ligado ao git, ao registro do andamento que o projeto já usa (o diário da onda, um quadro de tarefas, os PRs) e às sessões do Claude | Kanban solto, desconectado do código e dos testes |
 | | Um agente que escreve o código por conta própria |
 
 | Faz | Não faz |
@@ -174,6 +188,7 @@ As importantes e sem evidência são as primeiras a testar.
 | Mostra os requisitos e deixa corrigir os cartões do mapa | Dar como pronto o que o diário e o git não dizem |
 | Mostra as sessões, os agentes e quem espera, e avisa | Mandar o projeto para outro serviço além da IA que a pessoa já usa |
 | Mostra o Kanban do projeto, os testes e o código de cada história | Mexer na main sem passar por worktree e aprovação humana |
+| Lê o andamento e os documentos no formato que o projeto já usa (proposta, O7) | Pedir ao projeto que mude de formato para aparecer no painel |
 | Mostra o rigor do projeto, o que falta para cada história ficar pronta e os achados da revisão e da segurança (proposta) | Dar como revisado ou seguro o que nenhuma revisão ou auditoria olhou |
 | Lança o agente de cada cartão numa worktree própria, com o contexto da história (C10) | Lançar agente para história que não passou na Definition of Ready |
 
@@ -200,6 +215,7 @@ O rigor de um projeto vem de dois eixos. A zona diz quanto se sabe do problema e
 | RN-07 | A sessão sem trabalhar e sem mudar de estado há mais de 1 h fica quieta e sai do sino e do Dock | C13 | Teste das sessões |
 | RN-08 | A história da trilha crítica só passa da revisão quando a revisão de engenharia e a de segurança rodaram e cada achado foi consertado ou respondido. Sem o registro delas no diário, a história aparece como "conferir na mão" (proposta) | F17, Definition of Done | Onda 12 e 13 |
 | RN-09 | A história leve cujo diff toca um caminho crítico sobe de trilha, e o cartão diz qual caminho | Convenção do mapa, "A trilha de cada história" | Onda 11 |
+| RN-17 | Todo estado no Kanban diz de que fonte veio (o diário da onda, o quadro de tarefas, o git, que inclui os PRs que entraram na base, e o mapa), e duas fontes que discordam aparecem as duas, sem o painel escolher uma em silêncio (proposta; as RN-10 a RN-16 vieram do mapa e do código e estão no documento de requisitos da UML, no PR #9) | F25, RNF-04 | Onda 15 |
 
 ## Requisitos não funcionais
 

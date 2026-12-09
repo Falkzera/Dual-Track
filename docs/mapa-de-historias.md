@@ -9,7 +9,7 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 - **A revisão.** O esforço vai de `E` (um dia de trabalho com agentes) a `EE` (dois ou três dias) e `EEE` (uma semana ou mais). O valor de negócio vai de `$` a `$$$`, e o valor para quem usa, de `♥` a `♥♥♥`. A confiança é verde quando sabemos fazer, amarela quando há uma dúvida a tirar e vermelha quando a incerteza é grande. **O `$` e o `♥` são do dono, e os desta versão são uma proposta que ele ainda não confirmou.**
 - **As ondas 1 a 5 foram registradas depois de feitas**, a partir do git e do roteiro, e não passaram pelo sequenciador. Da onda 8 em diante, até 3 cartões por onda, no máximo 1 vermelho, nunca 3 amarelos ou vermelhos juntos, esforço somado até 5, pelo menos 4 `$` e 4 `♥` por onda, e o cartão que depende de outro vem depois dele (RN-04).
 - **Feita quer dizer na main** (RN-01). As ondas 1 a 9 entraram na main pelo próprio histórico, no primeiro envio do repositório para o GitHub. Da onda 10 em diante, cada história entra por PR, e o estado cita o número dele.
-- **Os cenários de uma onda são escritos quando ela é a próxima.** Hoje, a onda 11, que ainda não tem os dela. Cada cenário vira um teste com o nome dele.
+- **Os cenários de uma onda são escritos quando ela é a próxima.** Hoje, a onda 15. Cada cenário vira um teste com o nome dele.
 - **A trilha de cada história.** É crítica quando grava no projeto observado, mexe na ponte entre a tela e o Rust ou traz dependência nova. É leve quando é só tela, com até 5 cenários.
 
 ## A revisão das funcionalidades
@@ -61,6 +61,15 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | C43 | Orquestrar as sessões | O texto do projeto é dado. O contexto que vai para o agente avisa o trecho de documento que tenta dar ordem a ele, antes de abrir o Claude | O6, F17 | `E` | `$$` | `♥` | verde | 13 |
 | C44 | Acompanhar a entrega | O limite do trabalho em andamento. O Kanban mostra as histórias em construção e em revisão contra o limite (3 e 3) e acende a coluna que passou | O4, F16 | `E` | `$$` | `♥♥` | verde | 14 |
 | C45 | Acompanhar a entrega | O checkpoint gerado. O planejado contra o realizado de cada onda, saído do mapa, do diário e do git, com a evidência de cada item | O4, F16 | `EE` | `$$` | `♥♥` | verde | 14 |
+| C46 | Por baixo | Os leitores por fonte. Cada fonte de estado tem um leitor que se reconhece pelo conteúdo, e não pelo nome da pasta, e o painel junta o que eles dizem num modelo só, com a fonte de cada estado (RN-17). Nesta onda, o git com os PRs, o diário da onda e o mapa; o quadro de tarefas e a UML vêm nas ondas 16 e 17 | O7, F25 | `EE` | `$$$` | `♥♥` | verde | 15 |
+| C47 | Acompanhar a entrega | O Kanban pelo git e pelos PRs. Sem diário nem quadro, cada worktree vira um cartão (em construção com commits à frente da main, em revisão quando foi enviada ao remoto, feita com o PR na main), e a pasta lida por padrão passa a ser a worktree em dia com a main, e não a principal parada num branch antigo | O7, F24 | `EE` | `$$$` | `♥♥♥` | verde | 15 |
+| C48 | Começar | O diagnóstico pelo que reconheceu. Diz que fontes achou (git, PRs, diário, quadro de tarefas, mapa, UML) e o que cada tela vai mostrar, e só pede ao Claude o que de fato não existe, sem reescrever o que está noutro formato | O7, O1, F12, F25 | `E` | `$$` | `♥♥♥` | verde | 15 |
+| C49 | Acompanhar a entrega | O quadro de construção no Kanban. Um quadro de tarefas em Markdown (ID, tarefa, depende de), com o estado de cada tarefa em arquivos (dono, notas, feita, largada) e um diário de eventos, vira as colunas livre, esperando dependência, em andamento e feita, com o dono, a última nota, a worktree e o PR da tarefa, e o alerta de 3 h sem nota | O7, F24, F25 | `EE` | `$$$` | `♥♥♥` | amarela, o formato só foi visto num projeto, e o quadro fica fora do git, só no checkout principal (D7) | 16 |
+| C50 | Orquestrar as sessões | O que espera o dono. As perguntas que os agentes deixam para o dono e os achados de um agente supervisor aparecem no sino e no cartão da tarefa, separados do que já foi respondido | O7, O3, F24 | `E` | `$$` | `♥♥♥` | amarela, saber o que já foi respondido depende do formato do arquivo de perguntas | 16 |
+| C51 | Por baixo | O formato apontado na tela. Quando o reconhecimento falha, a pessoa diz na tela onde está o quadro, o mapa ou o diário, e a escolha fica guardada no app, nunca no projeto (D8) | O7, F25 | `E` | `$$` | `♥♥` | verde | 16 |
+| C52 | Decidir o que construir | O mapa em qualquer formato do método. Títulos numerados (`## 1. O esqueleto`), o esqueleto como story map, a tabela das ondas com a coluna de estado, a fila, histórias H-01 ou H1.2, cenários em bloco gherkin ou em lista Dado, Quando, Então, e a CSD e as falas num documento de discovery à parte | O7, O2, F24 | `EE` | `$$$` | `♥♥♥` | verde | 17 |
+| C53 | Decidir o que construir | A UML na tela. Os diagramas em Mermaid da pasta da UML desenhados (casos de uso, classes, objetos, sequência), a ficha de cada caso de uso e o quadro de validação, com a versão validada ao lado da atual | O7, O2, F23 | `EE` | `$$$` | `♥♥♥` | amarela, o Mermaid é dependência nova, e o peso dele no app ainda não foi medido | 17 |
+| C54 | Verificar | O portão da documentação. O diagnóstico e o cartão da tarefa avisam quando o código de um assunto começa antes de os casos de uso e as classes dele estarem validados | O7, O6, F23 | `E` | `$$` | `♥♥` | amarela, ligar a tarefa ao caso de uso depende de a tarefa citar o caso ou a história | 17 |
 
 ## As ondas
 
@@ -76,18 +85,21 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | 8 · Tudo conectado | C22, C23, C24 | 4 | 5 | 6 | verdes | feita, na main (1f37bcc) |
 | 9 · As sessões arrumadas | C25, C26, C27 | 4 | 5 | 6 | verdes | feita, na main (0f8fecf) |
 | 10 · Orquestrar de dentro | C28, C29 | 4 | 5 | 5 | 1 amarela | só os cartões |
-| 11 · Os contratos à vista | C35, C36, C37 | 3 | 7 | 7 | verdes | a próxima, na frente da 10 por decisão do dono (F19) |
+| 11 · Os contratos à vista | C35, C36, C37 | 3 | 7 | 7 | verdes | depois da 15 e na frente da 10, por decisão do dono (F19, F26) |
 | 12 · A revisão à vista | C38, C39, C40 | 5 | 7 | 7 | 1 amarela | proposta de 2026-11-26, a confirmar pelo dono |
 | 13 · A segurança e as cercas | C41, C42, C43 | 5 | 8 | 6 | 2 amarelas | proposta de 2026-11-26, a confirmar pelo dono |
 | 14 · A gestão que mede | C44, C45, C33 | 5 | 6 | 6 | verdes | proposta de 2026-11-26, a confirmar pelo dono |
+| 15 · Qualquer projeto no Kanban | C46, C47, C48 | 5 | 8 | 8 | verdes | a próxima, na frente da 11 por decisão do dono (F26) |
+| 16 · O quadro de construção | C49, C50, C51 | 4 | 7 | 8 | 2 amarelas | proposta de 2026-12-09, a confirmar pelo dono |
+| 17 · Os documentos em qualquer formato | C52, C53, C54 | 5 | 8 | 8 | 2 amarelas | proposta de 2026-12-09, a confirmar pelo dono |
 
-**A fila.** Onda 11, depois a 10, por decisão do dono em 2026-11-26 (F19). As ondas 12 a 14 são a proposta do mesmo dia para a gestão do uso da IA (F16, F17, O6) e esperam o dono confirmar a ordem e os valores. O C31 (uma worktree por cartão) é o cartão que leva a C10 adiante, com o Dual-Track lançando o agente, e espera o dono escolher a onda dele. Os cartões C30 e C32 vêm do roteiro e ainda não têm onda, porque o dono não falou deles nestas conversas. O C34 espera o ghostty-web trocar o tema com o terminal aberto, ou o WebAssembly oficial do libghostty. Pegar cartão fora da fila é decisão do dono, escrita aqui com o motivo.
+**A fila.** Onda 15, depois a 11 e a 10, por decisão do dono em 2026-12-09 (F26) e em 2026-11-26 (F19). As ondas 12 a 14 são a proposta do mesmo dia para a gestão do uso da IA (F16, F17, O6) e esperam o dono confirmar a ordem e os valores. O C31 (uma worktree por cartão) é o cartão que leva a C10 adiante, com o Dual-Track lançando o agente, e espera o dono escolher a onda dele. Os cartões C30 e C32 vêm do roteiro e ainda não têm onda, porque o dono não falou deles nestas conversas. O C34 espera o ghostty-web trocar o tema com o terminal aberto, ou o WebAssembly oficial do libghostty. As ondas 15 a 17 são a proposta de 2026-12-09 para o painel ler o formato de cada projeto (F23 a F25, O7), depois que o primeiro projeto real construído pelo método apareceu vazio nele (C13 do produto). A 15 passou na frente da 11 porque sem ela o Kanban de um projeto assim fica vazio (F26). As 16 e 17 esperam o dono confirmar a ordem. Pegar cartão fora da fila é decisão do dono, escrita aqui com o motivo.
 
 ## O story map
 
 | | Começar | Decidir o que construir | Orquestrar as sessões | Acompanhar a entrega | Verificar | Por baixo |
 |---|---|---|---|---|---|---|
-| **Tarefas** | abrir a pasta · ver o que falta · aprender a usar · ajustar a tela · ver o rigor | ver as fases · ver a oficina · ver e corrigir os cartões · ir à fonte · validar por voz · ver o que falta à história | ver quem espera · ver os agentes · conversar no terminal · cercar o agente | ver o Kanban · ver os testes · ver o código · medir o fluxo | conferir a trilha · ver a saúde do projeto · ver o que a revisão e a segurança acharam | ler a onda · seguir a worktree |
+| **Tarefas** | abrir a pasta · ver o que falta · aprender a usar · ajustar a tela · ver o rigor · ver o que o painel reconheceu | ver as fases · ver a oficina · ver e corrigir os cartões · ir à fonte · validar por voz · ver o que falta à história · ver a UML | ver quem espera · ver os agentes · conversar no terminal · cercar o agente · ver o que espera o dono | ver o Kanban · ver os testes · ver o código · medir o fluxo · ver o andamento de qualquer projeto | conferir a trilha · ver a saúde do projeto · ver o que a revisão e a segurança acharam · conferir o portão da documentação | ler a onda · seguir a worktree · ler cada fonte |
 | **Onda 1** | | | C02 terminal | C03 Kanban da onda | | C01 onda lida |
 | **Onda 2** | | C06 ligação | | C04 testes · C05 código | | |
 | **Onda 3** | | C07 duas visões · C08 quadro · C09 Diamante | | | | |
@@ -102,6 +114,227 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | **Onda 12** | | | | | C38 raio-x · C39 achados da revisão · C40 desvio do plano | |
 | **Onda 13** | | | C42 cercas valendo · C43 texto é dado | | C41 segurança por história | |
 | **Onda 14** | | | | C44 limite do andamento · C45 checkpoint · C33 rastreabilidade | | |
+| **Onda 15** | C48 diagnóstico pelo que reconheceu | | | C47 Kanban pelo git e pelos PRs | | C46 leitores por fonte |
+| **Onda 16** | | | C50 o que espera o dono | C49 quadro de construção | | C51 formato apontado |
+| **Onda 17** | | C52 mapa em qualquer formato · C53 UML na tela | | | C54 portão da documentação | |
+
+## Onda 15 · Qualquer projeto no Kanban
+
+O primeiro projeto real construído pelo método apareceu vazio no painel, porque o Kanban só lia o diário da onda (C13 do produto). Aqui o andamento passa a vir também do git, que todo projeto tem, cada cartão diz de onde veio, a pasta lida deixa de ser um checkout parado num branch antigo e o diagnóstico diz o que reconheceu. O quadro de tarefas e os documentos noutro formato ficam para as ondas 16 e 17.
+
+### H15.1 · O andamento lido do git (C47) · trilha crítica
+
+Como dono, quero ver no Kanban cada branch em trabalho e cada PR que entrou na main, mesmo sem diário de onda, para acompanhar qualquer projeto que usa uma worktree por história ou tarefa.
+
+- Origem: O7, F24, F25 · RNF-01, RNF-02, RNF-03, RNF-04, RNF-10
+- O código sai do nome do branch sem o que vem antes da primeira `/`: até 3 letras, um número e, se houver, um segundo número (`e6-1` é "E6.1", `c47` é "C47"). Arquivo sem commit é o mudado ou o novo.
+
+```gherkin
+Cenário: o branch com commits fora da main fica em construção
+  Dado uma worktree sem diário de onda, no branch "feature/e6-1-cadastro-de-clientes", com 3 commits que a main não tem e 2 arquivos sem commit
+  Quando o dono abre o Kanban do projeto
+  Então aparece o cartão "E6.1", com o título "cadastro de clientes", na coluna Construção, com "3 commits · 2 arquivos sem commit" e a pasta da worktree
+
+Cenário: o branch enviado ao remoto fica em revisão, sem PR inventado
+  Dado uma worktree sem diário no branch "feature/e6-1-cadastro-de-clientes", com 3 commits fora da main, nenhum arquivo sem commit e o último commit também no "origin"
+  Quando o dono abre o Kanban do projeto
+  Então o cartão "E6.1" fica na coluna Revisão e conserto, com "enviado ao remoto" e sem número de PR
+
+Cenário: o PR que entrou na main fica em feita
+  Dado na main, nos últimos 14 dias, o commit "feat(web): o relatório do mês (E7.3) (#41)"
+  Quando o dono abre o Kanban do projeto
+  Então aparece o cartão "E7.3", com o título "o relatório do mês" e "#41 · na main", na coluna Feita
+
+Cenário: o PR sem código no título se chama pelo número
+  Dado na main os commits "docs: o guia de instalação (#7)" e, de antes, "chore: começar o projeto (#7)"
+  Quando o dono abre o Kanban do projeto
+  Então a coluna Feita tem dois cartões "#7", um para cada commit
+
+Cenário: o branch cujo trabalho entrou por squash não aparece de novo
+  Dado uma worktree no branch "feature/e7-3-relatorio", que entrou por squash no commit "(E7.3) (#41)", e depois o commit "(#42)" na main mudando as mesmas linhas
+  Quando o dono abre o Kanban do projeto
+  Então não aparece cartão para esse branch, e o trabalho dele aparece só pelo cartão do PR
+
+Cenário: o git não confirma que entrou, e o cartão pede para conferir
+  Dado uma worktree no branch "feature/e7-3-relatorio", com commits que o git não reconhece na main, e na main o commit "(E7.3) (#41)"
+  Quando o dono abre o Kanban do projeto
+  Então o cartão "E7.3" do branch avisa "pode já estar na main (#41), conferir na mão"
+
+Cenário: a worktree da main não vira cartão
+  Dado a worktree principal na main
+  Quando o dono abre o Kanban do projeto
+  Então ela não aparece como cartão
+
+Cenário: a worktree destacada não vira cartão
+  Dado uma worktree destacada, sem branch
+  Quando o dono abre o Kanban do projeto
+  Então ela não aparece como cartão
+
+Cenário: a worktree sem trabalho não vira cartão
+  Dado uma worktree num branch sem commit fora da main e sem arquivo sem commit
+  Quando o dono abre o Kanban do projeto
+  Então ela não aparece como cartão
+
+Cenário: o branch sem código no nome usa o nome dele
+  Dado uma worktree no branch "fix/grafia-do-titulo", com 1 commit fora da main
+  Quando o dono abre o Kanban do projeto
+  Então aparece o cartão "grafia-do-titulo", com o título "grafia do titulo", na coluna Construção
+
+Cenário: a worktree com diário continua vindo do diário
+  Dado uma worktree com o diário da onda 31 e o branch dela com commits fora da main
+  Quando o dono abre o Kanban do projeto
+  Então os cartões dessa worktree são as histórias do diário, sem um cartão do git repetido
+
+Cenário: o PR que o diário registrou não se repete
+  Dado uma worktree com o diário da onda 31, cujo fechamento registrou o PR #12, e na main o commit "feat: a onda 31 (#12)"
+  Quando o dono abre o Kanban do projeto
+  Então a coluna Feita tem as histórias 31.x e nenhum cartão "#12" do git
+```
+
+Fora do escopo: ler o PR aberto no GitHub (o painel não chama a rede, RNF-10), o quadro de tarefas (onda 16), branch sem worktree.
+
+### H15.2 · A fonte de cada estado (C46) · trilha leve
+
+Como dono, quero ver em cada cartão de onde veio o estado dele e quando duas fontes discordam, para confiar no Kanban sem abrir o terminal.
+
+- Origem: O7, F25 · RN-17, RNF-04
+
+```gherkin
+Cenário: cada cartão diz a fonte
+  Dado uma worktree com o diário da onda 31, outra sem diário no branch "feature/e6-1-cadastro-de-clientes" com commits fora da main, e o cartão C21 na fila do mapa
+  Quando o dono abre o Kanban do projeto
+  Então o cartão 31.1 diz "diário", o "E6.1" diz "git" e o "C21" diz "mapa"
+
+Cenário: o diário e o git discordam e o cartão mostra os dois
+  Dado o diário de uma worktree com a história 31.2 em Validação humana, sem o PR do fechamento, e o branch dela com o mesmo conteúdo da main
+  Quando o dono abre o Kanban do projeto
+  Então o cartão 31.2 fica na coluna que o diário diz
+  E o cartão avisa "o git diz que o trabalho desta worktree já está na main"
+
+Cenário: as fontes que concordam não avisam nada
+  Dado o diário de uma worktree com a história 31.1 em Construção e o branch dela com commits fora da main
+  Quando o dono abre o Kanban do projeto
+  Então o cartão 31.1 não traz aviso de fontes
+
+Cenário: o trabalho depois da onda fechada aparece pelo git
+  Dado o diário de uma worktree cujo PR do fechamento da onda 31 entrou na main, e o branch dela com 2 commits depois do fechamento
+  Quando o dono abre o Kanban do projeto
+  Então aparece também o cartão do git dessa worktree, com "trabalho depois da onda 31 · 2 commits"
+
+Cenário: a onda fechada sem trabalho depois não ganha cartão do git
+  Dado o diário de uma worktree cujo PR do fechamento da onda 31 entrou na main, e nenhum commit depois do fechamento
+  Quando o dono abre o Kanban do projeto
+  Então só aparecem as histórias do diário dessa worktree
+```
+
+Fora do escopo: escolher a fonte que vale pela tela.
+
+### H15.3 · A pasta lida em dia com a main (C47) · trilha crítica
+
+Como dono, quero que o painel abra o projeto na worktree mais perto da main quando nenhuma tem diário, para não ler documentos velhos de um checkout parado num branch antigo.
+
+- Origem: O7, F24 · RNF-04
+- Crítica porque muda a pasta que todo comando lê quando a tela não manda nenhuma. Só a pasta que o dono escolhe na tela fica guardada para a próxima abertura.
+
+```gherkin
+Cenário: sem diário, a pasta lida é a worktree em dia com a main
+  Dado nenhuma pasta escolhida pelo dono, nenhuma worktree com diário de onda, a principal num branch que não tem a ponta da main e a worktree "E7.2" na ponta da main
+  Quando o projeto abre
+  Então a pasta lida é a "E7.2"
+
+Cenário: a pasta escolhida sozinha numa abertura anterior não prende o projeto
+  Dado a principal, parada num branch sem a ponta da main, lida numa abertura anterior sem escolha do dono, e a "E7.2" na ponta da main
+  Quando o projeto abre de novo
+  Então a pasta lida é a "E7.2"
+
+Cenário: a pasta que o dono escolheu vale na próxima abertura
+  Dado o dono escolheu a principal na tela numa abertura anterior e nenhuma worktree tem diário
+  Quando o projeto abre de novo
+  Então a pasta lida é a principal
+
+Cenário: entre as em dia, a mais perto da main
+  Dado nenhuma pasta escolhida pelo dono, nenhuma worktree com diário de onda, a "E6.1" com a ponta da main e 4 commits a mais e a "E6.4" com a ponta da main e 1 commit a mais
+  Quando o projeto abre
+  Então a pasta lida é a "E6.4"
+
+Cenário: com diário, continua a de diário mais recente
+  Dado a worktree "onda-31" com diário de 2 minutos atrás e outra worktree na ponta da main sem diário
+  Quando o projeto abre
+  Então a pasta lida é a "onda-31"
+
+Cenário: nenhuma na ponta, a mais perto da main
+  Dado nenhuma pasta escolhida pelo dono, nenhuma worktree com diário, a principal num branch antigo e a "velha" 1 commit atrás da main
+  Quando o projeto abre
+  Então a pasta lida é a "velha"
+
+Cenário: depois de um fetch, continua a mais perto
+  Dado nenhuma pasta escolhida pelo dono, nenhuma worktree com diário, o "origin/main" 1 commit à frente da "E7.2" e a principal num branch antigo
+  Quando o projeto abre
+  Então a pasta lida é a "E7.2"
+
+Cenário: sem main nem master, a principal
+  Dado nenhuma pasta escolhida pelo dono, nenhuma worktree com diário e nem main nem master no git
+  Quando o projeto abre
+  Então a pasta lida é a principal
+```
+
+Fora do escopo: ler os documentos direto da main sem worktree.
+
+### H15.4 · O diagnóstico pelo que reconheceu (C48) · trilha crítica
+
+Como dono, quero que o diagnóstico diga o que reconheceu no projeto e só peça ao Claude o que não existe, para não reescrever documentos que estão noutro formato.
+
+- Origem: O7, O1, F12, F25 · RNF-04
+- Crítica porque a UML e o andamento pedem comandos novos no Rust. Um frame é falta quando um documento dele não existe, e é noutro formato quando o que falta está só em documentos em que o painel não acha nenhuma das seções que procura; com ao menos uma seção reconhecida no documento, a seção que não está lá continua falta. O que o painel ainda não mostra (os cenários em lista e os diagramas da UML, onda 17) aparece reconhecido com esse aviso, nunca como pronto na tela nem na conta dos prontos. O que ainda não foi lido aparece como desconhecido, e o pedido espera a leitura.
+
+```gherkin
+Cenário: o andamento pelo diário aparece reconhecido
+  Dado um projeto com o diário da onda 31 numa worktree
+  Quando o dono abre o diagnóstico
+  Então o item "Andamento" aparece reconhecido, com "pelo diário da onda 31"
+
+Cenário: o andamento pelo git aparece reconhecido
+  Dado um projeto sem diário de onda, com 3 branches em trabalho e 12 PRs na main nos últimos 14 dias
+  Quando o dono abre o diagnóstico
+  Então o item "Andamento" aparece reconhecido, com "pelo git: 3 branches em trabalho, 12 PRs na main"
+
+Cenário: sem diário, sem branch e sem PR, o andamento falta
+  Dado um projeto sem diário, sem branch em trabalho e sem PR na main
+  Quando o dono abre o diagnóstico
+  Então o item "Andamento" aparece como falta e fica fora do pedido ao Claude
+
+Cenário: o documento noutro formato não é falta
+  Dado o docs/produto.md existe e não tem nenhuma das seções que o painel procura nele
+  Quando o dono abre o diagnóstico
+  Então os frames que só leem o docs/produto.md aparecem como noutro formato, e não como falta
+
+Cenário: no documento do método, a seção que não está lá continua falta
+  Dado o docs/produto.md com as seções "Visão" e "Personas", e sem a "Matriz CSD"
+  Quando o dono abre o diagnóstico
+  Então o frame "01 · Matriz CSD" aparece como falta
+
+Cenário: o pedido só pede o que não existe
+  Dado um projeto sem docs/mapa-de-historias.md e com o docs/produto.md noutro formato
+  Quando o dono copia o pedido do diagnóstico
+  Então o pedido manda escrever o mapa de histórias e não manda escrever o docs/produto.md
+
+Cenário: o mapa noutro formato não entra no pedido
+  Dado o docs/mapa-de-historias.md existe, sem nenhuma das seções que o painel procura e sem cenários
+  Quando o dono copia o pedido do diagnóstico
+  Então o item "Cenários das histórias" aparece noutro formato, e o pedido não manda escrever o mapa e cita o docs/mapa-de-historias.md entre os que não se reescrevem
+
+Cenário: os cenários em lista contam
+  Dado o mapa com 4 cenários escritos em lista, cada um começando por uma linha "- **Dado**", e nenhum bloco gherkin
+  Quando o dono abre o diagnóstico
+  Então o item "Cenários das histórias" aparece reconhecido, com "4 cenários em lista" e o aviso de que o painel ainda não os mostra nas histórias
+
+Cenário: a UML aparece reconhecida
+  Dado 30 documentos em Markdown dentro de docs/, em qualquer subpasta, com um diagrama Mermaid ou a ficha de um caso de uso
+  Quando o dono abre o diagnóstico
+  Então o item "UML" aparece reconhecido, com "30 documentos" e o aviso de que o painel ainda não desenha os diagramas
+```
+
+Fora do escopo: ler o quadro de tarefas (onda 16), entender o mapa noutro formato (onda 17), desenhar a UML (C53).
 
 ## Onda 8 · Tudo conectado
 
