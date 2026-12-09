@@ -61,6 +61,15 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | C43 | Orquestrar as sessões | O texto do projeto é dado. O contexto que vai para o agente avisa o trecho de documento que tenta dar ordem a ele, antes de abrir o Claude | O6, F17 | `E` | `$$` | `♥` | verde | 13 |
 | C44 | Acompanhar a entrega | O limite do trabalho em andamento. O Kanban mostra as histórias em construção e em revisão contra o limite (3 e 3) e acende a coluna que passou | O4, F16 | `E` | `$$` | `♥♥` | verde | 14 |
 | C45 | Acompanhar a entrega | O checkpoint gerado. O planejado contra o realizado de cada onda, saído do mapa, do diário e do git, com a evidência de cada item | O4, F16 | `EE` | `$$` | `♥♥` | verde | 14 |
+| C46 | Por baixo | Os leitores por fonte. Cada fonte de estado (o git e os PRs, o diário da onda, um quadro de tarefas, o mapa, a UML) tem um leitor que se reconhece pelo conteúdo, e não pelo nome da pasta, e o painel junta o que eles dizem num modelo só, com a fonte de cada estado (RN-10) | O7, F25 | `EE` | `$$$` | `♥♥` | verde | 15 |
+| C47 | Acompanhar a entrega | O Kanban pelo git e pelos PRs. Sem diário nem quadro, cada worktree ou branch vira um cartão (em andamento com commits à frente da main, em revisão com o PR aberto, feita com o PR na main), e a pasta lida por padrão passa a ser a worktree em dia com a main, e não a principal parada num branch antigo | O7, F24 | `EE` | `$$$` | `♥♥♥` | verde | 15 |
+| C48 | Começar | O diagnóstico pelo que reconheceu. Diz que fontes achou (git, PRs, diário, quadro de tarefas, mapa, UML) e o que cada tela vai mostrar, e só pede ao Claude o que de fato não existe, sem reescrever o que está noutro formato | O7, O1, F12, F25 | `E` | `$$` | `♥♥♥` | verde | 15 |
+| C49 | Acompanhar a entrega | O quadro de construção no Kanban. Um quadro de tarefas em Markdown (ID, tarefa, depende de), com o estado de cada tarefa em arquivos (dono, notas, feita, largada) e um diário de eventos, vira as colunas livre, esperando dependência, em andamento e feita, com o dono, a última nota, a worktree e o PR da tarefa, e o alerta de 3 h sem nota | O7, F24, F25 | `EE` | `$$$` | `♥♥♥` | amarela, o formato só foi visto num projeto, e o quadro fica fora do git, só no checkout principal (D7) | 16 |
+| C50 | Orquestrar as sessões | O que espera o dono. As perguntas que os agentes deixam para o dono e os achados de um agente supervisor aparecem no sino e no cartão da tarefa, separados do que já foi respondido | O7, O3, F24 | `E` | `$$` | `♥♥♥` | amarela, saber o que já foi respondido depende do formato do arquivo de perguntas | 16 |
+| C51 | Por baixo | O formato apontado na tela. Quando o reconhecimento falha, a pessoa diz na tela onde está o quadro, o mapa ou o diário, e a escolha fica guardada no app, nunca no projeto (D8) | O7, F25 | `E` | `$$` | `♥♥` | verde | 16 |
+| C52 | Decidir o que construir | O mapa em qualquer formato do método. Títulos numerados (`## 1. O esqueleto`), o esqueleto como story map, a tabela das ondas com a coluna de estado, a fila, histórias H-01 ou H1.2, cenários em bloco gherkin ou em lista Dado, Quando, Então, e a CSD e as falas num documento de discovery à parte | O7, O2, F24 | `EE` | `$$$` | `♥♥♥` | verde | 17 |
+| C53 | Decidir o que construir | A UML na tela. Os diagramas em Mermaid da pasta da UML desenhados (casos de uso, classes, objetos, sequência), a ficha de cada caso de uso e o quadro de validação, com a versão validada ao lado da atual | O7, O2, F23 | `EE` | `$$$` | `♥♥♥` | amarela, o Mermaid é dependência nova, e o peso dele no app ainda não foi medido | 17 |
+| C54 | Verificar | O portão da documentação. O diagnóstico e o cartão da tarefa avisam quando o código de um assunto começa antes de os casos de uso e as classes dele estarem validados | O7, O6, F23 | `E` | `$$` | `♥♥` | amarela, ligar a tarefa ao caso de uso depende de a tarefa citar o caso ou a história | 17 |
 
 ## As ondas
 
@@ -80,14 +89,17 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | 12 · A revisão à vista | C38, C39, C40 | 5 | 7 | 7 | 1 amarela | proposta de 2026-11-26, a confirmar pelo dono |
 | 13 · A segurança e as cercas | C41, C42, C43 | 5 | 8 | 6 | 2 amarelas | proposta de 2026-11-26, a confirmar pelo dono |
 | 14 · A gestão que mede | C44, C45, C33 | 5 | 6 | 6 | verdes | proposta de 2026-11-26, a confirmar pelo dono |
+| 15 · Qualquer projeto no Kanban | C46, C47, C48 | 5 | 8 | 8 | verdes | proposta de 2026-12-09, a confirmar pelo dono |
+| 16 · O quadro de construção | C49, C50, C51 | 4 | 7 | 8 | 2 amarelas | proposta de 2026-12-09, a confirmar pelo dono |
+| 17 · Os documentos em qualquer formato | C52, C53, C54 | 5 | 8 | 8 | 2 amarelas | proposta de 2026-12-09, a confirmar pelo dono |
 
-**A fila.** Onda 11, depois a 10, por decisão do dono em 2026-11-26 (F19). As ondas 12 a 14 são a proposta do mesmo dia para a gestão do uso da IA (F16, F17, O6) e esperam o dono confirmar a ordem e os valores. O C31 (uma worktree por cartão) é o cartão que leva a C10 adiante, com o Dual-Track lançando o agente, e espera o dono escolher a onda dele. Os cartões C30 e C32 vêm do roteiro e ainda não têm onda, porque o dono não falou deles nestas conversas. O C34 espera o ghostty-web trocar o tema com o terminal aberto, ou o WebAssembly oficial do libghostty. Pegar cartão fora da fila é decisão do dono, escrita aqui com o motivo.
+**A fila.** Onda 11, depois a 10, por decisão do dono em 2026-11-26 (F19). As ondas 12 a 14 são a proposta do mesmo dia para a gestão do uso da IA (F16, F17, O6) e esperam o dono confirmar a ordem e os valores. O C31 (uma worktree por cartão) é o cartão que leva a C10 adiante, com o Dual-Track lançando o agente, e espera o dono escolher a onda dele. Os cartões C30 e C32 vêm do roteiro e ainda não têm onda, porque o dono não falou deles nestas conversas. O C34 espera o ghostty-web trocar o tema com o terminal aberto, ou o WebAssembly oficial do libghostty. As ondas 15 a 17 são a proposta de 2026-12-09 para o painel ler o formato de cada projeto (F23 a F25, O7), depois que o primeiro projeto real construído pelo método apareceu vazio nele (C13 do produto). A proposta é passar a 15 na frente da 11, porque sem ela o Kanban de um projeto assim fica vazio, e escrever os casos de uso dela antes dos cenários. Espera o dono. Pegar cartão fora da fila é decisão do dono, escrita aqui com o motivo.
 
 ## O story map
 
 | | Começar | Decidir o que construir | Orquestrar as sessões | Acompanhar a entrega | Verificar | Por baixo |
 |---|---|---|---|---|---|---|
-| **Tarefas** | abrir a pasta · ver o que falta · aprender a usar · ajustar a tela · ver o rigor | ver as fases · ver a oficina · ver e corrigir os cartões · ir à fonte · validar por voz · ver o que falta à história | ver quem espera · ver os agentes · conversar no terminal · cercar o agente | ver o Kanban · ver os testes · ver o código · medir o fluxo | conferir a trilha · ver a saúde do projeto · ver o que a revisão e a segurança acharam | ler a onda · seguir a worktree |
+| **Tarefas** | abrir a pasta · ver o que falta · aprender a usar · ajustar a tela · ver o rigor · ver o que o painel reconheceu | ver as fases · ver a oficina · ver e corrigir os cartões · ir à fonte · validar por voz · ver o que falta à história · ver a UML | ver quem espera · ver os agentes · conversar no terminal · cercar o agente · ver o que espera o dono | ver o Kanban · ver os testes · ver o código · medir o fluxo · ver o andamento de qualquer projeto | conferir a trilha · ver a saúde do projeto · ver o que a revisão e a segurança acharam · conferir o portão da documentação | ler a onda · seguir a worktree · ler cada fonte |
 | **Onda 1** | | | C02 terminal | C03 Kanban da onda | | C01 onda lida |
 | **Onda 2** | | C06 ligação | | C04 testes · C05 código | | |
 | **Onda 3** | | C07 duas visões · C08 quadro · C09 Diamante | | | | |
@@ -102,6 +114,9 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | **Onda 12** | | | | | C38 raio-x · C39 achados da revisão · C40 desvio do plano | |
 | **Onda 13** | | | C42 cercas valendo · C43 texto é dado | | C41 segurança por história | |
 | **Onda 14** | | | | C44 limite do andamento · C45 checkpoint · C33 rastreabilidade | | |
+| **Onda 15** | C48 diagnóstico pelo que reconheceu | | | C47 Kanban pelo git e pelos PRs | | C46 leitores por fonte |
+| **Onda 16** | | | C50 o que espera o dono | C49 quadro de construção | | C51 formato apontado |
+| **Onda 17** | | C52 mapa em qualquer formato · C53 UML na tela | | | C54 portão da documentação | |
 
 ## Onda 8 · Tudo conectado
 
