@@ -14,14 +14,14 @@ function tarefa(id: string, parcial: Partial<TarefaDoQuadro> = {}): TarefaDoQuad
 
 const quadro = (tarefas: TarefaDoQuadro[]): QuadroDeConstrucao => ({ raiz: "/p/projeto", arquivo: "construcao/QUADRO.md", tarefas });
 
-const FEITA = tarefa("E1.1", { titulo: "Ler os preços", pasta: true, quem: "agente A", fim: "2026-12-08 15:51", resumo: "feature/e1-1-precos, PR #12: os preços lidos" });
+const FEITA = tarefa("E1.1", { titulo: "Ler o cadastro", pasta: true, quem: "agente A", fim: "2026-12-08 15:51", resumo: "feature/e1-1-cadastro, PR #12: o cadastro lido" });
 const PEGA = tarefa("E1.2", { depende: ["E1.1"], pasta: true, quem: "agente A", inicio: "2026-12-09 08:00", ultima_nota: "2026-12-09 12:29 PR #48 aberto, revisão rodando", notas: 2 });
 
 function branch(parcial: Partial<BranchEmTrabalho>): BranchEmTrabalho {
-  return { worktree_path: "/p/projeto-wt/E1.2", branch: "feature/e1-2-lista-dos-postos", codigo: "E1.2", titulo: "lista dos postos", commits_fora_da_base: 3, arquivos_sem_commit: 0, enviado: false, na_base: false, ...parcial };
+  return { worktree_path: "/p/projeto-wt/E1.2", branch: "feature/e1-2-lista-de-pedidos", codigo: "E1.2", titulo: "lista de pedidos", commits_fora_da_base: 3, arquivos_sem_commit: 0, enviado: false, na_base: false, ...parcial };
 }
 
-const pr = (numero: number, codigo: string): PrNaBase => ({ commit: `c${numero}`, numero, codigo, titulo: "os preços", segundos_atras: 60 });
+const pr = (numero: number, codigo: string): PrNaBase => ({ commit: `c${numero}`, numero, codigo, titulo: "o cadastro", segundos_atras: 60 });
 const andamento = (branches: BranchEmTrabalho[], prs: PrNaBase[] = []): AndamentoDoGit => ({ base: "origin/main", branches, prs });
 
 const AGORA = new Date(2026, 11, 9, 12, 31);
@@ -33,7 +33,7 @@ describe("H16.1 · o quadro de construção no Kanban", () => {
   it("a tarefa feita fica em feita", () => {
     const [c] = cartoes(quadro([FEITA]));
     expect(resumo(c)).toEqual(["E1.1", "DONE", "quadro", "concluída em 08/12 15:51 · PR #12", "", ""]);
-    expect(c.title).toBe("Ler os preços");
+    expect(c.title).toBe("Ler o cadastro");
   });
 
   it("a tarefa pega fica em construção, com quem pegou e a última nota", () => {
@@ -69,7 +69,7 @@ describe("H16.1 · o quadro de construção no Kanban", () => {
   it("o branch da tarefa entra no cartão dela, sem cartão repetido", () => {
     const cs = cartoes(quadro([FEITA, PEGA]), andamento([branch({ enviado: true })]));
     expect(doCodigo(cs, "E1.2").map((c) => [c.column, c.fonte, c.worktreePath, c.branchName, c.activeAgent])).toEqual([
-      ["QA_REVIEW", "quadro", "/p/projeto-wt/E1.2", "feature/e1-2-lista-dos-postos", "agente A · enviado ao remoto"],
+      ["QA_REVIEW", "quadro", "/p/projeto-wt/E1.2", "feature/e1-2-lista-de-pedidos", "agente A · enviado ao remoto"],
     ]);
   });
 
@@ -80,9 +80,9 @@ describe("H16.1 · o quadro de construção no Kanban", () => {
   });
 
   it("a tarefa feita com trabalho no git pede para conferir", () => {
-    const cs = cartoes(quadro([FEITA]), andamento([branch({ codigo: "E1.1", branch: "feature/e1-1-precos", worktree_path: "/p/projeto-wt/E1.1" })]));
+    const cs = cartoes(quadro([FEITA]), andamento([branch({ codigo: "E1.1", branch: "feature/e1-1-cadastro", worktree_path: "/p/projeto-wt/E1.1" })]));
     expect(doCodigo(cs, "E1.1").map((c) => [c.column, c.worktreePath, c.avisoDaFonte])).toEqual([
-      ["DONE", "/p/projeto-wt/E1.1", "o git ainda vê trabalho em feature/e1-1-precos, conferir na mão"],
+      ["DONE", "/p/projeto-wt/E1.1", "o git ainda vê trabalho em feature/e1-1-cadastro, conferir na mão"],
     ]);
   });
 
@@ -97,6 +97,38 @@ describe("H16.1 · o quadro de construção no Kanban", () => {
       ["BACKLOG", "quadro"],
       ["CODING_GREEN", "git"],
     ]);
+  });
+
+  it("regressão: com notas, mas nenhuma com data, as 3 h não contam de quando a tarefa foi pega", () => {
+    const semData = tarefa("E1.2", { pasta: true, quem: "agente A", inicio: "2026-12-09 08:00", ultima_nota: "continua sem data", notas: 1 });
+    expect(resumo(cartoes(quadro([semData]))[0]).slice(3)).toEqual(["agente A", "continua sem data", ""]);
+  });
+
+  it("regressão: a hora com o fuso (Z ou -03:00) é lida no fuso dela", () => {
+    const utc = new Date(Date.UTC(2026, 11, 9, 9, 0));
+    const comFuso = tarefa("E1.2", { pasta: true, quem: "agente A", ultima_nota: "2026-12-09T09:00:00Z ok", notas: 1 });
+    const local = (d: Date) => `${String(d.getDate()).padStart(2, "0")}/12 ${String(d.getHours()).padStart(2, "0")}:00`;
+    const [c] = cartoes(quadro([comFuso]), null, new Date(utc.getTime() + 2 * 3_600_000));
+    expect([c.nota, c.avisoDaFonte]).toEqual([`${local(utc)} · ok`, undefined]);
+    const [d] = cartoes(quadro([{ ...comFuso, ultima_nota: "2026-12-09 06:00-03:00 ok" }]), null, new Date(utc.getTime() + 4 * 3_600_000));
+    expect(d.avisoDaFonte).toBe("4 h sem nota");
+  });
+
+  it("regressão: o segundo branch da tarefa e o PR de outro número ficam à parte, sem sumir", () => {
+    const outro = branch({ worktree_path: "/p/projeto-wt/E1.2-b", branch: "fix/e1-2-b", enviado: true });
+    const cs = cartoes(quadro([FEITA, PEGA]), andamento([branch({}), outro], [pr(20, "E1.1")]));
+    expect(doCodigo(cs, "E1.2").map((c) => [c.fonte, c.worktreePath])).toEqual([
+      ["quadro", "/p/projeto-wt/E1.2"],
+      ["git", "/p/projeto-wt/E1.2-b"],
+    ]);
+    expect(doCodigo(cs, "E1.1").map((c) => [c.fonte, c.activeAgent])).toEqual([
+      ["quadro", "concluída em 08/12 15:51 · PR #12"],
+      ["git", "#20 · na main"],
+    ]);
+  });
+
+  it("o cartão do quadro diz de que arquivo veio", () => {
+    expect(cartoes(quadro([FEITA]))[0].origem).toBe("construcao/QUADRO.md");
   });
 
   it("sem quadro, o Kanban fica como era", () => {

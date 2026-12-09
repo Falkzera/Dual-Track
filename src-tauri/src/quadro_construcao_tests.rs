@@ -21,11 +21,11 @@ fn escreve(raiz: &Path, caminho: &str, texto: &str) {
 }
 
 const QUADRO: &str = "# Quadro\n\nTexto antes da tabela.\n\n| ID | Tarefa | Depende de | Tipo | Ler antes |\n|---|---|---|---|---|\n\
-| E1.1 | Ler os preços | nada | código | UC13 |\n\
+| E1.1 | Ler o cadastro | nada | código | UC13 |\n\
 | E1.2 | A lista | E1.1 | código | UC01 |\n\
-| E1.3 | Escolher o lugar | `E1.1` | código | |\n\
+| E1.3 | Escolher o plano | `E1.1` | código | |\n\
 | E1.4 | O detalhe | E1.1, E1.2 | código | |\n\
-| E2.1 | Os produtos | E1.1 e E1.2 | código | |\n\
+| E2.1 | Os pedidos | E1.1 e E1.2 | código | |\n\
 | REV | Revisão final | o PR #8 | revisão | |\n\nTexto depois.\n";
 
 fn tarefa<'a>(q: &'a QuadroDeConstrucao, id: &str) -> &'a TarefaDoQuadro {
@@ -38,7 +38,7 @@ fn o_quadro_traz_cada_tarefa_com_os_arquivos_dela() {
     let raiz = pasta("tarefas");
     escreve(&raiz, "construcao/QUADRO.md", QUADRO);
     escreve(&raiz, "construcao/tarefas/E1.1/dono.txt", "quem: agente A\ninicio: 2026-12-08 12:33\n");
-    escreve(&raiz, "construcao/tarefas/E1.1/feito.txt", "fim: 2026-12-08 15:51\nfeature/e1-1-precos, PR #12: os preços lidos\n");
+    escreve(&raiz, "construcao/tarefas/E1.1/feito.txt", "fim: 2026-12-08 15:51\nfeature/e1-1-cadastro, PR #12: o cadastro lido\n");
     escreve(&raiz, "construcao/tarefas/E1.2/dono.txt", "quem: agente B\ninicio: 2026-12-09 08:00\n");
     escreve(&raiz, "construcao/tarefas/E1.2/notas.txt", "2026-12-09 09:00 começou pela API\n2026-12-09 12:29 PR #48 aberto, revisão rodando\n\n");
     escreve(&raiz, "construcao/tarefas/.largadas/E2.1-20261208-231142/dono.txt", "quem: agente C\n");
@@ -50,10 +50,10 @@ fn o_quadro_traz_cada_tarefa_com_os_arquivos_dela() {
     assert_eq!(q.tarefas.iter().map(|t| t.id.as_str()).collect::<Vec<_>>(), ["E1.1", "E1.2", "E1.3", "E1.4", "E2.1", "REV"]);
 
     let feita = tarefa(&q, "E1.1");
-    assert_eq!((feita.titulo.as_str(), feita.tipo.as_str(), feita.pasta), ("Ler os preços", "código", true));
+    assert_eq!((feita.titulo.as_str(), feita.tipo.as_str(), feita.pasta), ("Ler o cadastro", "código", true));
     assert!(feita.depende.is_empty());
     assert_eq!((feita.quem.as_str(), feita.inicio.as_str()), ("agente A", "2026-12-08 12:33"));
-    assert_eq!((feita.fim.as_str(), feita.resumo.as_str()), ("2026-12-08 15:51", "feature/e1-1-precos, PR #12: os preços lidos"));
+    assert_eq!((feita.fim.as_str(), feita.resumo.as_str()), ("2026-12-08 15:51", "feature/e1-1-cadastro, PR #12: o cadastro lido"));
 
     let pega = tarefa(&q, "E1.2");
     assert_eq!((pega.quem.as_str(), pega.notas, pega.ultima_nota.as_str()), ("agente B", 2, "2026-12-09 12:29 PR #48 aberto, revisão rodando"));
@@ -139,4 +139,82 @@ fn o_quadro_da_pasta_principal_vale_para_outra_worktree() {
     let lidas = raizes(&outra);
     assert_eq!(lidas.first().map(|p| p.canonicalize().unwrap()), Some(principal.canonicalize().unwrap()));
     assert_eq!(ler(&lidas).map(|q| q.tarefas.len()), Some(6));
+}
+
+/// Regressão (revisão da H16.1): o `feito.txt` que não é UTF-8 ou passa do limite fazia a tarefa
+/// feita parecer em andamento, com as 3 h sem nota; e a última linha sem data das notas fazia
+/// contar as 3 h desde que a tarefa foi pega.
+#[test]
+fn a_feita_ilegivel_continua_feita_e_a_nota_e_a_ultima_com_data() {
+    let raiz = pasta("ilegivel");
+    escreve(&raiz, "construcao/QUADRO.md", QUADRO);
+    fs::create_dir_all(raiz.join("construcao/tarefas/E1.1")).unwrap();
+    fs::write(raiz.join("construcao/tarefas/E1.1/feito.txt"), b"fim: 2026-12-09 10:00\nconclu\xedda, PR #5\n").unwrap();
+    escreve(&raiz, "construcao/tarefas/E1.2/feito.txt", &"x".repeat(1_100_000));
+    escreve(&raiz, "construcao/tarefas/E1.3/notas.txt", "2026-12-09 12:00 PR aberto\ncontinua sem data\n");
+    let longas = format!("{}2026-12-09 11:00 a última com data\n", "2026-12-08 09:00 nota antiga\n".repeat(60_000));
+    escreve(&raiz, "construcao/tarefas/E1.4/notas.txt", &longas);
+
+    let q = ler(std::slice::from_ref(&raiz)).expect("o quadro");
+    assert_eq!((tarefa(&q, "E1.1").fim.as_str(), tarefa(&q, "E1.1").resumo.as_str()), ("2026-12-09 10:00", "conclu\u{fffd}da, PR #5"));
+    assert_eq!(tarefa(&q, "E1.2").fim, "sem data", "o feito.txt grande demais ainda diz que a tarefa terminou");
+    assert_eq!((tarefa(&q, "E1.3").ultima_nota.as_str(), tarefa(&q, "E1.3").notas), ("2026-12-09 12:00 PR aberto", 2));
+    assert_eq!(tarefa(&q, "E1.4").ultima_nota, "2026-12-09 11:00 a última com data", "as notas longas são lidas pelo fim");
+}
+
+/// Regressão (revisão da H16.1): o primeiro Markdown com a tabela virava o quadro, mesmo sendo o
+/// exemplo de um guia ao lado; o ID repetido em duas tabelas dava dois cartões; o ID com hífen
+/// contava como suas as largadas de outro; o ID começando com ponto era lido como pasta.
+#[test]
+fn o_quadro_e_o_que_tem_as_tarefas_pegas_e_cada_id_conta_uma_vez() {
+    let raiz = pasta("escolha");
+    escreve(&raiz, "construcao/COMO-USAR.md", "| ID | Tarefa | Depende de |\n|---|---|---|\n| E0.1 | exemplo | nada |\n");
+    escreve(&raiz, "construcao/QUADRO.md", &format!("{QUADRO}\n| ID | Tarefa | Depende de |\n|---|---|---|\n| E1.1 | de novo | nada |\n| API | A interface | nada |\n| .largadas | x | nada |\n"));
+    escreve(&raiz, "construcao/tarefas/E1.1/dono.txt", "quem: agente A\n");
+    escreve(&raiz, "construcao/tarefas/.largadas/API-2-20261208-231142/dono.txt", "quem: agente C\n");
+    escreve(&raiz, "construcao/tarefas/.largadas/API-20261208-231142/dono.txt", "quem: agente C\n");
+
+    let q = ler(std::slice::from_ref(&raiz)).expect("o quadro");
+    assert_eq!(q.arquivo, "construcao/QUADRO.md");
+    assert_eq!(q.tarefas.iter().map(|t| t.id.as_str()).collect::<Vec<_>>(), ["E1.1", "E1.2", "E1.3", "E1.4", "E2.1", "REV", "API"]);
+    assert_eq!((tarefa(&q, "E1.1").titulo.as_str(), tarefa(&q, "API").largadas), ("Ler o cadastro", 1));
+}
+
+/// Regressão (revisão da H16.1): o traço, "nenhum", a barra e o "E" maiúsculo nas dependências,
+/// a barra escapada no título, e os cabeçalhos "Tarefas", "Dependências" e "__ID__".
+#[test]
+fn as_variacoes_da_tabela() {
+    let raiz = pasta("variacoes");
+    escreve(&raiz, "construcao/QUADRO.md", "| __ID__ | Tarefas | Dependências |\n|---|---|---|\n\
+| A1 | Um título com \\| barra | — |\n| A2 | Outra | nenhum |\n| A3 | Mais uma | A1 / A2 |\n| A4 | E outra | A1 E A2 |\n");
+    fs::create_dir_all(raiz.join("construcao/tarefas")).unwrap();
+    let q = ler(std::slice::from_ref(&raiz)).expect("o quadro");
+    assert_eq!(tarefa(&q, "A1").titulo, "Um título com | barra");
+    assert!(tarefa(&q, "A1").depende.is_empty() && tarefa(&q, "A2").depende.is_empty());
+    assert_eq!((tarefa(&q, "A3").depende.clone(), tarefa(&q, "A4").depende.clone()), (vec!["A1".to_string(), "A2".to_string()], vec!["A1".to_string(), "A2".to_string()]));
+}
+
+/// O link simbólico que sai do projeto não é seguido: o quadro, a pasta de tarefas e as largadas.
+#[cfg(unix)]
+#[test]
+fn o_link_simbolico_para_fora_nao_e_seguido() {
+    use std::os::unix::fs::symlink;
+    let base = pasta("links");
+    let raiz = base.join("projeto");
+    escreve(&base, "fora/QUADRO.md", QUADRO);
+    escreve(&base, "fora/.largadas/E1.1-20261208-231142/dono.txt", "quem: x\n");
+    fs::create_dir_all(raiz.join("construcao/tarefas")).unwrap();
+    symlink(base.join("fora/QUADRO.md"), raiz.join("construcao/QUADRO.md")).unwrap();
+    assert_eq!(ler(std::slice::from_ref(&raiz)), None, "o quadro de fora não é lido");
+
+    fs::remove_file(raiz.join("construcao/QUADRO.md")).unwrap();
+    escreve(&raiz, "construcao/QUADRO.md", QUADRO);
+    symlink(base.join("fora/.largadas"), raiz.join("construcao/tarefas/.largadas")).unwrap();
+    let q = ler(std::slice::from_ref(&raiz)).expect("o quadro");
+    assert_eq!(tarefa(&q, "E1.1").largadas, 0, "as largadas de fora não contam");
+
+    let outro = base.join("outro");
+    escreve(&outro, "construcao/QUADRO.md", QUADRO);
+    symlink(base.join("fora"), outro.join("construcao/tarefas")).unwrap();
+    assert_eq!(ler(&[outro]), None, "a pasta de tarefas que é link não vale");
 }

@@ -346,11 +346,11 @@ O projeto real construído pelo método coordena várias sessões ao mesmo tempo
 Como dono, quero ver no Kanban cada tarefa do quadro de construção do projeto, livre, esperando dependência, em andamento ou feita, com quem pegou, a última nota, a worktree e o PR, para acompanhar várias sessões ao mesmo tempo sem abrir o terminal.
 
 - Origem: O7, F24, F25 · RNF-01, RNF-02, RNF-03, RNF-04, RNF-10
-- Crítica porque pede uma leitura nova no Rust, fora do git: o quadro fica na pasta principal do repositório, ignorado pelo git. O quadro é o Markdown, na raiz ou numa pasta de primeiro nível, com uma tabela cujo cabeçalho tem "ID", "Tarefa" e "Depende de", ao lado de uma pasta `tarefas/`. O estado de cada tarefa sai da pasta dela (RN-19, UC26). Livre e esperando ficam na Fila, em andamento fica em Construção, ou em Revisão e conserto quando o git vê o branch da tarefa enviado ao remoto sem alteração nova, e feita fica em Feita. O branch e o PR com o código da tarefa entram no cartão dela.
+- Crítica porque pede uma leitura nova no Rust, fora do git: o quadro fica na pasta principal do repositório, ignorado pelo git. O quadro é o Markdown, na raiz ou numa pasta de primeiro nível, com uma tabela cujo cabeçalho tem "ID", "Tarefa" e "Depende de", ao lado de uma pasta `tarefas/`. O estado de cada tarefa sai da pasta dela (RN-19, UC26). Livre e esperando ficam na Fila, em andamento fica em Construção, ou em Revisão e conserto quando o git vê o branch da tarefa enviado ao remoto sem alteração nova, e feita fica em Feita. O branch e o PR com o código de uma tarefa em andamento ou feita entram no cartão dela; o da tarefa livre ou esperando, o segundo branch e o PR de outro número ficam à parte, com a fonte "git". O selo "quadro" do cartão diz de que arquivo veio.
 
 ```gherkin
 Cenário: a tarefa feita fica em feita
-  Dado um quadro com a tarefa "E1.1" e a pasta "tarefas/E1.1" com "feito.txt" de "fim: 2026-12-08 15:51" e a linha "feature/e1-1-precos, PR #12: os preços lidos"
+  Dado um quadro com a tarefa "E1.1" e a pasta "tarefas/E1.1" com "feito.txt" de "fim: 2026-12-08 15:51" e a linha "feature/e1-1-cadastro, PR #12: o cadastro lido"
   Quando o dono abre o Kanban do projeto
   Então o cartão "E1.1" fica na coluna Feita, com a fonte "quadro", "PR #12" e "concluída em 08/12 15:51"
 
@@ -375,19 +375,19 @@ Cenário: 3 horas sem nota
   Então o cartão "E1.2" avisa "3 h sem nota"
 
 Cenário: o branch da tarefa entra no cartão dela, sem cartão repetido
-  Dado a tarefa "E1.2" em andamento e uma worktree no branch "feature/e1-2-lista-dos-postos", enviado ao remoto sem alteração nova
+  Dado a tarefa "E1.2" em andamento e uma worktree no branch "feature/e1-2-lista-de-pedidos", enviado ao remoto sem alteração nova
   Quando o dono abre o Kanban do projeto
   Então aparece um cartão "E1.2" só, na coluna Revisão e conserto, com a pasta da worktree e a fonte "quadro"
 
 Cenário: o PR da tarefa feita não aparece de novo
-  Dado a tarefa "E1.1" feita e na main o commit "feat: os preços (E1.1) (#12)"
+  Dado a tarefa "E1.1" feita e na main o commit "feat: o cadastro (E1.1) (#12)"
   Quando o dono abre o Kanban do projeto
   Então a coluna Feita tem um cartão "E1.1" só
 
 Cenário: a tarefa feita com trabalho no git pede para conferir
-  Dado a tarefa "E1.1" feita e uma worktree no branch "feature/e1-1-precos" com commits que a main não tem
+  Dado a tarefa "E1.1" feita e uma worktree no branch "feature/e1-1-cadastro" com commits que a main não tem
   Quando o dono abre o Kanban do projeto
-  Então o cartão "E1.1" fica em Feita, com o aviso "o git ainda vê trabalho em feature/e1-1-precos, conferir na mão"
+  Então o cartão "E1.1" fica em Feita, com o aviso "o git ainda vê trabalho em feature/e1-1-cadastro, conferir na mão"
 
 Cenário: a tarefa largada volta a ser livre
   Dado a tarefa "E2.1" sem pasta em "tarefas/" e com a pasta "tarefas/.largadas/E2.1-20261208-231142"
@@ -403,6 +403,31 @@ Cenário: o ID que sai da pasta não é lido
   Dado uma linha do quadro com o ID "../segredo"
   Quando o dono abre o Kanban do projeto
   Então a linha não vira cartão, e nenhum arquivo fora de "tarefas/" é lido
+
+Cenário: o branch de uma tarefa livre aparece à parte
+  Dado a tarefa "E1.3" livre no quadro e uma worktree no branch "feature/e1-3-plano" com commits
+  Quando o dono abre o Kanban do projeto
+  Então aparecem dois cartões "E1.3": o do quadro, na Fila, e o do git, em Construção, sem o painel escolher um
+
+Cenário: o PR já na base de uma tarefa em andamento avisa
+  Dado a tarefa "E1.2" em andamento no quadro e na main o commit "feat: a lista (E1.2) (#48)"
+  Quando o dono abre o Kanban do projeto
+  Então o cartão "E1.2" fica em Construção, com o aviso "o PR #48 já entrou na main, e o quadro ainda dá a tarefa em andamento"
+
+Cenário: a feita continua feita mesmo quando o fim não se deixa ler
+  Dado a pasta "tarefas/E1.1" com um "feito.txt" que não é UTF-8 ou passa de 1 MB
+  Quando o dono abre o Kanban do projeto
+  Então o cartão "E1.1" fica em Feita, e não em Construção
+
+Cenário: as notas sem data não contam as 3 h
+  Dado a tarefa "E1.2" pega às 08:00 e o "notas.txt" só com linhas sem data
+  Quando o dono abre o Kanban do projeto às 12:00
+  Então o cartão "E1.2" não avisa "h sem nota"
+
+Cenário: o guia ao lado do quadro não vira o quadro
+  Dado ao lado de "construcao/QUADRO.md" o "construcao/COMO-USAR.md" com uma tabela de exemplo "ID", "Tarefa" e "Depende de"
+  Quando o dono abre o Kanban do projeto
+  Então as tarefas vêm do quadro, que tem as tarefas pegas em "tarefas/", e o selo "quadro" diz "construcao/QUADRO.md"
 
 Cenário: sem quadro, o Kanban fica como era
   Dado um projeto sem nenhum Markdown com a tabela "ID", "Tarefa" e "Depende de"

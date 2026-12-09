@@ -7,11 +7,24 @@
 
 use crate::{git, worktree};
 use serde::Serialize;
+use std::collections::HashMap;
 use std::fs;
+use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
 
 /// O arquivo maior do que isto não é lido: o quadro e as notas são texto curto.
 const TAMANHO_MAXIMO: u64 = 1_000_000;
+/// Das notas, só o fim: a última nota é o que o cartão mostra.
+const FIM_DAS_NOTAS: u64 = 64 * 1024;
+/// A lista das worktrees muda pouco; o quadro é relido a cada poucos segundos.
+const VALIDADE_DAS_RAIZES: Duration = Duration::from_secs(15);
+
+/// A pasta principal de cada pasta lida, com a hora em que o git foi chamado.
+type Principais = Mutex<HashMap<PathBuf, (Instant, Option<PathBuf>)>>;
+/// O melhor candidato a quadro: a nota, o Markdown, a pasta de tarefas e as linhas.
+type Candidato = ((usize, usize), PathBuf, PathBuf, Vec<TarefaDoQuadro>);
 /// As pastas de primeiro nível onde o quadro não é procurado, além das escondidas.
 const IGNORADAS: &[&str] = &["node_modules", "target", "dist", "build", "vendor"];
 
@@ -26,8 +39,9 @@ pub struct TarefaDoQuadro {
     pub pasta: bool,
     pub quem: String,
     pub inicio: String,
-    /// A última linha de `notas.txt`, com a data e a hora no começo.
+    /// A última linha de `notas.txt` que começa com a data e a hora; sem nenhuma, a última linha.
     pub ultima_nota: String,
+    /// As notas do fim do arquivo (os últimos 64 KB).
     pub notas: u32,
     /// A linha `fim:` de `feito.txt`; vazia quando a tarefa não terminou.
     pub fim: String,
@@ -44,32 +58,49 @@ pub struct QuadroDeConstrucao {
     pub tarefas: Vec<TarefaDoQuadro>,
 }
 
-/// O ID vira nome de pasta: só letra, número, ponto, hífen e sublinhado, e nunca "." ou "..".
+/// O ID vira nome de pasta: só letra, número, ponto, hífen e sublinhado, sem começar por ponto.
 fn id_seguro(id: &str) -> bool {
-    !id.is_empty() && id != "." && id != ".." && id.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'))
+    !id.is_empty() && !id.starts_with('.') && id.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'))
 }
 
 fn limpa(celula: &str) -> String {
-    celula.trim().trim_matches(|c| c == '*' || c == '`').trim().to_string()
+    celula.trim().trim_matches(|c| matches!(c, '*' | '`' | '_')).trim().to_string()
 }
 
+/// As células da linha, separadas pela barra que não está escapada (`\|` fica no texto).
 fn celulas(linha: &str) -> Vec<String> {
-    linha.trim().trim_start_matches('|').trim_end_matches('|').split('|').map(limpa).collect()
+    let miolo = linha.trim().trim_start_matches('|');
+    let miolo = if miolo.ends_with('|') && !miolo.ends_with("\\|") { &miolo[..miolo.len() - 1] } else { miolo };
+    let mut saida = vec![String::new()];
+    let mut letras = miolo.chars().peekable();
+    while let Some(c) = letras.next() {
+        let atual = saida.last_mut().expect("começa com uma célula");
+        match c {
+            '\\' if letras.peek() == Some(&'|') => atual.push(letras.next().unwrap_or('|')),
+            '|' => saida.push(String::new()),
+            _ => atual.push(c),
+        }
+    }
+    saida.iter().map(|c| limpa(c)).collect()
 }
 
+/// As dependências, separadas por vírgula, ponto e vírgula, barra ou "e". "Nada", "nenhum" e o
+/// traço dizem que não há; o texto que não é ID fica como veio.
 fn dependencias(celula: &str) -> Vec<String> {
     celula
         .replace(" e ", ",")
-        .split([',', ';'])
+        .replace(" E ", ",")
+        .split([',', ';', '/'])
         .map(limpa)
-        .filter(|d| !d.is_empty() && !matches!(d.to_lowercase().as_str(), "nada" | "nenhuma" | "-"))
+        .filter(|d| !d.is_empty() && !matches!(d.to_lowercase().as_str(), "nada" | "nenhuma" | "nenhum" | "-" | "—" | "–"))
         .collect()
 }
 
-/// As colunas do cabeçalho "ID", "Tarefa", "Depende de" e, se houver, "Tipo".
+/// As colunas do cabeçalho "ID", "Tarefa" (ou "Tarefas"), "Depende de" (ou "Dependências") e,
+/// se houver, "Tipo".
 fn cabecalho(c: &[String]) -> Option<(usize, usize, usize, Option<usize>)> {
     let achar = |f: &dyn Fn(&str) -> bool| c.iter().position(|x| f(&x.to_lowercase()));
-    Some((achar(&|x| x == "id")?, achar(&|x| x == "tarefa")?, achar(&|x| x.starts_with("depende"))?, achar(&|x| x == "tipo")))
+    Some((achar(&|x| x == "id")?, achar(&|x| x.starts_with("tarefa"))?, achar(&|x| x.starts_with("depend"))?, achar(&|x| x == "tipo")))
 }
 
 /// As linhas das tabelas cujo cabeçalho tem "ID", "Tarefa" e "Depende de".
@@ -89,7 +120,8 @@ fn linhas_do_quadro(texto: &str) -> Vec<TarefaDoQuadro> {
         let Some((i, t, d, tipo)) = colunas else { continue };
         let celula = |n: usize| c.get(n).cloned().unwrap_or_default();
         let id = celula(i);
-        if !id_seguro(&id) || id.chars().all(|ch| ch == '-') {
+        // O ID repetido, noutra tabela do mesmo arquivo, fica com a primeira linha.
+        if !id_seguro(&id) || id.chars().all(|ch| ch == '-') || tarefas.iter().any(|t: &TarefaDoQuadro| t.id == id) {
             continue;
         }
         tarefas.push(TarefaDoQuadro {
@@ -103,14 +135,43 @@ fn linhas_do_quadro(texto: &str) -> Vec<TarefaDoQuadro> {
     tarefas
 }
 
-/// O texto de um arquivo dentro de `dentro`, depois de resolvido todo link simbólico.
-fn texto_dentro(dentro: &Path, caminho: &Path) -> Option<String> {
+/// O arquivo comum dentro de `dentro`, depois de resolvido todo link simbólico, e o tamanho dele.
+fn arquivo_dentro(dentro: &Path, caminho: &Path) -> Option<(PathBuf, u64)> {
     let real = caminho.canonicalize().ok()?;
     let meta = fs::metadata(&real).ok()?;
-    if !real.starts_with(dentro) || !meta.is_file() || meta.len() > TAMANHO_MAXIMO {
-        return None;
-    }
-    fs::read_to_string(real).ok()
+    (real.starts_with(dentro) && meta.is_file()).then_some((real, meta.len()))
+}
+
+/// O texto de um arquivo dentro de `dentro`, até o limite. O byte que não é UTF-8 vira "\u{fffd}".
+fn texto_dentro(dentro: &Path, caminho: &Path) -> Option<String> {
+    let (real, tamanho) = arquivo_dentro(dentro, caminho).filter(|(_, n)| *n <= TAMANHO_MAXIMO)?;
+    let mut bytes = Vec::with_capacity(tamanho as usize);
+    fs::File::open(real).ok()?.take(TAMANHO_MAXIMO).read_to_end(&mut bytes).ok()?;
+    Some(String::from_utf8_lossy(&bytes).into_owned())
+}
+
+/// Os últimos `quanto` bytes do arquivo, a partir da primeira linha inteira.
+fn fim_dentro(dentro: &Path, caminho: &Path, quanto: u64) -> Option<String> {
+    let (real, tamanho) = arquivo_dentro(dentro, caminho)?;
+    let mut arquivo = fs::File::open(real).ok()?;
+    arquivo.seek(SeekFrom::Start(tamanho.saturating_sub(quanto))).ok()?;
+    let mut bytes = Vec::new();
+    arquivo.take(quanto).read_to_end(&mut bytes).ok()?;
+    let texto = String::from_utf8_lossy(&bytes).into_owned();
+    Some(if tamanho > quanto { texto.split_once('\n').map(|(_, r)| r.to_string()).unwrap_or_default() } else { texto })
+}
+
+fn comeca_com_data(linha: &str) -> bool {
+    let b = linha.as_bytes();
+    let digitos = |r: std::ops::Range<usize>| b[r].iter().all(u8::is_ascii_digit);
+    b.len() >= 10 && b[4] == b'-' && b[7] == b'-' && digitos(0..4) && digitos(5..7) && digitos(8..10)
+}
+
+/// A pasta largada de uma tarefa: `<ID>-AAAAMMDD-HHMMSS`, como o comando de largar a nomeia.
+fn largada_de(nome: &str, id: &str) -> bool {
+    let Some(resto) = nome.strip_prefix(id).and_then(|r| r.strip_prefix('-')) else { return false };
+    let b = resto.as_bytes();
+    b.len() == 15 && b[8] == b'-' && b[..8].iter().chain(&b[9..]).all(u8::is_ascii_digit)
 }
 
 fn campo(texto: &str, nome: &str) -> String {
@@ -119,22 +180,25 @@ fn campo(texto: &str, nome: &str) -> String {
 
 /// O que a pasta `tarefas/<ID>/` diz da tarefa, e as vezes que ela foi largada.
 fn ler_a_pasta(tarefas: &Path, largadas: &[String], t: &mut TarefaDoQuadro) {
-    let prefixo = format!("{}-", t.id);
-    t.largadas = largadas.iter().filter(|n| n.strip_prefix(&prefixo).is_some_and(|r| r.starts_with(|c: char| c.is_ascii_digit()))).count() as u32;
+    t.largadas = largadas.iter().filter(|n| largada_de(n, &t.id)).count() as u32;
     let Some(pasta) = tarefas.join(&t.id).canonicalize().ok().filter(|p| p.starts_with(tarefas) && p.is_dir()) else { return };
     t.pasta = true;
     if let Some(dono) = texto_dentro(tarefas, &pasta.join("dono.txt")) {
         t.quem = campo(&dono, "quem:");
         t.inicio = campo(&dono, "inicio:");
     }
-    if let Some(notas) = texto_dentro(tarefas, &pasta.join("notas.txt")) {
+    if let Some(notas) = fim_dentro(tarefas, &pasta.join("notas.txt"), FIM_DAS_NOTAS) {
         let linhas: Vec<&str> = notas.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
         t.notas = linhas.len() as u32;
-        t.ultima_nota = linhas.last().map(|l| l.to_string()).unwrap_or_default();
+        let ultima = linhas.iter().rev().find(|l| comeca_com_data(l)).or(linhas.last());
+        t.ultima_nota = ultima.map(|l| l.to_string()).unwrap_or_default();
     }
-    if let Some(feito) = texto_dentro(tarefas, &pasta.join("feito.txt")) {
-        t.fim = campo(&feito, "fim:");
-        t.resumo = feito.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with("fim:")).collect::<Vec<_>>().join(" ");
+    // O `feito.txt` que existe diz que a tarefa terminou, mesmo quando não dá para lê-lo.
+    let feito = pasta.join("feito.txt");
+    if arquivo_dentro(tarefas, &feito).is_some() {
+        let texto = texto_dentro(tarefas, &feito).unwrap_or_default();
+        t.fim = campo(&texto, "fim:");
+        t.resumo = texto.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with("fim:")).collect::<Vec<_>>().join(" ");
         if t.fim.is_empty() {
             t.fim = "sem data".to_string();
         }
@@ -158,8 +222,20 @@ fn pastas_com_tarefas(raiz: &Path) -> Vec<PathBuf> {
     pastas.into_iter().filter(|p| fs::symlink_metadata(p.join("tarefas")).is_ok_and(|m| m.is_dir())).collect()
 }
 
+/// As pastas largadas, só quando `.largadas` é uma pasta de verdade, e não um link.
+fn largadas_em(tarefas: &Path) -> Vec<String> {
+    let pasta = tarefas.join(".largadas");
+    if !fs::symlink_metadata(&pasta).is_ok_and(|m| m.is_dir()) {
+        return Vec::new();
+    }
+    fs::read_dir(pasta).map(|itens| itens.flatten().filter_map(|e| e.file_name().to_str().map(String::from)).collect()).unwrap_or_default()
+}
+
+/// O quadro é o Markdown com mais tarefas pegas na pasta `tarefas/` ao lado e, empatando, com
+/// mais linhas: o exemplo de um guia ao lado do quadro não toma o lugar dele.
 fn quadro_na_raiz(raiz: &Path) -> Option<QuadroDeConstrucao> {
     let raiz = raiz.canonicalize().ok()?;
+    let mut melhor: Option<Candidato> = None;
     for pasta in pastas_com_tarefas(&raiz) {
         let Some(tarefas_dir) = pasta.join("tarefas").canonicalize().ok().filter(|p| p.starts_with(&raiz)) else { continue };
         let Ok(itens) = fs::read_dir(&pasta) else { continue };
@@ -167,24 +243,24 @@ fn quadro_na_raiz(raiz: &Path) -> Option<QuadroDeConstrucao> {
         mds.sort();
         for md in mds {
             let Some(texto) = texto_dentro(&raiz, &md) else { continue };
-            let mut tarefas = linhas_do_quadro(&texto);
-            if tarefas.is_empty() {
-                continue;
+            let tarefas = linhas_do_quadro(&texto);
+            let pegas = tarefas.iter().filter(|t| tarefas_dir.join(&t.id).is_dir()).count();
+            let nota = (pegas, tarefas.len());
+            if !tarefas.is_empty() && melhor.as_ref().is_none_or(|(n, ..)| nota > *n) {
+                melhor = Some((nota, md, tarefas_dir.clone(), tarefas));
             }
-            let largadas: Vec<String> = fs::read_dir(tarefas_dir.join(".largadas"))
-                .map(|itens| itens.flatten().filter_map(|e| e.file_name().to_str().map(String::from)).collect())
-                .unwrap_or_default();
-            for t in &mut tarefas {
-                ler_a_pasta(&tarefas_dir, &largadas, t);
-            }
-            return Some(QuadroDeConstrucao {
-                raiz: raiz.to_string_lossy().to_string(),
-                arquivo: md.strip_prefix(&raiz).ok()?.to_string_lossy().to_string(),
-                tarefas,
-            });
         }
     }
-    None
+    let (_, md, tarefas_dir, mut tarefas) = melhor?;
+    let largadas = largadas_em(&tarefas_dir);
+    for t in &mut tarefas {
+        ler_a_pasta(&tarefas_dir, &largadas, t);
+    }
+    Some(QuadroDeConstrucao {
+        raiz: raiz.to_string_lossy().to_string(),
+        arquivo: md.strip_prefix(&raiz).ok()?.to_string_lossy().to_string(),
+        tarefas,
+    })
 }
 
 /// O primeiro quadro achado nas raízes, na ordem.
@@ -193,10 +269,22 @@ pub fn ler(raizes: &[PathBuf]) -> Option<QuadroDeConstrucao> {
 }
 
 /// A pasta principal do repositório, a primeira da lista das worktrees, e a pasta lida, sem
-/// repetir: o quadro fica fora do git, só na pasta principal.
+/// repetir: o quadro fica fora do git, só na pasta principal. A principal fica guardada 15 s,
+/// para a releitura do quadro não chamar o git a cada vez.
 pub fn raizes(pasta: &Path) -> Vec<PathBuf> {
+    static GUARDADAS: OnceLock<Principais> = OnceLock::new();
+    let guardadas = GUARDADAS.get_or_init(Default::default);
+    let valida = |(quando, p): &(Instant, Option<PathBuf>)| (quando.elapsed() < VALIDADE_DAS_RAIZES).then(|| p.clone());
+    let guardada = guardadas.lock().ok().and_then(|g| g.get(pasta).and_then(valida));
+    let principal = guardada.unwrap_or_else(|| {
+        let lida = git::worktrees(pasta).into_iter().next().map(|w| w.path);
+        if let Ok(mut g) = guardadas.lock() {
+            g.insert(pasta.to_path_buf(), (Instant::now(), lida.clone()));
+        }
+        lida
+    });
     let mut saida: Vec<PathBuf> = Vec::new();
-    let candidatas = git::worktrees(pasta).into_iter().take(1).map(|w| w.path).chain([pasta.to_path_buf()]);
+    let candidatas = principal.into_iter().chain([pasta.to_path_buf()]);
     for c in candidatas {
         let real = c.canonicalize().unwrap_or(c);
         if !saida.contains(&real) {

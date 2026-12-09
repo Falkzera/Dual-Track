@@ -1,4 +1,4 @@
-> **Estado:** em validação; a 0.5, com o quadro de construção, a revisar pelo agente revisor · **Versão:** 0.5 · **Data:** 09/12/2026 · **Origem:** C03, C12, C46, C47, C49, F2, F6, F24 e F25, as histórias H15.1, H15.2 e H16.1 do mapa, o README (Kanban do projeto), `lib/kanbanDoProjeto.ts`, `lib/telemetria.ts`, `components/painel/QuadroKanban.tsx` e `useKanbanDoProjeto.ts` · **Diagrama:** [Acompanhar a entrega](diagrama-acompanhar-a-entrega.md)
+> **Estado:** em validação; a 0.5, com o quadro de construção, revisado pelo agente revisor em 09/12/2026, a validar pelo dono · **Versão:** 0.5 · **Data:** 09/12/2026 · **Origem:** C03, C12, C46, C47, C49, F2, F6, F24 e F25, as histórias H15.1, H15.2 e H16.1 do mapa, o README (Kanban do projeto), `lib/kanbanDoProjeto.ts`, `lib/telemetria.ts`, `components/painel/QuadroKanban.tsx` e `useKanbanDoProjeto.ts` · **Diagrama:** [Acompanhar a entrega](diagrama-acompanhar-a-entrega.md)
 
 # UC19 · Acompanhar o Kanban do projeto
 
@@ -44,9 +44,9 @@
 2. O fluxo volta ao passo 5.
 
 **4b. O projeto tem um quadro de construção (UC26):**
-1. O sistema põe cada tarefa do quadro numa coluna, com a fonte "quadro" (RN-17): a livre e a esperando na Fila, com "livre, pode pegar" ou "espera" e as dependências que faltam; a em andamento em Construção, com quem pegou e a última nota; e a feita em Feita, com o fim e o último "PR #N" que o fim ou as notas citam. A tarefa largada diz quantas vezes foi largada.
-2. O branch em trabalho e o PR na base com o código da tarefa (UC24) entram no cartão dela, sem cartão próprio. A tarefa em andamento com o branch enviado ao remoto sem alteração nova vai para Revisão e conserto, e a feita com o branch ainda em trabalho fica em Feita, com o aviso de conferir na mão (RNF-04).
-3. A tarefa em andamento sem nota há 3 h ou mais, contadas da última nota ou, sem nota, de quando foi pega, avisa "3 h sem nota".
+1. O sistema põe cada tarefa do quadro numa coluna, com a fonte "quadro" (RN-17): a livre e a esperando na Fila, com "livre, pode pegar" ou "espera" e as dependências que faltam; a em andamento em Construção, com quem pegou e a última nota; e a feita em Feita, com o fim e o último "PR #N" que o resumo do `feito.txt` cita. A tarefa largada diz quantas vezes foi largada, e o selo "quadro" diz o arquivo do quadro.
+2. O branch em trabalho e o PR na base com o código de uma tarefa em andamento ou feita (UC24) entram no cartão dela, sem cartão próprio: só o primeiro branch, e o PR da feita só quando ela não cita outro número. O segundo branch, o PR de outro número e o branch ou PR de uma tarefa livre ou esperando ficam à parte, com a fonte "git" (RN-17). A tarefa em andamento cujo PR já entrou na base avisa. A tarefa em andamento com o branch enviado ao remoto sem alteração nova vai para Revisão e conserto, e a feita com o branch ainda em trabalho fica em Feita, com o aviso de conferir na mão (RNF-04).
+3. A tarefa em andamento sem nota há 3 h ou mais, contadas da última nota com data ou, sem nota nenhuma, de quando foi pega, avisa "3 h sem nota". Com notas, mas nenhuma com data, não se sabe, e não avisa. A hora com o fuso (`Z` ou `-03:00`) é lida no fuso dela.
 4. O fluxo segue no passo 5.
 
 **5a. O mapa não tem a seção "As ondas por tema":**
@@ -80,3 +80,4 @@
 | 0.3 | 09/12/2026 | Revisão do agente revisor e decisões do desenvolvimento, a validar pelo dono: o 3.1 virou o passo 4, com os seguintes e as referências renumerados; o PR que o diário registrou fora do git, a RN-15 só para as histórias do diário, o branch enviado sem alteração nova, o trabalho depois da onda fechada (3b.1a), o aviso de conferir na mão (4a), o quadro sem mapa (5b) e o cartão de PR sem worktree (8a) |
 | 0.4 | 09/12/2026 | Revisão do código da H15.2: a onda fechada é a do PR do fechamento na base, e o trabalho depois dela conta desde o fechamento (3b.1a) |
 | 0.5 | 09/12/2026 | Onda 16 (H16.1): o quadro de construção incluído (UC26), com as tarefas nas colunas, o branch e o PR da tarefa no cartão dela e as 3 h sem nota (4b) |
+| 0.5 | 09/12/2026 | Revisão do agente revisor: o segundo branch e o PR de outro número à parte, o PR que só o resumo do fim cita, as notas sem data e o fuso (4b) |

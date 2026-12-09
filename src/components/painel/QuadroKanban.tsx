@@ -131,7 +131,7 @@ export function QuadroKanban({
                               </span>
                             )}
                             {story.fonte && (
-                              <span className="text-zinc-500" title="De onde veio o estado deste cartão">
+                              <span className="text-zinc-500" title={story.origem ? `De onde veio o estado deste cartão: ${story.origem}` : "De onde veio o estado deste cartão"}>
                                 {story.fonte}
                               </span>
                             )}

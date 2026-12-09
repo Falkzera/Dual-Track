@@ -82,6 +82,8 @@ export interface UserStoryCard {
   avisoDaFonte?: string;
   /** A última nota da tarefa do quadro de construção, com a data e a hora. */
   nota?: string;
+  /** O arquivo de onde veio o estado, como o Markdown do quadro de construção. */
+  origem?: string;
 }
 
 export type FonteDoEstado = "diário" | "quadro" | "git" | "mapa";

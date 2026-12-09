@@ -1,4 +1,4 @@
-> **Estado:** em validação; a 0.5, com o UC26, a revisar pelo agente revisor · **Versão:** 0.5 · **Data:** 09/12/2026 · **Origem:** as atividades Acompanhar a entrega e Por baixo do story map (C01, C03 a C05, C12, C27), os cartões C46 a C48, da onda 15, e o C49, da 16, o README e o código na `main` (e301239)
+> **Estado:** em validação; a 0.5, com o UC26, revisado pelo agente revisor em 09/12/2026, a validar pelo dono · **Versão:** 0.5 · **Data:** 09/12/2026 · **Origem:** as atividades Acompanhar a entrega e Por baixo do story map (C01, C03 a C05, C12, C27), os cartões C46 a C48, da onda 15, e o C49, da 16, o README e o código na `main` (e301239)
 
 # Diagrama de casos de uso · Acompanhar a entrega
 
