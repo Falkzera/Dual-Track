@@ -11,7 +11,6 @@ use std::collections::{BTreeMap, HashMap};
 use std::fs;
 use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -98,14 +97,9 @@ fn mudancas_da_worktree(pasta: &Path, agora: u64) -> Option<(String, Vec<(String
 }
 
 /// Os arquivos que o merge dos dois commits deixaria em conflito, sem tocar em nenhuma
-/// worktree (`git merge-tree --write-tree`). Só vê o que já foi comitado.
+/// worktree nem gravar no repositório (`git::merge_tree`). Só vê o que já foi comitado.
 fn conflitos_do_merge(repositorio: &Path, a: &str, b: &str) -> Vec<String> {
-    let Ok(saida) = Command::new("git")
-        .arg("-C")
-        .arg(repositorio)
-        .args(["--no-optional-locks", "merge-tree", "--write-tree", "--name-only", "--no-messages", a, b])
-        .output()
-    else {
+    let Some(saida) = git::merge_tree(repositorio, &["--name-only", "--no-messages", a, b]) else {
         return Vec::new();
     };
     // Saída 1 é "tem conflito": a primeira linha é a árvore, as outras são os arquivos.
@@ -181,6 +175,16 @@ mod tests {
         assert!(!comuns[0].certo);
     }
 
+    /// Os objetos soltos do repositório, os que um `merge-tree --write-tree` gravaria.
+    fn objetos_soltos(repo: &Path) -> usize {
+        fs::read_dir(repo.join(".git/objects"))
+            .unwrap()
+            .flatten()
+            .filter(|d| d.file_name().len() == 2)
+            .map(|d| fs::read_dir(d.path()).map(|it| it.count()).unwrap_or(0))
+            .sum()
+    }
+
     #[test]
     fn o_merge_testado_separa_o_conflito_certo_do_que_so_mexe_no_mesmo_arquivo() {
         let base = std::env::temp_dir().join(format!("dual-track-conflito-{}", std::process::id()));
@@ -188,7 +192,7 @@ mod tests {
         let repo = base.join("repo");
         fs::create_dir_all(&repo).unwrap();
         let rodar = |pasta: &Path, args: &[&str]| {
-            let ok = Command::new("git").arg("-C").arg(pasta).args(args).output().unwrap();
+            let ok = std::process::Command::new("git").arg("-C").arg(pasta).args(args).output().unwrap();
             assert!(ok.status.success(), "git {:?}: {}", args, String::from_utf8_lossy(&ok.stderr));
         };
         rodar(&repo, &["init", "-q", "-b", "main"]);
@@ -220,7 +224,10 @@ mod tests {
         fs::write(base.join("b/mapa.md"), "mapa\ndecisões\n").unwrap();
         rodar(&base.join("b"), &["commit", "-q", "-am", "trilha b"]);
 
+        // O teste de merge só lê o repositório observado: nenhum objeto novo em .git/objects.
+        let antes = objetos_soltos(&repo);
         let comuns = arquivos_em_comum(&repo);
+        assert_eq!(objetos_soltos(&repo), antes, "o teste de merge gravou objetos no repositório observado");
         let resumo: Vec<(&str, bool)> = comuns.iter().map(|c| (c.path.as_str(), c.certo)).collect();
         assert_eq!(resumo, vec![("conta.tsx", true), ("lista.md", false)]);
         assert_eq!(comuns[0].worktrees, vec!["a".to_string(), "b".to_string()]);
