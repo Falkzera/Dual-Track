@@ -217,9 +217,14 @@ Cenário: as fontes que concordam não avisam nada
   Então o cartão 31.1 não traz aviso de fontes
 
 Cenário: o trabalho depois da onda fechada aparece pelo git
-  Dado o diário de uma worktree com todas as histórias da onda 31 em Feita e o branch dela com 2 commits fora da main
+  Dado o diário de uma worktree cujo PR do fechamento da onda 31 entrou na main, e o branch dela com 2 commits depois do fechamento
   Quando o dono abre o Kanban do projeto
-  Então aparece também o cartão do git dessa worktree, com "trabalho depois da onda 31"
+  Então aparece também o cartão do git dessa worktree, com "trabalho depois da onda 31 · 2 commits"
+
+Cenário: a onda fechada sem trabalho depois não ganha cartão do git
+  Dado o diário de uma worktree cujo PR do fechamento da onda 31 entrou na main, e nenhum commit depois do fechamento
+  Quando o dono abre o Kanban do projeto
+  Então só aparecem as histórias do diário dessa worktree
 ```
 
 Fora do escopo: escolher a fonte que vale pela tela.
