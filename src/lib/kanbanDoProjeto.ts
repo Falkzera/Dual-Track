@@ -1,11 +1,14 @@
 // O Kanban do projeto, e não de uma pasta. No desenvolvimento contínuo cada onda tem uma
 // história e roda numa worktree própria, e o quadro de uma pasta só mostrava um cartão. Aqui
-// entram as histórias da onda de cada worktree do repositório (pelo diário) e a fila do mapa.
+// entram as histórias da onda de cada worktree do repositório (pelo diário), as tarefas do
+// quadro de construção, o andamento do git e a fila do mapa.
 
 import type { LiveWorktreeSnapshot } from "../services/tauriBridge";
 import type { AndamentoDoGit } from "../services/andamento";
+import type { QuadroDeConstrucao } from "../services/quadro";
 import { cartoesDoGit, numeroDoPr } from "./andamentoDoGit";
 import { avisarDiscordancia, diariosFechados } from "./fonteDoEstado";
+import { cartoesDoQuadro, juntarAoQuadro } from "./quadroDeConstrucao";
 import type { UserStoryCard } from "../types";
 import { COLUNAS_DO_KANBAN, cartoesDaFoto } from "./telemetria";
 import { acharSecao, limpo, semAcento, tabelas } from "./requisitos/markdown";
@@ -98,13 +101,16 @@ function cartaoDaFila(onda: OndaDaFila, cartao: { codigo: string; titulo: string
   };
 }
 
-/** As histórias de todas as worktrees (a mesma em duas fica na mais adiantada), os branches e
- *  os PRs do git (UC24) e, na Fila, os cartões do mapa que ainda não viraram história nem branch. */
+/** As histórias de todas as worktrees (a mesma em duas fica na mais adiantada), as tarefas do
+ *  quadro de construção (UC26), com o branch e o PR delas, os outros branches e PRs do git (UC24)
+ *  e, na Fila, os cartões do mapa que ainda não viraram história nem branch. */
 export function cartoesDoProjeto(
   fotos: LiveWorktreeSnapshot[],
   fila: OndaDaFila[],
   andamento: AndamentoDoGit | null = null,
   pastasComDiario: string[] = [],
+  quadro: QuadroDeConstrucao | null = null,
+  agora: Date = new Date(),
 ): UserStoryCard[] {
   const historias = new Map<string, UserStoryCard>();
   for (const foto of fotos) {
@@ -121,7 +127,8 @@ export function cartoesDoProjeto(
   const prsDosDiarios = new Set(fotos.map((f) => numeroDoPr(f.pr_url ?? "")).filter((n): n is number => n !== null));
   const doGit = cartoesDoGit(andamento, comDiario, prsDosDiarios, fechados);
   const doDiario = avisarDiscordancia([...historias.values()], fotos, andamento);
-  const vistos = new Set([...doDiario, ...doGit].map((c) => c.cardCode).filter(Boolean));
+  const { cartoes: doQuadro, resto } = juntarAoQuadro(cartoesDoQuadro(quadro, agora), doGit);
+  const vistos = new Set([...doDiario, ...doQuadro, ...resto].map((c) => c.cardCode).filter(Boolean));
   const naFila: UserStoryCard[] = [];
   for (const onda of fila) {
     for (const cartao of onda.cartoes) {
@@ -130,5 +137,5 @@ export function cartoesDoProjeto(
       naFila.push(cartaoDaFila(onda, cartao));
     }
   }
-  return [...doDiario, ...doGit, ...naFila];
+  return [...doDiario, ...doQuadro, ...resto, ...naFila];
 }
