@@ -1,4 +1,4 @@
-> **Estado:** em validação; a 0.5, com a UML pronta, revisada pelo agente revisor em 09/12/2026 e a validar pelo dono · **Versão:** 0.5 · **Data:** 09/12/2026 · **Origem:** C17, C48, F12 e F25, a história H15.4 do mapa, o README, `lib/diagnostico.ts`, `components/projeto/DiagnosticoDoProjeto.tsx` e `src/App.tsx` · **Diagrama:** [Começar](diagrama-comecar.md)
+> **Estado:** em validação; a 0.5, com a UML pronta, revisada pelo agente revisor em 09/12/2026 e a validar pelo dono, e a 0.6, com o formato apontado, a revisar pelo agente revisor · **Versão:** 0.6 · **Data:** 09/12/2026 · **Origem:** C17, C48, F12 e F25, a história H15.4 do mapa, o README, `lib/diagnostico.ts`, `components/projeto/DiagnosticoDoProjeto.tsx` e `src/App.tsx` · **Diagrama:** [Começar](diagrama-comecar.md)
 
 # UC03 · Diagnosticar o projeto
 
@@ -9,15 +9,15 @@
 - **Prioridade:** Essencial
 - **Pré-Condições:** um projeto aberto (UC01).
 - **Pós-Condições:** nada muda no projeto; o dono sabe o que ele tem e o que falta.
-- **Pontos de extensão:** Pedir ao agente os documentos que faltam (passo 5)
+- **Pontos de extensão:** Pedir ao agente os documentos que faltam (passo 5); Apontar o formato do projeto (passo 5, no item do mapa ou do quadro de construção)
 - **Sequência Típica de Eventos (Fluxo Básico):**
 
 | Ação do ator | Resposta do sistema |
 |---|---|
 | 1. Este caso de uso começa quando o Dono do projeto abre o diagnóstico no menu do projeto. | 2. O sistema lê, na worktree lida, as worktrees do git, o CLAUDE.md da raiz, o documento de produto e o mapa de histórias. |
 | | 3. Include Ler o andamento do git. O sistema também conta os diários de onda das worktrees e a UML, os documentos em Markdown dentro de `docs/`, em qualquer subpasta, com um diagrama Mermaid ou a ficha de um caso de uso. |
-| | 4. O sistema mostra cada item com o que achou, com o que falta ou noutro formato: o repositório git (quantas worktrees e a branch), o CLAUDE.md, o produto, o mapa, o andamento (pelo diário ou pelo git), a UML, cada um dos oito frames do quadro e os cenários do mapa, em bloco gherkin ou em lista, e quantos itens estão prontos. |
-| 5. O Dono do projeto lê o diagnóstico; Extend (o dono pede ao Claude) Pedir ao agente os documentos que faltam. | |
+| | 4. O sistema mostra cada item com o que achou, com o que falta ou noutro formato: o repositório git (quantas worktrees e a branch), o CLAUDE.md, o produto, o mapa, o quadro de construção, quando há um, o andamento (pelo diário ou pelo git), a UML, cada um dos oito frames do quadro e os cenários do mapa, em bloco gherkin ou em lista, e quantos itens estão prontos. |
+| 5. O Dono do projeto lê o diagnóstico; Extend (o dono pede ao Claude) Pedir ao agente os documentos que faltam; Extend (o painel não acha o mapa ou o quadro) Apontar o formato do projeto. | |
 | 6. O Dono do projeto fecha o diagnóstico. | |
 
 - **Sequências Alternativas (Fluxos Alternativos):**
@@ -72,3 +72,4 @@
 | 0.3 | 09/12/2026 | Revisão do agente revisor e decisões do desenvolvimento, a validar pelo dono: o 2.1 virou o passo 3, com os seguintes e os alternativos renumerados; a falta, o noutro formato e a seção que continua falta (4b a 4d), a UML em qualquer subpasta de `docs/` e os cenários em lista com aviso (4e), o andamento que falta fora do pedido (4f), e a origem e a breve descrição com a H15.4 |
 | 0.4 | 09/12/2026 | Revisão do código da H15.4: o noutro formato quando o que falta está só em documentos sem seção reconhecida (4c), os cenários com o mapa noutro formato, o reconhecido fora dos prontos e a UML "pelo menos" (4e), e o que não foi lido (4g) |
 | 0.5 | 09/12/2026 | Onda 17 (H17.1): a UML pronta quando todo diagrama tem imagem, porque a aba UML a mostra (UC25), e reconhecida com os diagramas sem imagem (4e) |
+| 0.6 | 09/12/2026 | Onda 16 (H16.3): o item do quadro de construção e o ponto de extensão Apontar o formato do projeto (UC28) |

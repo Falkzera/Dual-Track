@@ -91,7 +91,7 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | 13 · A segurança e as cercas | C41, C42, C43 | 5 | 8 | 6 | 2 amarelas | proposta de 2026-11-26, a confirmar pelo dono |
 | 14 · A gestão que mede | C44, C45, C33 | 5 | 6 | 6 | verdes | proposta de 2026-11-26, a confirmar pelo dono |
 | 15 · Qualquer projeto no Kanban | C46, C47, C48 | 5 | 8 | 8 | verdes | feita, na main (b5c9da0) |
-| 16 · O quadro de construção | C49, C50, C51 | 4 | 7 | 8 | 2 amarelas | confirmada pelo dono em 2026-12-09, logo depois da H17.1 (F28); a H16.1 (C49) e a H16.2 (C50) em construção |
+| 16 · O quadro de construção | C49, C50, C51 | 4 | 7 | 8 | 2 amarelas | confirmada pelo dono em 2026-12-09, logo depois da H17.1 (F28); a H16.1 (C49), a H16.2 (C50) e a H16.3 (C51) em construção |
 | 17 · Os documentos em qualquer formato | C52, C53, C54, C55 | 6 | 10 | 10 | 2 amarelas | confirmada pelo dono em 2026-12-09; a H17.1 (C53) veio na frente da 16 (F28) |
 
 **A fila.** A H17.1 (a UML na tela), depois a onda 16, a começar pela H16.1 (o quadro de construção no Kanban) e pela H16.2 (o que espera o dono), e o resto da 17, e então a 11 e a 10, por decisão do dono em 2026-12-09 (F28 e F26) e em 2026-11-26 (F19). As ondas 12 a 14 são a proposta do mesmo dia para a gestão do uso da IA (F16, F17, O6) e esperam o dono confirmar a ordem e os valores. O C31 (uma worktree por cartão) é o cartão que leva a C10 adiante, com o Dual-Track lançando o agente, e espera o dono escolher a onda dele. Os cartões C30 e C32 vêm do roteiro e ainda não têm onda, porque o dono não falou deles nestas conversas. O C34 espera o ghostty-web trocar o tema com o terminal aberto, ou o WebAssembly oficial do libghostty. As ondas 15 a 17 são a proposta de 2026-12-09 para o painel ler o formato de cada projeto (F23 a F25, O7), depois que o primeiro projeto real construído pelo método apareceu vazio nele (C13 do produto). A 15 passou na frente da 11 porque sem ela o Kanban de um projeto assim fica vazio (F26), e já está na main. A UML na tela passou na frente da 16 porque o projeto real já gera a imagem de cada diagrama, e o dono quer ver os diagramas desde a primeira conversa (F23, F28, F29). Pegar cartão fora da fila é decisão do dono, escrita aqui com o motivo.
@@ -492,6 +492,50 @@ Cenário: sem quadro, o sino fica como era
   Dado um projeto sem quadro de construção e uma sessão esperando o dono
   Quando o dono clica no sino
   Então o painel vai direto à sessão, como antes
+```
+
+### H16.3 · O formato apontado na tela (C51)
+
+Como dono, quero apontar no diagnóstico onde está o mapa de histórias ou o quadro de construção do projeto, quando o painel não os acha sozinho, para acompanhar um projeto que se organizou de outro jeito sem mudar nada nele.
+
+- Origem: O7, F25, D8 · RNF-01, RNF-03, RNF-10
+- A escolha fica na pasta de configuração do app, por projeto, como o caminho do arquivo relativo à pasta do projeto, e vale em toda worktree dele. O apontado vem antes do que o painel acharia sozinho (RN-21, UC28).
+
+```gherkin
+Cenário: o mapa noutro lugar é apontado na tela
+  Dado um projeto com o mapa de histórias em "planejamento/historias.md", que o painel não acha sozinho
+  Quando o dono clica em "Apontar" no item "Mapa de histórias" do diagnóstico e escolhe o arquivo
+  Então o painel lê o mapa desse arquivo, e o item diz "apontado na tela: planejamento/historias.md"
+
+Cenário: o quadro noutro lugar é apontado na tela
+  Dado o quadro em "gestao/obra/QUADRO.md", com a pasta "tarefas/" ao lado, fundo demais para o painel achar sozinho
+  Quando o dono aponta o arquivo no item "Quadro de construção" do diagnóstico
+  Então as tarefas dele aparecem no Kanban
+
+Cenário: a escolha fica no app, e não no projeto
+  Dado o mapa apontado na tela
+  Quando o dono abre outra worktree do mesmo projeto
+  Então o painel lê o mapa do mesmo caminho nela, e nenhum arquivo do projeto mudou
+
+Cenário: o arquivo fora do projeto não vale
+  Dado um Markdown fora da pasta do projeto
+  Quando o dono o aponta como mapa
+  Então a escolha não é guardada, e o item diz que o arquivo está fora do projeto
+
+Cenário: o quadro sem a tabela não vale
+  Dado um Markdown sem a tabela "ID", "Tarefa" e "Depende de"
+  Quando o dono o aponta como quadro
+  Então a escolha não é guardada, e o item diz que falta a tabela
+
+Cenário: esquecer a escolha
+  Dado o mapa apontado na tela
+  Quando o dono clica em "Esquecer"
+  Então o painel volta a procurar o mapa sozinho
+
+Cenário: o apontado que sumiu não vale
+  Dado o mapa apontado e o arquivo apagado na worktree lida
+  Quando o dono abre o diagnóstico
+  Então o painel procura o mapa sozinho, e o item diz que o apontado não está nesta worktree
 ```
 
 ## Onda 17 · Os documentos em qualquer formato
