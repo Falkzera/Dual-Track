@@ -16,6 +16,7 @@ Os comandos que a tela chama ficam em `lib.rs`, todos com `#[tauri::command(asyn
 | `workflows.rs` | Os workflows em segundo plano de cada sessão: o jornal diz que agente começou, terminou ou falhou, e a conversa de cada agente diz o que ele está fazendo |
 | `conflitos.rs` | Os arquivos que mais de uma worktree do mesmo repositório está mudando, com o teste de merge que diz quando o conflito é certo. O teste roda pelo `git::merge_tree`, que grava os objetos do resultado numa pasta temporária, e não no repositório observado. Quando o resultado já existe no repositório, o git ainda atualiza a data desse objeto, sem mudar conteúdo; não há opção do git que desligue isso |
 | `git.rs` | Leituras do git com `--no-optional-locks`, status e diff em `-z`, worktrees, base e merge |
+| `andamento.rs` | O andamento pelo git, para o projeto sem diário (UC24): cada worktree num branch de trabalho, com os commits fora da base, os arquivos sem commit, se foi enviado ao `origin` e se o trabalho já entrou na base (primeiro só lendo, pelo conteúdo igual ou pelo `patch-id` do squash; depois pelo teste de merge, que não grava no repositório; e, sem commit fora da base, pela ponta fora da linha principal, o merge commit), e os PRs da base dos últimos 14 dias pelo "(#N)" ou pelo merge do GitHub, só na linha principal (`--first-parent`). O código sai do nome do branch sem o que vem antes da primeira `/`. A base é a `main` mais nova entre a local e a do `origin`. Guardado por 15 s, e a resposta de cada par de pontas até uma delas andar. Testes em `andamento_tests.rs` e `andamento_na_base_tests.rs` |
 | `diary.rs` | O diário do workflow (`coverage/onda-<N>/`): passos, início e fim de cada história, cenários, PR do fechamento. Testes em `diary_tests.rs` |
 | `story_map.rs` | O mapa de histórias de qualquer onda e a divisão do cenário em Dado, Quando e Então. A história vem em `### 31.1 Título (Cxx)` ou `### H0.3 · Título (Cxx) · trilha`, e o cenário em `- **Dado** ...` ou num bloco gherkin com `Cenário:` (o nome dele casa o cenário do diário com o Dado, Quando e Então do mapa) |
 | `telemetry.rs` | A foto da worktree: histórias, coluna do Kanban, cenários com o estado real e tarefas ligadas a arquivos |
@@ -39,6 +40,7 @@ Os comandos que a tela chama ficam em `lib.rs`, todos com `#[tauri::command(asyn
 - Aviso que precisa chegar com a janela escondida nasce no Rust: a tela escondida para de rodar JavaScript.
 - Da pasta `sessions/` só se abrem os `*.json`. Os `*.key` são credenciais da sessão e nunca são lidos.
 - PR feito é o que entrou na main local ou na `origin/main`, por merge ou por squash (o "(#N)" no título).
+- O branch cujo trabalho entrou por squash tem commits que a base não tem. Ele é dado como na base quando o merge nela não muda nada ou quando o diff dele desde a saída tem o mesmo `patch-id` de um commit da base; só o teste de merge erra quando a base mexeu nos mesmos arquivos depois.
 - O workflow pode pular o conserto (revisão sem achados) e repetir uma fase (`-4-conserto-2`): vale a execução mais recente de cada fase.
 
 ## Decisões recentes
