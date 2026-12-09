@@ -2,10 +2,12 @@
 // projeto usa para coordenar várias sessões vira um cartão com a fonte "quadro" (RN-17). A feita
 // fica em Feita, a pega em Construção, com quem pegou e a última nota, e a livre e a que espera
 // ficam na Fila. O estado sai só dos arquivos da tarefa (RN-19), e o que não se sabe não vira
-// aviso: sem a hora da nota nem a de quando foi pega, as 3 h sem nota não são contadas.
+// aviso: sem a hora da nota nem a de quando foi pega, as 3 h sem nota não são contadas. O cartão
+// diz também o que espera o dono na tarefa: as perguntas abertas e os achados da supervisão (H16.2).
 
 import type { QuadroDeConstrucao, TarefaDoQuadro } from "../services/quadro";
 import type { KanbanColumnId, UserStoryCard } from "../types";
+import { esperandoDoQuadro, tarefasDaPergunta } from "./esperandoVoce";
 
 const HORAS_SEM_NOTA = 3;
 // A data e a hora no começo do texto, com os segundos e o fuso (Z ou -03:00) quando vierem.
@@ -73,7 +75,15 @@ function cartao(t: TarefaDoQuadro, column: KanbanColumnId, activeAgent: string, 
 export function cartoesDoQuadro(quadro: QuadroDeConstrucao | null, agora: Date): UserStoryCard[] {
   if (!quadro) return [];
   const feitas = new Set(quadro.tarefas.filter((t) => t.fim).map((t) => t.id));
-  return quadro.tarefas.map((t) => ({ ...cartaoDaTarefa(t, feitas, agora), origem: quadro.arquivo }));
+  const espera = esperandoDoQuadro(quadro);
+  const perguntasDe = new Map<string, number>();
+  for (const p of espera.abertas) for (const id of tarefasDaPergunta(p)) perguntasDe.set(id, (perguntasDe.get(id) ?? 0) + 1);
+  const comAchados = new Set(espera.achados.map((a) => a.id));
+  return quadro.tarefas.map((t) => {
+    const n = perguntasDe.get(t.id) ?? 0;
+    const esperando = juntar(n ? `${plural(n, "pergunta", "perguntas")} esperando você` : undefined, comAchados.has(t.id) ? "a supervisão deixou achados" : undefined);
+    return { ...cartaoDaTarefa(t, feitas, agora), origem: quadro.arquivo, ...(esperando ? { esperando } : {}) };
+  });
 }
 
 function cartaoDaTarefa(t: TarefaDoQuadro, feitas: Set<string>, agora: Date): UserStoryCard {

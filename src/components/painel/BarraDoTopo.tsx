@@ -3,7 +3,6 @@
 
 import React, { useRef } from "react";
 import {
-  BellRing,
   Bot,
   Diamond,
   FileCode2,
@@ -18,7 +17,7 @@ import {
 } from "lucide-react";
 import type { LiveWorktreeSnapshot, SessaoAoVivo, WorktreeEntry } from "../../services/tauriBridge";
 import { esperandoVoce } from "../../lib/sessoes";
-import { useArrumacoes } from "../sessoes/useArrumacoes";
+import { SinoDoTopo } from "./SinoDoTopo";
 import { rotuloDoPasso } from "../../lib/telemetria";
 import type { AbaDaGaveta } from "../GavetaInferior";
 import { MODO_DEMONSTRACAO, visaoDoModo, type CenterStageMode, type Visao } from "./tipos";
@@ -33,6 +32,8 @@ interface Props {
   setRepoPath: (p: string | null) => void;
   setSelectedStoryCode: (c: string) => void;
   sessoes: SessaoAoVivo[];
+  /** A pasta aberta, de onde o sino lê o quadro de construção. */
+  repoPath: string | null;
   nomeDaPasta: string;
   bottomMode: AbaDaGaveta;
   setBottomMode: (a: AbaDaGaveta) => void;
@@ -55,6 +56,7 @@ export function BarraDoTopo({
   setRepoPath,
   setSelectedStoryCode,
   sessoes,
+  repoPath,
   nomeDaPasta,
   bottomMode,
   setBottomMode,
@@ -71,7 +73,6 @@ export function BarraDoTopo({
   mudarAjustes,
 }: Props) {
   const esperando = esperandoVoce(sessoes);
-  const { arrumacoes } = useArrumacoes();
   const { bottomOpen, setBottomOpen, setCommandPaletteOpen } = particoes;
   // Cada visão lembra a última aba aberta nela.
   const visao = visaoDoModo(centerMode);
@@ -185,19 +186,7 @@ export function BarraDoTopo({
 
       {/* Direita: Busca ⌘K + Controles de Partição (Layout Toggles) */}
       <div className="flex items-center gap-1.5 shrink-0">
-        {esperando.length > 0 && (
-          <button
-            type="button"
-            onClick={() => onEscolherSessao(esperando[0])}
-            title={`Esperando você (clique para ir à mais recente):\n${esperando
-              .map((s) => `${arrumacoes[s.session_id]?.nome || s.worktree_name}: ${s.waiting_for || "você"}`)
-              .join("\n")}`}
-            className="h-7 px-2 rounded-md border flex items-center gap-1 text-[11px] font-mono cursor-pointer bg-amber-500/10 text-amber-300 border-amber-500/40 hover:bg-amber-500/20"
-          >
-            <BellRing className="w-3.5 h-3.5" />
-            {esperando.length}
-          </button>
-        )}
+        <SinoDoTopo esperando={esperando} repoPath={repoPath} onEscolherSessao={onEscolherSessao} />
         <button
           type="button"
           onClick={() => setCommandPaletteOpen(true)}

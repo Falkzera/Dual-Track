@@ -15,7 +15,7 @@
 | Ação do ator | Resposta do sistema |
 |---|---|
 | | 1. Include Ler o quadro de construção. Além das tarefas, o sistema lê, ao lado do quadro, o arquivo `perguntas.md` e, na pasta `supervisao/`, o arquivo `<ID>.md` de cada tarefa do quadro, quando ele não está vazio. |
-| | 2. O sistema separa as perguntas pelas seções `## ` do arquivo e dá cada uma como respondida ou aberta (RN-20). Do título da seção tira a data, a referência (o ID de uma tarefa, quando é um) e o assunto, como em `## 09/12/2026 · E2.4 · A distância no detalhe`. |
+| | 2. O sistema separa as perguntas pelas seções `## ` do arquivo e dá cada uma como respondida ou aberta (RN-20). Do título da seção tira a data, a referência (o ID de uma tarefa, quando é um) e o assunto, como em `## 09/12/2026 · E2.4 · O atalho na busca`. |
 | | 3. O sino do topo conta as sessões que esperam o dono (UC12), as perguntas abertas e as tarefas não feitas com achados da supervisão, e o cartão de cada tarefa no Kanban diz quantas perguntas abertas são dela e se a supervisão deixou achados. |
 | 4. O Dono do projeto clica no sino. | 5. O sistema abre a janela "Esperando você": as sessões que esperam, cada uma levando a ela com um clique; as perguntas abertas, a mais nova primeiro, com o texto de cada uma legível; os achados da supervisão por tarefa; e, recolhidas no fim, as perguntas respondidas, cada uma dizendo como foi respondida. |
 | 6. O Dono do projeto fecha a janela. | 7. O caso termina. |

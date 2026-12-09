@@ -84,6 +84,8 @@ export interface UserStoryCard {
   nota?: string;
   /** O arquivo de onde veio o estado, como o Markdown do quadro de construção. */
   origem?: string;
+  /** O que espera o dono nesta tarefa: as perguntas abertas e os achados da supervisão (H16.2). */
+  esperando?: string;
 }
 
 export type FonteDoEstado = "diário" | "quadro" | "git" | "mapa";

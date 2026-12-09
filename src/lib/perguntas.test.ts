@@ -12,25 +12,25 @@ Texto antes das perguntas.
 
 Nas palavras dele: "vou seguir as sugestões".
 
-## 08/12/2026 · E0.5 · O arquivo semanal
+## 08/12/2026 · E0.5 · A exportação mensal
 
 **A pergunta.** O arquivo vem de onde?
 
 **Sugestão.** A opção 1.
 
-## 09/12/2026 · E6.3 · A busca das coordenadas
+## 09/12/2026 · E6.3 · O formato da data
 
 **A pergunta.** O serviço fica?
 
 **Resposta do dono (09/12/2026):** sim.
 
-## 09/12/2026 · E2.4 · A distância no detalhe
+## 09/12/2026 · E2.4 · O atalho na busca
 
-**A pergunta.** O "~" fica?
+**A pergunta.** O atalho fica?
 
-## 09/12/2026 · Supervisão · O posto sem coordenadas
+## 09/12/2026 · Supervisão · O cadastro sem e-mail
 
-**A pergunta.** O posto some da busca?
+**A pergunta.** O cadastro some da lista?
 
 ## Uma pergunta sem data
 
@@ -42,13 +42,13 @@ describe("H16.2 · as perguntas do quadro", () => {
 
   it("cada seção é uma pergunta, com a data, a referência e o assunto, e a resposta geral não é pergunta", () => {
     expect(ps.map((p) => [p.data, p.referencia, p.assunto])).toEqual([
-      ["08/12/2026", "E0.5", "O arquivo semanal"],
-      ["09/12/2026", "E6.3", "A busca das coordenadas"],
-      ["09/12/2026", "E2.4", "A distância no detalhe"],
-      ["09/12/2026", "Supervisão", "O posto sem coordenadas"],
+      ["08/12/2026", "E0.5", "A exportação mensal"],
+      ["09/12/2026", "E6.3", "O formato da data"],
+      ["09/12/2026", "E2.4", "O atalho na busca"],
+      ["09/12/2026", "Supervisão", "O cadastro sem e-mail"],
       ["", "", "Uma pergunta sem data"],
     ]);
-    expect(ps[2].texto).toBe('**A pergunta.** O "~" fica?');
+    expect(ps[2].texto).toBe('**A pergunta.** O atalho fica?');
   });
 
   it("a pergunta respondida diz como foi, pela resposta escrita ou pela resposta geral até a data dela", () => {
@@ -56,7 +56,7 @@ describe("H16.2 · as perguntas do quadro", () => {
   });
 
   it("as abertas vêm da mais nova para a mais velha, e a sem data fica no fim", () => {
-    expect(perguntasAbertas(ps).map((p) => p.assunto)).toEqual(["O posto sem coordenadas", "A distância no detalhe", "Uma pergunta sem data"]);
+    expect(perguntasAbertas(ps).map((p) => p.assunto)).toEqual(["O cadastro sem e-mail", "O atalho na busca", "Uma pergunta sem data"]);
   });
 
   it("sem resposta geral, a pergunta antiga continua aberta, e o arquivo vazio não tem pergunta", () => {

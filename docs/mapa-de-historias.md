@@ -444,12 +444,12 @@ Como dono, quero ver no sino e no cartão da tarefa as perguntas que os agentes 
 
 ```gherkin
 Cenário: a pergunta sem resposta aparece no sino
-  Dado ao lado do quadro o arquivo "perguntas.md" com a seção "## 09/12/2026 · E2.4 · A distância no detalhe", sem resposta
+  Dado ao lado do quadro o arquivo "perguntas.md" com a seção "## 09/12/2026 · E2.4 · O atalho na busca", sem resposta
   Quando o dono olha o topo
   Então o sino conta 1, e a janela "Esperando você" mostra a pergunta com o texto dela
 
 Cenário: a pergunta respondida fica à parte
-  Dado a seção "## 09/12/2026 · E6.3 · A busca das coordenadas" com a linha "**Resposta do dono (09/12/2026):** sim."
+  Dado a seção "## 09/12/2026 · E6.3 · O formato da data" com a linha "**Resposta do dono (09/12/2026):** sim."
   Quando o dono abre a janela "Esperando você"
   Então a pergunta não conta no sino e aparece entre as respondidas, recolhidas
 
@@ -459,7 +459,7 @@ Cenário: a resposta geral responde as perguntas até a data dela
   Então as de 08/12/2026 aparecem respondidas "pela resposta geral de 08/12/2026", e as de 09/12/2026 ficam abertas
 
 Cenário: a pergunta da tarefa aparece no cartão dela
-  Dado a pergunta aberta "## 09/12/2026 · E2.4 · A distância no detalhe" e a tarefa "E2.4" no quadro
+  Dado a pergunta aberta "## 09/12/2026 · E2.4 · O atalho na busca" e a tarefa "E2.4" no quadro
   Quando o dono abre o Kanban do projeto
   Então o cartão "E2.4" diz "1 pergunta esperando você"
 
