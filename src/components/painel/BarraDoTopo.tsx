@@ -3,7 +3,6 @@
 
 import React, { useRef } from "react";
 import {
-  Bot,
   Diamond,
   FileCode2,
   FlaskConical,
@@ -20,10 +19,16 @@ import { esperandoVoce } from "../../lib/sessoes";
 import { SinoDoTopo } from "./SinoDoTopo";
 import { rotuloDoPasso } from "../../lib/telemetria";
 import type { AbaDaGaveta } from "../GavetaInferior";
-import { MODO_DEMONSTRACAO, visaoDoModo, type CenterStageMode, type Visao } from "./tipos";
+import { ABAS_DE_DESENVOLVIMENTO, MODO_DEMONSTRACAO, visaoDoModo, type CenterStageMode, type Visao } from "./tipos";
 import type { useParticoes } from "./useParticoes";
 import type { Ajustes as AjustesDaTela } from "../../lib/aparencia";
 import { Ajustes } from "./Ajustes";
+
+const ICONE_DE_DESENVOLVIMENTO: Partial<Record<CenterStageMode, React.ReactNode>> = {
+  kanban: <Kanban className="w-3.5 h-3.5" />,
+  testes: <FlaskConical className="w-3.5 h-3.5" />,
+  codigo: <FileCode2 className="w-3.5 h-3.5" />,
+};
 
 interface Props {
   particoes: ReturnType<typeof useParticoes>;
@@ -87,12 +92,12 @@ export function BarraDoTopo({
           { id: "uml", label: "UML", icon: <Shapes className="w-3.5 h-3.5" /> },
           { id: "voz", label: "Ligação", icon: <PhoneCall className="w-3.5 h-3.5" /> },
         ]
-      : [
-          { id: "kanban", label: "Kanban", icon: <Kanban className="w-3.5 h-3.5" /> },
-          { id: "sessoes", label: "Sessões", icon: <Bot className="w-3.5 h-3.5" /> },
-          { id: "testes", label: "Testes", icon: <FlaskConical className="w-3.5 h-3.5" /> },
-          { id: "codigo", label: "Código", icon: <FileCode2 className="w-3.5 h-3.5" />, badge: dirtyCount > 0 ? dirtyCount : undefined },
-        ];
+      : ABAS_DE_DESENVOLVIMENTO.map((a) => ({
+          id: a.id,
+          label: a.rotulo,
+          icon: ICONE_DE_DESENVOLVIMENTO[a.id],
+          badge: a.id === "codigo" && dirtyCount > 0 ? dirtyCount : undefined,
+        }));
 
   return (
     <header className="h-10 bg-fundo border-b border-borda px-3 flex items-center justify-between gap-3 shrink-0">

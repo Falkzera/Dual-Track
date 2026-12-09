@@ -34,7 +34,7 @@ const PASSOS = [
     icone: Kanban,
     titulo: "O desenvolvimento",
     texto: [
-      "O Kanban junta as histórias de todas as worktrees, da fila do mapa até a feita. Sessões mostra cada Claude aberto no projeto, com a árvore dos agentes e o passo de cada um.",
+      "O Kanban junta as histórias de todas as worktrees, da fila do mapa até a feita, e mostra no cartão de cada tarefa o Claude que trabalha nela, com a árvore dos agentes e o passo de cada um. Um clique na sessão abre o detalhe dela ao lado.",
       "Testes mostra a fila e o resultado de cada teste. Código mostra a árvore de arquivos e o que mudou em cada um.",
     ],
   },

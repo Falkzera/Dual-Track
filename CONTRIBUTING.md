@@ -36,7 +36,7 @@ O app roda no macOS. O código compila e os testes rodam no Linux (é onde o CI 
 - Node 26 e pnpm 11 (`npm install -g pnpm@11.3.0`)
 - Rust estável (`rustup`)
 - As ferramentas de linha de comando do Xcode (`xcode-select --install`)
-- O Claude Code, para ver as sessões. Sem ele o app abre, mas a aba Sessões fica vazia
+- O Claude Code, para ver as sessões. Sem ele o app abre, mas o Kanban fica sem as sessões
 - Opcional, o OrbStack, para a fila de testes, e o servidor de voz descrito no `scripts/agent.md`
 
 ```bash
