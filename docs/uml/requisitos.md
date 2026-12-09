@@ -1,4 +1,4 @@
-> **Estado:** em validação; a 0.5, com o UC25, revisada pelo agente revisor em 09/12/2026 e a validar pelo dono · **Versão:** 0.5 · **Data:** 09/12/2026 · **Origem:** o código na `main` (commit e301239), o `docs/produto.md`, o `docs/mapa-de-historias.md`, o README, o CLAUDE.md e os `agent.md`
+> **Estado:** em validação; a 0.5, com o UC25, revisada pelo agente revisor em 09/12/2026 e a validar pelo dono, e a 0.6, com o UC26, a revisar pelo agente revisor · **Versão:** 0.6 · **Data:** 09/12/2026 · **Origem:** o código na `main` (commit e301239), o `docs/produto.md`, o `docs/mapa-de-historias.md`, o README, o CLAUDE.md e os `agent.md`
 
 # Documento de requisitos · Dual-Track Studio
 
@@ -101,6 +101,7 @@ Um diagrama por assunto. Os assuntos seguem as atividades do story map que já t
 | UC23 | Ler a onda da worktree | Acompanhar a entrega | (incluído) | Essencial | C01 | [UC23](casos-de-uso/UC23-ler-a-onda-da-worktree.md) |
 | UC24 | Ler o andamento do git | Acompanhar a entrega | (incluído) | Essencial | C46, C47, C48 | [UC24](casos-de-uso/UC24-ler-o-andamento-do-git.md) |
 | UC25 | Ver a UML do projeto | Decidir o que construir | Dono do projeto | Essencial | C53 | [UC25](casos-de-uso/UC25-ver-a-uml-do-projeto.md) |
+| UC26 | Ler o quadro de construção | Acompanhar a entrega | (incluído) | Importante | C49 | [UC26](casos-de-uso/UC26-ler-o-quadro-de-construcao.md) |
 
 ## 4. Requisitos não funcionais genéricos
 
@@ -144,6 +145,7 @@ As RN-01 a RN-09 são as do `docs/produto.md`. As RN-10 em diante foram escritas
 | RN-16 | Os ajustes, o nome, a cor e o grupo das sessões e os limites do agente ficam guardados no aparelho, nunca no projeto | UC06, UC13, UC18 | Mapa, H9.1 (o nome, a cor e o grupo), RNF-09 e F8 (os ajustes); os limites, deduzidos do `useNaoFaz.ts` |
 | RN-17 | Todo estado no Kanban diz de que fonte veio (o diário da onda, o quadro de tarefas, o git, que inclui os PRs que entraram na base, e o mapa), e duas fontes que discordam aparecem as duas, sem o painel escolher uma em silêncio | UC19, UC24 | Produto, proposta da onda 15 |
 | RN-18 | A imagem de um documento da UML só é lida de dentro do projeto: o link que sai dele, ou o link simbólico que aponta para fora dele, não é seguido, e só se lê arquivo de imagem (png, jpg, jpeg, gif, webp ou svg) de até 10 MB | UC25 | Mapa, H17.1, RNF-03 |
+| RN-19 | O estado de uma tarefa do quadro de construção sai só dos arquivos dela: feita só com o arquivo do fim, em andamento com a pasta da tarefa, e livre ou esperando pelas dependências. O ID que não é só letra, número, ponto, hífen e sublinhado não vira tarefa nem caminho de arquivo, e o quadro é lido, nunca escrito | UC19, UC26 | Mapa, H16.1 (C49) |
 
 ## Pontos a validar
 
@@ -163,3 +165,4 @@ As RN-01 a RN-09 são as do `docs/produto.md`. As RN-10 em diante foram escritas
 | 0.3 | 09/12/2026 | Onda 15: o UC24 (ler o andamento do git) e a RN-17 (a fonte de cada estado) |
 | 0.4 | 09/12/2026 | Revisão do agente revisor e decisões do desenvolvimento, a validar pelo dono: os cartões da onda 15 nas fichas que ela muda, o Git com a UC03 e a UC24, a RN-15 só para as histórias do diário, a RN-17 como o produto a escreve, o que fica fora (2.1) e as referências (1.4) até a F26 e o C54 |
 | 0.5 | 09/12/2026 | Onda 17 (H17.1): o UC25 (ver a UML do projeto) e a RN-18 (a imagem só de dentro do projeto) |
+| 0.6 | 09/12/2026 | Onda 16 (H16.1): o UC26 (ler o quadro de construção) e a RN-19 (o estado da tarefa pelos arquivos dela) |
