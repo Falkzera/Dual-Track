@@ -6,7 +6,7 @@
 //! achados da supervisão (`supervisao/<ID>.md`), da história H16.2. Só se lê: quem escreve são
 //! as sessões, pelos comandos do próprio projeto. O estado de cada tarefa é a tela que dá (RN-19).
 
-use crate::{git, worktree};
+use crate::{formato, git, worktree};
 use serde::Serialize;
 use std::collections::HashMap;
 use std::fs;
@@ -160,6 +160,11 @@ fn arquivo_dentro(dentro: &Path, caminho: &Path) -> Option<(PathBuf, u64)> {
     (real.starts_with(dentro) && meta.is_file()).then_some((real, meta.len()))
 }
 
+/// O texto tem a tabela do quadro, com ao menos uma linha: a conferência do quadro apontado.
+pub fn tem_tabela(texto: &str) -> bool {
+    !linhas_do_quadro(texto).is_empty()
+}
+
 /// O texto de um arquivo dentro de `dentro`, até o limite. O byte que não é UTF-8 vira "\u{fffd}".
 fn texto_dentro(dentro: &Path, caminho: &Path) -> Option<String> {
     let (real, tamanho) = arquivo_dentro(dentro, caminho).filter(|(_, n)| *n <= TAMANHO_MAXIMO)?;
@@ -249,12 +254,25 @@ fn largadas_em(tarefas: &Path) -> Vec<String> {
     fs::read_dir(pasta).map(|itens| itens.flatten().filter_map(|e| e.file_name().to_str().map(String::from)).collect()).unwrap_or_default()
 }
 
-/// O quadro é o Markdown com mais tarefas pegas na pasta `tarefas/` ao lado e, empatando, com
-/// mais linhas: o exemplo de um guia ao lado do quadro não toma o lugar dele.
+/// O quadro apontado na tela (UC28), com a pasta `tarefas/` de verdade ao lado.
+fn o_apontado(raiz: &Path) -> Option<Candidato> {
+    let md = formato::apontado(raiz, formato::Qual::Quadro)?;
+    let ao_lado = md.parent()?.join("tarefas");
+    if !fs::symlink_metadata(&ao_lado).is_ok_and(|m| m.is_dir()) {
+        return None;
+    }
+    let tarefas = linhas_do_quadro(&texto_dentro(raiz, &md)?);
+    (!tarefas.is_empty()).then(|| ((usize::MAX, 0), md, ao_lado.canonicalize().unwrap_or(ao_lado), tarefas))
+}
+
+/// O quadro apontado na tela vem primeiro. Sem ele, o quadro é o Markdown com mais tarefas pegas
+/// na pasta `tarefas/` ao lado e, empatando, com mais linhas: o exemplo de um guia ao lado do
+/// quadro não toma o lugar dele.
 fn quadro_na_raiz(raiz: &Path) -> Option<QuadroDeConstrucao> {
     let raiz = raiz.canonicalize().ok()?;
-    let mut melhor: Option<Candidato> = None;
-    for pasta in pastas_com_tarefas(&raiz) {
+    let mut melhor: Option<Candidato> = o_apontado(&raiz);
+    let pastas = if melhor.is_some() { Vec::new() } else { pastas_com_tarefas(&raiz) };
+    for pasta in pastas {
         let Some(tarefas_dir) = pasta.join("tarefas").canonicalize().ok().filter(|p| p.starts_with(&raiz)) else { continue };
         let Ok(itens) = fs::read_dir(&pasta) else { continue };
         let mut mds: Vec<PathBuf> = itens.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "md")).collect();

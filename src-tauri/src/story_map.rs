@@ -39,7 +39,11 @@ pub struct OndaDoMapa {
     pub fila: Vec<ItemDaFila>,
 }
 
+/// O mapa apontado na tela (UC28) vem primeiro; sem ele, o de nome conhecido em `docs/`.
 pub fn caminho_do_mapa(worktree: &Path) -> Option<PathBuf> {
+    if let Some(apontado) = crate::formato::apontado(worktree, crate::formato::Qual::Mapa) {
+        return Some(apontado);
+    }
     ["docs/02-mapa-de-historias.md", "docs/mapa-de-historias.md"]
         .iter()
         .map(|r| worktree.join(r))
