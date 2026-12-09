@@ -66,6 +66,7 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | C48 | Começar | O diagnóstico pelo que reconheceu. Diz que fontes achou (git, PRs, diário, quadro de tarefas, mapa, UML) e o que cada tela vai mostrar, e só pede ao Claude o que de fato não existe, sem reescrever o que está noutro formato | O7, O1, F12, F25 | `E` | `$$` | `♥♥♥` | verde | 15 |
 | C49 | Acompanhar a entrega | O quadro de construção no Kanban. Um quadro de tarefas em Markdown (ID, tarefa, depende de), com o estado de cada tarefa em arquivos (dono, notas, feita, largada) e um diário de eventos, vira as colunas livre, esperando dependência, em andamento e feita, com o dono, a última nota, a worktree e o PR da tarefa, e o alerta de 3 h sem nota | O7, F24, F25 | `EE` | `$$$` | `♥♥♥` | amarela, o formato só foi visto num projeto, e o quadro fica fora do git, só no checkout principal (D7) | 16 |
 | C50 | Orquestrar as sessões | O que espera o dono. As perguntas que os agentes deixam para o dono e os achados de um agente supervisor aparecem no sino e no cartão da tarefa, separados do que já foi respondido | O7, O3, F24 | `E` | `$$` | `♥♥♥` | amarela, saber o que já foi respondido depende do formato do arquivo de perguntas | 16 |
+| C56 | Orquestrar as sessões | Responder na tela. A pergunta aberta que o agente deixou no quadro de construção se responde na janela "Esperando você", e a resposta vai para o arquivo de perguntas, na pergunta, no formato que os agentes já leem | O3, F30 | `E` | `$$` | `♥♥♥` | amarela, o painel passa a gravar num arquivo que os agentes também escrevem ao mesmo tempo | 16 |
 | C51 | Por baixo | O formato apontado na tela. Quando o reconhecimento falha, a pessoa diz na tela onde está o quadro, o mapa ou o diário, e a escolha fica guardada no app, nunca no projeto (D8) | O7, F25 | `E` | `$$` | `♥♥` | verde | 16 |
 | C52 | Decidir o que construir | O mapa em qualquer formato do método. Títulos numerados (`## 1. O esqueleto`), o esqueleto como story map, a tabela das ondas com a coluna de estado, a fila, histórias H-01 ou H1.2, cenários em bloco gherkin ou em lista Dado, Quando, Então, e a CSD e as falas num documento de discovery à parte | O7, O2, F24 | `EE` | `$$$` | `♥♥♥` | verde | 17 |
 | C53 | Decidir o que construir | A UML na tela pelas imagens que o projeto gera. Os documentos da UML por tipo (casos de uso, fichas, classes, objetos, sequência), a imagem de cada diagrama que o projeto já gerou, achada pelo link no documento ou pela pasta `imagens/`, o documento legível embaixo e o estado de validação de cada um | O7, O2, F23, F27, F29 | `E` | `$$$` | `♥♥♥` | verde | 17 |
@@ -91,7 +92,7 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | 13 · A segurança e as cercas | C41, C42, C43 | 5 | 8 | 6 | 2 amarelas | proposta de 2026-11-26, a confirmar pelo dono |
 | 14 · A gestão que mede | C44, C45, C33 | 5 | 6 | 6 | verdes | proposta de 2026-11-26, a confirmar pelo dono |
 | 15 · Qualquer projeto no Kanban | C46, C47, C48 | 5 | 8 | 8 | verdes | feita, na main (b5c9da0) |
-| 16 · O quadro de construção | C49, C50, C51 | 4 | 7 | 8 | 2 amarelas | confirmada pelo dono em 2026-12-09, logo depois da H17.1 (F28); a H16.1 (C49), a H16.2 (C50) e a H16.3 (C51) em construção |
+| 16 · O quadro de construção | C49, C50, C51, C56 | 5 | 9 | 11 | 3 amarelas | confirmada pelo dono em 2026-12-09, logo depois da H17.1 (F28); a H16.1 (C49), a H16.2 (C50) e a H16.3 (C51) em construção |
 | 17 · Os documentos em qualquer formato | C52, C53, C54, C55 | 6 | 10 | 10 | 2 amarelas | confirmada pelo dono em 2026-12-09; a H17.1 (C53) veio na frente da 16 (F28) |
 
 **A fila.** A H17.1 (a UML na tela), depois a onda 16, a começar pela H16.1 (o quadro de construção no Kanban) e pela H16.2 (o que espera o dono), e o resto da 17, e então a 11 e a 10, por decisão do dono em 2026-12-09 (F28 e F26) e em 2026-11-26 (F19). As ondas 12 a 14 são a proposta do mesmo dia para a gestão do uso da IA (F16, F17, O6) e esperam o dono confirmar a ordem e os valores. O C31 (uma worktree por cartão) é o cartão que leva a C10 adiante, com o Dual-Track lançando o agente, e espera o dono escolher a onda dele. Os cartões C30 e C32 vêm do roteiro e ainda não têm onda, porque o dono não falou deles nestas conversas. O C34 espera o ghostty-web trocar o tema com o terminal aberto, ou o WebAssembly oficial do libghostty. As ondas 15 a 17 são a proposta de 2026-12-09 para o painel ler o formato de cada projeto (F23 a F25, O7), depois que o primeiro projeto real construído pelo método apareceu vazio nele (C13 do produto). A 15 passou na frente da 11 porque sem ela o Kanban de um projeto assim fica vazio (F26), e já está na main. A UML na tela passou na frente da 16 porque o projeto real já gera a imagem de cada diagrama, e o dono quer ver os diagramas desde a primeira conversa (F23, F28, F29). Pegar cartão fora da fila é decisão do dono, escrita aqui com o motivo.
@@ -116,7 +117,7 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | **Onda 13** | | | C42 cercas valendo · C43 texto é dado | | C41 segurança por história | |
 | **Onda 14** | | | | C44 limite do andamento · C45 checkpoint · C33 rastreabilidade | | |
 | **Onda 15** | C48 diagnóstico pelo que reconheceu | | | C47 Kanban pelo git e pelos PRs | | C46 leitores por fonte |
-| **Onda 16** | | | C50 o que espera o dono | C49 quadro de construção | | C51 formato apontado |
+| **Onda 16** | | | C50 o que espera o dono · C56 responder na tela | C49 quadro de construção | | C51 formato apontado |
 | **Onda 17** | | C52 mapa em qualquer formato · C53 UML na tela · C55 Mermaid desenhado | | | C54 portão da documentação | |
 
 ## Onda 15 · Qualquer projeto no Kanban
@@ -552,6 +553,53 @@ Cenário: o quadro apontado que deixou de ser quadro não vale
   Quando o dono abre o diagnóstico
   Então o painel procura o quadro sozinho, e o item diz que o apontado perdeu a tabela ou a pasta "tarefas/"
 ```
+
+### H16.4 · Responder na tela (C56) · trilha crítica
+
+Como dono, quero responder na janela "Esperando você" a pergunta que um agente me deixou no quadro de construção, para não abrir o arquivo de perguntas e o agente achar a resposta onde já procura.
+
+- Origem: O3, F30 · RNF-01, RNF-03, RNF-10
+- Crítica porque o painel passa a gravar no projeto observado, num arquivo que os agentes também escrevem. A resposta entra na seção da pergunta, na linha "**Resposta do dono (<data>):**" que a RN-20 já reconhece, e só se a pergunta não mudou desde a leitura (RN-22, UC29). A exceção da regra 2 do CLAUDE.md passa a incluir o arquivo de perguntas.
+
+```gherkin
+Cenário: a resposta vai para a pergunta, no formato que os agentes leem
+  Dado no arquivo de perguntas a seção "## 09/12/2026 · E2.4 · O atalho na busca", sem resposta
+  Quando o dono escreve "sim, com o atalho" debaixo dela, na janela "Esperando você", e clica em "Responder"
+  Então a seção ganha no fim, depois de uma linha em branco, a linha "**Resposta do dono (09/12/2026):** sim, com o atalho", com a data do dia
+  E a pergunta passa às respondidas, e o sino conta uma a menos
+
+Cenário: só a linha da resposta entra no arquivo
+  Dado outras perguntas antes e depois da respondida
+  Quando o dono responde
+  Então o resto do arquivo fica igual, byte a byte
+
+Cenário: a pergunta nova que o agente escreve enquanto isso continua no arquivo
+  Dado a janela aberta, e um agente que acrescenta uma pergunta no fim do arquivo
+  Quando o dono responde a uma pergunta lida antes
+  Então a resposta entra na pergunta dela, e a pergunta nova continua no arquivo
+
+Cenário: a pergunta que mudou desde a leitura não recebe a resposta
+  Dado a janela aberta, e um agente que muda o texto da pergunta
+  Quando o dono responde a ela
+  Então nada é gravado, a janela diz que a pergunta mudou e mostra a nova, e a resposta fica na caixa
+
+Cenário: a resposta não abre seção nem bloco de código
+  Dado uma resposta com uma linha que começa com "## " ou com "```"
+  Quando o dono responde
+  Então essa linha é gravada com uma barra invertida na frente, e as perguntas do arquivo continuam as mesmas
+
+Cenário: ficar com a resposta sugerida
+  Dado a pergunta com a linha "**Resposta sugerida.** a opção 1"
+  Quando o dono clica em "Fica a sugerida"
+  Então a caixa recebe "Fica a resposta sugerida.", e nada é gravado até ele clicar em "Responder"
+
+Cenário: sem texto, nada é gravado
+  Dado a caixa da resposta vazia ou só com espaços
+  Quando o dono olha a pergunta
+  Então o botão "Responder" fica desligado
+```
+
+Fora do escopo: mandar a resposta para a sessão do agente (o agente lê o arquivo de perguntas no tempo dele), mudar uma resposta já escrita e responder as perguntas que a resposta geral do mesmo dia deixou a conferir.
 
 ## Onda 17 · Os documentos em qualquer formato
 

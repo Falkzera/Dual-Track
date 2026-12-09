@@ -89,6 +89,7 @@ Nas falas deste dia, o que está entre colchetes substitui o nome de um projeto 
 - **F27** "os diagramas ja estao em png e tbm em arquivo .md [...] mas eu abri a pasta [do projeto real] e queria que tudo desse projeto fosse trackeado. como isso seria possivel?"
 - **F28** "sim, pode começar pela UML e seguir pra 16" (resposta à proposta de mostrar a UML na tela pelas imagens que o projeto já gera, antes da onda 16)
 - **F29** "veja como o projeto [real] montou os diagramas! os png! achei MUITO BOM no formato tanto .md quanto no PNG, gostei demais, ficou muito legivel para mim!"
+- **F30** "vi que tem alguns pontos esperando com perguntas para mim. poderiamos ter algum canal, onde eu vejo a pergunta e consiga "responder" por ali mesmo! ai sim seria muito bacana!" (olhando o cartão de uma tarefa com perguntas esperando por ele)
 
 ## Problema declarado
 
@@ -213,7 +214,7 @@ O rigor de um projeto vem de dois eixos. A zona diz quanto se sabe do problema e
 | RN-02 | Cenário aprovado é o que o diário diz que passou, e o que não tem teste automático aparece como "conferir na mão" | CLAUDE.md, regra 5 | Teste da telemetria |
 | RN-03 | A cor do cartão é a confiança, verde quando se sabe fazer, amarela com uma dúvida a tirar e vermelha com incerteza grande | Convenção do mapa, F11 | H8.3 |
 | RN-04 | A onda tem até 3 cartões, esforço somado até 5 (E vale 1, EE vale 2, EEE vale 3), pelo menos 4 $ e 4 ♥ e no máximo 1 vermelho | Sequenciador da Lean Inception | H8.2, H8.3 |
-| RN-05 | O painel grava no mapa só a edição que a pessoa salvou, só as linhas que ela muda e só se o arquivo não mudou desde a leitura | CLAUDE.md, regra 2, F11 | H8.2 |
+| RN-05 | O painel grava no mapa só a edição que a pessoa salvou, só as linhas que ela muda e só se o arquivo não mudou desde a leitura; na resposta a uma pergunta do quadro, só a linha da resposta e só se a pergunta não mudou (RN-22, UC29) | CLAUDE.md, regra 2, F11 | H8.2 |
 | RN-06 | Só reabre um projeto que já foi aberto pela janela de escolher pasta | Segurança da ponte com a tela | Teste do projeto aberto |
 | RN-07 | A sessão sem trabalhar e sem mudar de estado há mais de 1 h fica quieta e sai do sino e do Dock | C13 | Teste das sessões |
 | RN-08 | A história da trilha crítica só passa da revisão quando a revisão de engenharia e a de segurança rodaram e cada achado foi consertado ou respondido. Sem o registro delas no diário, a história aparece como "conferir na mão" (proposta) | F17, Definition of Done | Onda 12 e 13 |

@@ -1,4 +1,4 @@
-> **Estado:** em validação; a 0.5, com o UC25, revisada pelo agente revisor em 09/12/2026 e a validar pelo dono, a 0.6, com o UC26, revisada pelo agente revisor em 09/12/2026 e a validar pelo dono, a 0.7, com o UC27, revisada pelo agente revisor em 09/12/2026 e a validar pelo dono, e a 0.8, com o UC28, revisado pelo agente revisor em 09/12/2026, a validar pelo dono · **Versão:** 0.8 · **Data:** 09/12/2026 · **Origem:** o código na `main` (commit e301239), o `docs/produto.md`, o `docs/mapa-de-historias.md`, o README, o CLAUDE.md e os `agent.md`
+> **Estado:** em validação; a 0.5, com o UC25, revisada pelo agente revisor em 09/12/2026 e a validar pelo dono, a 0.6, com o UC26, revisada pelo agente revisor em 09/12/2026 e a validar pelo dono, a 0.7, com o UC27, revisada pelo agente revisor em 09/12/2026 e a validar pelo dono, a 0.8, com o UC28, revisada pelo agente revisor em 09/12/2026 e a validar pelo dono, e a 0.9, com o UC29, rascunho, a revisar pelo agente revisor · **Versão:** 0.9 · **Data:** 09/12/2026 · **Origem:** o código na `main` (commit e301239), o `docs/produto.md`, o `docs/mapa-de-historias.md`, o README, o CLAUDE.md e os `agent.md`
 
 # Documento de requisitos · Dual-Track Studio
 
@@ -104,6 +104,7 @@ Um diagrama por assunto. Os assuntos seguem as atividades do story map que já t
 | UC25 | Ver a UML do projeto | Decidir o que construir | Dono do projeto | Essencial | C53 | [UC25](casos-de-uso/UC25-ver-a-uml-do-projeto.md) |
 | UC26 | Ler o quadro de construção | Acompanhar a entrega | (incluído) | Importante | C49, C50 | [UC26](casos-de-uso/UC26-ler-o-quadro-de-construcao.md) |
 | UC27 | Ver o que espera o dono | Orquestrar as sessões | Dono do projeto | Importante | C50 | [UC27](casos-de-uso/UC27-ver-o-que-espera-o-dono.md) |
+| UC29 | Responder uma pergunta do quadro | Orquestrar as sessões | Dono do projeto | Importante | C56 | [UC29](casos-de-uso/UC29-responder-uma-pergunta-do-quadro.md) |
 
 ## 4. Requisitos não funcionais genéricos
 
@@ -113,7 +114,7 @@ Os do `docs/produto.md`, com os mesmos IDs, e dois deduzidos do código. O tipo 
 |---|---|---|---|
 | RNF-01 | Desempenho | A janela não congela | Todo comando do Tauri que toca disco, git ou processo é assíncrono |
 | RNF-02 | Desempenho | A leitura periódica não empilha | Toda leitura periódica tem a guarda de "já estou lendo" |
-| RNF-03 | Segurança | O painel só lê o projeto observado, com a exceção da RN-05 | Git com `--no-optional-locks`, e toda leitura nova da leitura rápida tem teste do que passa e do que é barrado |
+| RNF-03 | Segurança | O painel só lê o projeto observado, com as exceções da RN-05 e da RN-22 | Git com `--no-optional-locks`, e toda leitura nova da leitura rápida tem teste do que passa e do que é barrado |
 | RNF-04 | Confiabilidade | A tela não inventa estado | O que não se sabe aparece como pendente, desconhecido ou "conferir na mão", nunca como verde |
 | RNF-05 | Adequação a padrões | Nada fixo de uma onda, de uma história ou de uma pasta | Nenhum caminho de projeto ou da máquina de quem desenvolve no código, e dado de exemplo só no modo navegador e nos testes |
 | RNF-06 | Adequação a padrões | Arquivo pequeno | Nenhum arquivo passa de 400 linhas, e os que passam estão nas dívidas |
@@ -150,6 +151,7 @@ As RN-01 a RN-09 são as do `docs/produto.md`. As RN-10 em diante foram escritas
 | RN-19 | O estado de uma tarefa do quadro de construção sai só dos arquivos dela: feita só com o arquivo do fim, em andamento com a pasta da tarefa, e livre ou esperando pelas dependências. O ID que não é só letra, número, ponto, hífen e sublinhado não vira tarefa nem caminho de arquivo, e o quadro é lido, nunca escrito | UC19, UC26 | Mapa, H16.1 (C49) |
 | RN-20 | Uma pergunta do quadro está respondida quando a seção dela tem a resposta escrita (a linha "**Resposta ...:**" com texto, fora de um bloco de código) ou quando a data dela vem antes da de uma resposta geral (a seção "Respostas" com a data), e a tela diz qual das duas. A do mesmo dia da resposta geral fica respondida com "conferir na mão", porque pode ter vindo depois dela. O arquivo de perguntas que não se deixa ler conta no sino, a conferir. A sem resposta fica aberta, no sino e no cartão da tarefa dela. O achado da supervisão só conta enquanto a tarefa não está feita. O painel não escreve nas perguntas nem na supervisão | UC27 | Mapa, H16.2 (C50) |
 | RN-21 | O formato apontado na tela fica guardado no app, por projeto, como o caminho do arquivo relativo à pasta do projeto, e nunca no projeto. Só vale um `.md` dentro do projeto, na pasta lida ou na principal do repositório, e fora de outra worktree ou de outro repositório que fique dentro dele; o quadro apontado precisa de até 1 MB, da tabela "ID", "Tarefa" e "Depende de" e da pasta `tarefas/` ao lado. O apontado vem antes do que o painel acha sozinho, em qualquer das pastas lidas; o que não existe na worktree, ou deixou de ser um quadro, não vale, e o painel volta a procurar | UC28 | Mapa, H16.3 (C51) |
+| RN-22 | A resposta do dono a uma pergunta do quadro é gravada no arquivo de perguntas só quando ele clica em "Responder", só como a linha "**Resposta do dono (dd/mm/aaaa):** <resposta>" no fim da seção da pergunta, depois de uma linha em branco, e só se a seção ainda está no arquivo como a janela a leu, uma vez só. O resto do arquivo fica como está, inclusive o que os agentes escreveram depois da leitura. A linha da resposta que começa com "#", "```" ou "~~~" ganha uma barra invertida na frente, para não abrir seção nem bloco de código | UC29 | Mapa, H16.4 (C56), RNF-03 |
 
 ## Pontos a validar
 
@@ -172,3 +174,4 @@ As RN-01 a RN-09 são as do `docs/produto.md`. As RN-10 em diante foram escritas
 | 0.6 | 09/12/2026 | Onda 16 (H16.1): o UC26 (ler o quadro de construção) e a RN-19 (o estado da tarefa pelos arquivos dela) |
 | 0.7 | 09/12/2026 | Onda 16 (H16.2): o UC27 (ver o que espera o dono) e a RN-20 (a pergunta respondida e a aberta) |
 | 0.8 | 09/12/2026 | Onda 16 (H16.3): o UC28 (apontar o formato do projeto) e a RN-21 (o formato apontado, guardado no app) |
+| 0.9 | 09/12/2026 | Onda 16 (H16.4): o UC29 (responder uma pergunta do quadro), a RN-22 (a resposta gravada na pergunta) e a exceção nova da RNF-03 |

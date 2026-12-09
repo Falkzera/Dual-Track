@@ -22,6 +22,7 @@ A primeira rodada do agente revisor, em 07/12/2026, não reprovou nenhum documen
 | B | Onda 16, de 09/12/2026 (H16.1): a UC26 nova (0.1) e as versões novas da UC19 (0.5), do documento de requisitos (0.6) e do diagrama Acompanhar a entrega (0.5) | em validação, revisado pelo agente revisor em 09/12/2026 | |
 | B | Onda 16, de 09/12/2026 (H16.2): a UC27 nova (0.1) e as versões novas da UC26 (0.2), do documento de requisitos (0.7) e do diagrama Orquestrar as sessões (0.2) | em validação, revisado pelo agente revisor em 09/12/2026 | |
 | B | Onda 16, de 09/12/2026 (H16.3): a UC28 nova (0.1) e as versões novas da UC03 (0.6), do documento de requisitos (0.8) e do diagrama Começar (0.6) | em validação, revisado pelo agente revisor em 09/12/2026 | |
+| B | Onda 16, de 09/12/2026 (H16.4): a UC29 nova (0.1) e as versões novas da UC27 (0.2), do documento de requisitos (0.9) e do diagrama Orquestrar as sessões (0.3) | rascunho, a revisar pelo agente revisor | |
 | C | [Classes · os requisitos e a entrega](classes.md) | em validação, revisado pelo agente revisor em 07/12/2026 | |
 | C | [Classes · as sessões e o terminal](classes-sessoes-e-terminal.md) | em validação, revisado pelo agente revisor em 07/12/2026 | |
 | C | [Objetos](objetos.md) | em validação, revisado pelo agente revisor em 07/12/2026 | |
@@ -59,6 +60,7 @@ A primeira rodada do agente revisor, em 07/12/2026, não reprovou nenhum documen
 | UC26 | [Ler o quadro de construção](casos-de-uso/UC26-ler-o-quadro-de-construcao.md) | Acompanhar a entrega | (incluído) | Importante |
 | UC27 | [Ver o que espera o dono](casos-de-uso/UC27-ver-o-que-espera-o-dono.md) | Orquestrar as sessões | Dono do projeto | Importante |
 | UC28 | [Apontar o formato do projeto](casos-de-uso/UC28-apontar-o-formato-do-projeto.md) | Começar | Dono do projeto | Importante |
+| UC29 | [Responder uma pergunta do quadro](casos-de-uso/UC29-responder-uma-pergunta-do-quadro.md) | Orquestrar as sessões | Dono do projeto | Importante |
 
 ## Como ler os diagramas
 

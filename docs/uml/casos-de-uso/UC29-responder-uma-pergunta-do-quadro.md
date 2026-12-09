@@ -1,0 +1,58 @@
+> **Estado:** rascunho, a revisar pelo agente revisor · **Versão:** 0.1 · **Data:** 09/12/2026 · **Origem:** C56, O3 e F30, a história H16.4 do mapa · **Diagrama:** [Orquestrar as sessões](diagrama-orquestrar-as-sessoes.md)
+
+# UC29 · Responder uma pergunta do quadro
+
+- **Identificação:** UC29
+- **Caso de uso:** Responder uma pergunta do quadro
+- **Breve descrição:** Na janela "Esperando você", o dono escreve a resposta de uma pergunta aberta que um agente deixou no quadro de construção. O painel grava a resposta no arquivo de perguntas do projeto, no fim da seção da pergunta, na linha que os agentes já leem e que o painel já reconhece como resposta. Só essa linha muda, e só se a pergunta não mudou desde a leitura.
+- **Ator:** Dono do projeto
+- **Prioridade:** Importante
+- **Pré-Condições:** a janela "Esperando você" aberta (UC27), com uma pergunta aberta do arquivo de perguntas, no app de desktop.
+- **Pós-Condições:** a seção da pergunta termina na linha "**Resposta do dono (dd/mm/aaaa):** <resposta>", e a pergunta conta como respondida (RN-20); o resto do arquivo e do projeto não mudou.
+- **Pontos de extensão:** nenhum
+- **Sequência Típica de Eventos (Fluxo Básico):**
+
+| Ação do ator | Resposta do sistema |
+|---|---|
+| 1. Este caso de uso começa quando o Dono do projeto escreve a resposta na caixa de uma pergunta aberta, na janela "Esperando você", e clica em "Responder". | 2. O sistema relê o quadro de construção (UC26) e o arquivo de perguntas ao lado dele, e acha nele a seção da pergunta exatamente como a janela a leu, uma vez só (RN-22). |
+| | 3. O sistema acrescenta no fim da seção, depois de uma linha em branco, a linha "**Resposta do dono (dd/mm/aaaa):** <resposta>", com a data do dia, e grava o arquivo. O resto dele fica como está, inclusive o que um agente escreveu depois da leitura. |
+| | 4. O sistema relê o quadro: a pergunta passa às respondidas, e o sino conta uma a menos. |
+
+- **Sequências Alternativas (Fluxos Alternativos):**
+
+**1a. A pergunta traz uma resposta sugerida (a linha que começa com "**Resposta sugerida"), e o Dono do projeto clica em "Fica a sugerida":**
+1. O sistema põe "Fica a resposta sugerida." na caixa, sem gravar nada.
+2. O fluxo segue no passo 1.
+
+**1b. A caixa está vazia ou só com espaços:**
+1. O botão "Responder" fica desligado.
+2. O caso termina.
+
+**2a. A seção mudou, sumiu ou aparece mais de uma vez no arquivo:**
+1. O sistema não grava nada, diz na janela que a pergunta mudou desde a leitura e relê o quadro, para a janela mostrar a pergunta como está agora. A resposta fica na caixa.
+2. O caso termina.
+
+**2b. O projeto não tem mais o quadro, o arquivo de perguntas não se deixa ler (passa de 1 MB ou não é UTF-8) ou a data do dia não veio no formato dd/mm/aaaa:**
+1. O sistema não grava nada e diz o motivo na janela.
+2. O caso termina.
+
+**3a. Uma linha da resposta começa com "#", "```" ou "~~~":**
+1. O sistema grava essa linha com uma barra invertida na frente, para a resposta não abrir uma seção nova nem um bloco de código no arquivo (RN-22).
+2. O fluxo segue no passo 3.
+
+- **Requisitos Não-Funcionais Específicos:**
+  - A releitura e a gravação correm fora da thread principal (RNF-01), e o botão fica desligado enquanto grava, uma resposta de cada vez.
+  - O painel grava no projeto só a linha da resposta (RNF-03, com a exceção da RN-22) e não chama a rede (RNF-10).
+  - Fora do app de desktop, no navegador, a janela não mostra a caixa de resposta.
+
+## Pontos a validar
+
+- **A exceção da regra 2 cresce.** O painel passa a gravar no arquivo de perguntas, que é do projeto observado (no projeto real, fora do git, na pasta principal). A trava é a seção da pergunta, e não o arquivo todo, porque os agentes escrevem nele o tempo todo e a trava no arquivo recusaria quase toda resposta. Entre reler e gravar passam milissegundos, e uma escrita de agente bem nesse instante pode se perder.
+- **O agente vê a resposta quando relê o arquivo.** O painel não avisa a sessão do agente: mandar a resposta ao terminal dele seria falar com o agente, e o arquivo de perguntas já é o canal do projeto.
+- **A data é a do dia, sem hora,** como as perguntas, e "Resposta do dono" é o rótulo que o projeto real já usa.
+
+## Histórico
+
+| Versão | Data | O que mudou |
+|---|---|---|
+| 0.1 | 09/12/2026 | Primeira versão, da história H16.4 (C56) |
