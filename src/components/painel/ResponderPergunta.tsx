@@ -40,6 +40,10 @@ export function ResponderPergunta({ pergunta, repoPath, onReler }: Props) {
     }
   }
 
+  if (!pergunta.respondivel) {
+    return <p className="text-[11px] text-amber-300 leading-snug">Um bloco de código desta pergunta não fecha e engole as seguintes: responda no arquivo de perguntas.</p>;
+  }
+
   return (
     <div className="space-y-1.5 pt-1">
       <textarea

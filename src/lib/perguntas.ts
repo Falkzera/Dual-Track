@@ -19,6 +19,12 @@ export interface Pergunta {
   resposta: string;
   /** A seção como está no arquivo, do título ao fim do corpo: o lugar da resposta dada na tela (UC29). */
   secao: string;
+  /** Falso quando um bloco de código da seção não fecha e engole as seções seguintes: a resposta
+   *  cairia noutra pergunta, e o dono responde no arquivo. */
+  respondivel: boolean;
+  /** A chave na tela, pelo título e pela ordem no arquivo entre as de título igual: a resposta que
+   *  está sendo escrita fica na pergunta dela quando chega outra. */
+  chave: string;
 }
 
 const DATA = /^(\d{2})\/(\d{2})\/(\d{4})$/;
@@ -37,8 +43,8 @@ const ordem = (data: string) => {
 };
 
 /** As seções `## ` do arquivo. O que está dentro de um bloco de código fica no corpo da seção. */
-function secoesDoArquivo(texto: string): { linha: string; titulo: string; corpo: string[] }[] {
-  const secoes: { linha: string; titulo: string; corpo: string[] }[] = [];
+function secoesDoArquivo(texto: string): { linha: string; titulo: string; corpo: string[]; fechada: boolean }[] {
+  const secoes: { linha: string; titulo: string; corpo: string[]; fechada: boolean }[] = [];
   let bloco: { c: string; n: number } | null = null;
   for (const linha of texto.replace(/\r\n/g, "\n").split("\n")) {
     if (bloco) {
@@ -46,11 +52,12 @@ function secoesDoArquivo(texto: string): { linha: string; titulo: string; corpo:
     } else if (cerca(linha)) {
       bloco = cerca(linha);
     } else if (linha.startsWith("## ")) {
-      secoes.push({ linha, titulo: linha.slice(3).trim(), corpo: [] });
+      secoes.push({ linha, titulo: linha.slice(3).trim(), corpo: [], fechada: true });
       continue;
     }
     secoes[secoes.length - 1]?.corpo.push(linha);
   }
+  if (bloco && secoes.length) secoes[secoes.length - 1].fechada = false;
   return secoes;
 }
 
@@ -86,9 +93,10 @@ const eRespostaGeral = (titulo: string) => semAcento(titulo).startsWith("respost
 export function perguntasDoQuadro(texto: string): Pergunta[] {
   const secoes = secoesDoArquivo(texto);
   const gerais = secoes.filter((s) => eRespostaGeral(s.titulo)).map((s) => valida(DATA_NO_TEXTO.exec(s.titulo))).filter(Boolean);
+  const vistas = new Map<string, number>();
   return secoes
     .filter((s) => !eRespostaGeral(s.titulo))
-    .map(({ linha, titulo, corpo }) => {
+    .map(({ linha, titulo, corpo, fechada }) => {
       const partes = titulo.split(" · ");
       const data = valida(DATA.exec(partes[0].trim()));
       const [referencia, assunto] = data ? (partes.length > 2 ? [partes[1], partes.slice(2).join(" · ")] : ["", partes.slice(1).join(" · ")]) : ["", titulo];
@@ -103,7 +111,18 @@ export function perguntasDoQuadro(texto: string): Pergunta[] {
           : mesmoDia
             ? `pela resposta geral de ${mesmoDia}, do mesmo dia: conferir na mão se ela veio depois`
             : "";
-      return { data, referencia: referencia.trim(), assunto: assunto.trim(), texto: corpo.join("\n").trim(), resposta, secao: [linha, ...corpo].join("\n") };
+      const vezes = vistas.get(titulo) ?? 0;
+      vistas.set(titulo, vezes + 1);
+      return {
+        data,
+        referencia: referencia.trim(),
+        assunto: assunto.trim(),
+        texto: corpo.join("\n").trim(),
+        resposta,
+        secao: [linha, ...corpo].join("\n"),
+        respondivel: fechada,
+        chave: `${titulo}#${vezes}`,
+      };
     });
 }
 
@@ -130,15 +149,3 @@ export function dataDeHoje(agora = new Date()): string {
 
 /** Sem texto, ou enquanto a resposta anterior grava, o botão "Responder" fica desligado. */
 export const podeResponder = (texto: string, gravando: boolean) => !gravando && texto.trim().length > 0;
-
-/** A chave de cada pergunta na tela, pelo título, e não pela posição: a resposta que está sendo
- *  escrita fica na pergunta dela quando outra chega na frente ou o texto desta muda. */
-export function chavesDasPerguntas(perguntas: Pergunta[]): string[] {
-  const vistas = new Map<string, number>();
-  return perguntas.map((p) => {
-    const base = [p.data, p.referencia, p.assunto].join("|");
-    const n = vistas.get(base) ?? 0;
-    vistas.set(base, n + 1);
-    return `${base}#${n}`;
-  });
-}

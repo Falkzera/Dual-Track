@@ -17,6 +17,53 @@ fn secao(texto: &str) -> &str {
     texto
 }
 
+// O exemplo que a tela também lê (src/lib/perguntas.test.ts): a seção é a que ela guarda, e o
+// arquivo depois da resposta é o que ela precisa ler com a E2.4 respondida.
+const ANTES: &str = include_str!("../../src/lib/fixtures/perguntas-antes.md");
+const SECAO: &str = include_str!("../../src/lib/fixtures/perguntas-secao.md");
+const DEPOIS: &str = include_str!("../../src/lib/fixtures/perguntas-depois.md");
+
+/// Regressão (revisão da H16.4): o separador de linha que o textarea deixa passar, o \r e o
+/// caractere invisível do começo do arquivo (U+FEFF) faziam a resposta gravada não ser lida como
+/// resposta pela tela, ou abrir um bloco de código que engolia a pergunta seguinte.
+#[test]
+fn a_resposta_gravada_e_a_que_a_tela_le() {
+    let resposta = "sim, com Ctrl+K\u{2028}e com o menu\r\n## não é seção\n\u{FEFF}```\rfim";
+    assert_eq!(responder_no_texto(ANTES, SECAO, resposta, HOJE).expect("responde"), DEPOIS);
+}
+
+/// Regressão (revisão da H16.4): a seção com um bloco de código que não fecha ia até o fim do
+/// arquivo, e a resposta caía na pergunta seguinte; duas seções juntas e a resposta geral também
+/// eram aceitas como uma pergunta.
+#[test]
+fn so_uma_pergunta_inteira_recebe_a_resposta() {
+    let texto = "## 09/12/2026 · E1 · Uma\n\n```ts\nconst x = 1;\n\n## 09/12/2026 · E6.3 · Outra\n\nE agora?\n";
+    assert!(responder_no_texto(texto, texto, "sim", HOJE).unwrap_err().contains("bloco de código"));
+    let duas = format!("{UMA}\n{OUTRA}");
+    assert!(responder_no_texto(&arquivo(), &duas, "sim", HOJE).unwrap_err().contains("uma pergunta"));
+    let geral = "## Respostas do dono · 08/12/2026 · ficam as sugeridas\n\nFicam.\n";
+    assert!(responder_no_texto(&format!("{geral}\n{UMA}"), geral, "sim", HOJE).unwrap_err().contains("uma pergunta"));
+    // O bloco que fecha, com "## " dentro, é parte da pergunta.
+    assert!(responder_no_texto(ANTES, SECAO, "sim", HOJE).is_ok());
+}
+
+/// Regressão (revisão da H16.4): o arquivo com CRLF era recusado como "a pergunta mudou", para
+/// sempre; a resposta grande levava o arquivo a mais de 1 MB, e ele deixava de ser lido; os espaços
+/// do fim da última linha da pergunta pulavam para depois da resposta; e o título que começa outro
+/// título recusava a pergunta sem corpo.
+#[test]
+fn os_casos_de_borda_do_arquivo() {
+    let crlf = arquivo().replace('\n', "\r\n");
+    assert!(responder_no_texto(&crlf, UMA, "sim", HOJE).unwrap_err().contains("CRLF"));
+    assert!(responder_no_texto(&arquivo(), UMA, &"x".repeat(1_100_000), HOJE).unwrap_err().contains("1 MB"));
+    let com_espacos = "## 09/12/2026 · E1 · Uma\n\nlinha com quebra  \n";
+    let novo = responder_no_texto(com_espacos, com_espacos, "sim", HOJE).expect("responde");
+    assert_eq!(novo, "## 09/12/2026 · E1 · Uma\n\nlinha com quebra  \n\n**Resposta do dono (09/12/2026):** sim\n");
+    let prefixo = "## 09/12/2026 · E1 · Uma\n## 09/12/2026 · E1 · Uma outra\n";
+    let novo = responder_no_texto(prefixo, "## 09/12/2026 · E1 · Uma", "sim", HOJE).expect("responde");
+    assert_eq!(novo, "## 09/12/2026 · E1 · Uma\n\n**Resposta do dono (09/12/2026):** sim\n\n## 09/12/2026 · E1 · Uma outra\n");
+}
+
 /// "a resposta vai para a pergunta" e "só a linha da resposta entra no arquivo".
 #[test]
 fn a_resposta_entra_no_fim_da_secao_e_o_resto_fica_igual() {
@@ -110,4 +157,12 @@ fn grava_no_arquivo_de_perguntas_do_quadro() {
     assert!(responder_nas_raizes(std::slice::from_ref(&raiz), UMA, "sim", HOJE).is_err());
     assert!(!perguntas(&raiz).exists());
     assert!(responder_nas_raizes(&[raiz.join("construcao/tarefas")], UMA, "sim", HOJE).is_err());
+
+    // A gravação não deixa arquivo a mais na pasta do quadro.
+    fs::write(perguntas(&raiz), arquivo()).unwrap();
+    responder_nas_raizes(std::slice::from_ref(&raiz), UMA, "sim", HOJE).expect("grava");
+    let mut nomes: Vec<_> = fs::read_dir(raiz.join("construcao")).unwrap().flatten().map(|e| e.file_name().to_string_lossy().to_string()).collect();
+    nomes.sort();
+    assert_eq!(nomes, ["QUADRO.md", "perguntas.md", "tarefas"]);
+    let _ = fs::remove_dir_all(&raiz);
 }

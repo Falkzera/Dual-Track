@@ -4,7 +4,7 @@
 
 import type { SessaoAoVivo } from "../../services/tauriBridge";
 import type { EsperandoDoQuadro } from "../../lib/esperandoVoce";
-import { chavesDasPerguntas, type Pergunta } from "../../lib/perguntas";
+import type { Pergunta } from "../../lib/perguntas";
 import { Janela } from "../projeto/Janela";
 import { MarkdownNaTela } from "../requisitos/uml/MarkdownNaTela";
 import { ResponderPergunta } from "./ResponderPergunta";
@@ -33,7 +33,6 @@ const tituloDa = (p: Pergunta) => [p.data, p.referencia].filter(Boolean).join(" 
 
 export function JanelaEsperandoVoce({ sessoes, nomeDa, doQuadro, arquivoDePerguntas, responder, onEscolherSessao, onFechar }: Props) {
   const { abertas, respondidas, achados, ilegivel } = doQuadro;
-  const chaves = chavesDasPerguntas(abertas);
   return (
     <Janela titulo="Esperando você" onFechar={onFechar} largura="max-w-2xl">
       <div className="space-y-5">
@@ -54,8 +53,8 @@ export function JanelaEsperandoVoce({ sessoes, nomeDa, doQuadro, arquivoDePergun
         )}
         {abertas.length > 0 && (
           <Secao titulo={`Perguntas abertas (${abertas.length}), em ${arquivoDePerguntas}`}>
-            {abertas.map((p, i) => (
-              <article key={chaves[i]} className="px-3 py-2 rounded-md border border-amber-500/30 space-y-1.5">
+            {abertas.map((p) => (
+              <article key={p.chave} className="px-3 py-2 rounded-md border border-amber-500/30 space-y-1.5">
                 <p className="text-[10px] font-mono text-zinc-500">{tituloDa(p) || "sem data"}</p>
                 <p className="text-xs font-semibold text-zinc-100">{p.assunto}</p>
                 <MarkdownNaTela texto={p.texto} documento={arquivoDePerguntas} diagramaTemImagem={[]} />

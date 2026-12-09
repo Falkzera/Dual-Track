@@ -584,9 +584,24 @@ Cenário: a pergunta que mudou desde a leitura não recebe a resposta
   Então nada é gravado, a janela diz que a pergunta mudou e mostra a nova, e a resposta fica na caixa
 
 Cenário: a resposta não abre seção nem bloco de código
-  Dado uma resposta com uma linha que começa com "## " ou com "```"
+  Dado uma resposta com uma linha que começa com "## " ou com "```", ou com uma quebra de linha que não é a do arquivo
   Quando o dono responde
-  Então essa linha é gravada com uma barra invertida na frente, e as perguntas do arquivo continuam as mesmas
+  Então essa linha é gravada com uma barra invertida na frente, a quebra vira a do arquivo, e a tela lê a pergunta como respondida e as outras como estavam
+
+Cenário: a pergunta com um bloco de código que não fecha se responde no arquivo
+  Dado uma pergunta com um bloco de código que abre e não fecha, e que engole as perguntas seguintes
+  Quando o dono abre a janela "Esperando você"
+  Então no lugar da caixa a janela diz para responder no arquivo de perguntas, porque a resposta cairia noutra pergunta
+
+Cenário: a caixa fica com a pergunta dela
+  Dado duas perguntas abertas com o mesmo título, e a resposta da segunda sendo escrita
+  Quando um agente acrescenta uma terceira com o mesmo título
+  Então o texto continua na caixa da segunda, e é nela que a resposta é gravada
+
+Cenário: o arquivo que o painel não regrava inteiro se responde nele mesmo
+  Dado um arquivo de perguntas com quebras de linha do Windows (CRLF), ou que passaria de 1 MB com a resposta
+  Quando o dono responde
+  Então nada é gravado, e a janela diz para responder no arquivo
 
 Cenário: ficar com a resposta sugerida
   Dado a pergunta com a linha "**Resposta sugerida.** a opção 1"

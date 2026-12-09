@@ -1,4 +1,4 @@
-> **Estado:** em validação; a 0.1 revisada pelo agente revisor em 09/12/2026 e a validar pelo dono, e a 0.2, com o UC29, rascunho, a revisar pelo agente revisor · **Versão:** 0.2 · **Data:** 09/12/2026 · **Origem:** C50, O7, O3 e F24, a história H16.2 do mapa · **Diagrama:** [Orquestrar as sessões](diagrama-orquestrar-as-sessoes.md)
+> **Estado:** em validação; a 0.1 revisada pelo agente revisor em 09/12/2026 e a validar pelo dono, e a 0.2, com o UC29, revisado pelo agente revisor em 09/12/2026, a validar pelo dono · **Versão:** 0.2 · **Data:** 09/12/2026 · **Origem:** C50, O7, O3 e F24, a história H16.2 do mapa · **Diagrama:** [Orquestrar as sessões](diagrama-orquestrar-as-sessoes.md)
 
 # UC27 · Ver o que espera o dono
 
