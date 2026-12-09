@@ -1,11 +1,11 @@
-> **Estado:** em validação; a versão 0.3, da onda 15, para o agente revisor · **Versão:** 0.3 · **Data:** 09/12/2026 · **Origem:** o código na `main` (commit e301239), o `docs/produto.md`, o `docs/mapa-de-historias.md`, o README, o CLAUDE.md e os `agent.md`
+> **Estado:** em validação, revisado pelo agente revisor em 09/12/2026 · **Versão:** 0.4 · **Data:** 09/12/2026 · **Origem:** o código na `main` (commit e301239), o `docs/produto.md`, o `docs/mapa-de-historias.md`, o README, o CLAUDE.md e os `agent.md`
 
 # Documento de requisitos · Dual-Track Studio
 
 ## 1. Introdução
 
 ### 1.1 Objetivos do documento
-Especificar, em casos de uso, o que o Dual-Track faz hoje, depois das ondas 1 a 9. O sistema veio antes da documentação, então os casos saíram do código e dos documentos que já existiam, e servem para três coisas: o contrato de quem constrói e de quem testa as próximas ondas (agentes e pessoas de fora, desde que o código abriu), a reavaliação do que o código faz contra o que o dono pediu e a base das classes e dos objetos.
+Especificar, em casos de uso, o que o Dual-Track faz hoje, depois das ondas 1 a 9, e o que a onda 15 muda, escrito antes do código dela. O sistema veio antes da documentação, então os casos saíram do código e dos documentos que já existiam, e servem para três coisas: o contrato de quem constrói e de quem testa as próximas ondas (agentes e pessoas de fora, desde que o código abriu), a reavaliação do que o código faz contra o que o dono pediu e a base das classes e dos objetos.
 
 ### 1.2 Público ao qual se destina
 O dono do Dual-Track, que valida o negócio. Quem contribui pelo `CONTRIBUTING.md`. Os agentes que constroem e testam as próximas ondas, que recebem estes documentos como contexto.
@@ -32,8 +32,8 @@ O dono do Dual-Track, que valida o negócio. Quem contribui pelo `CONTRIBUTING.m
 | Conferir na mão | O estado do cenário sem teste automático, que alguém confere antes do merge |
 
 ### 1.4 Referências
-- `docs/produto.md`, com as falas do dono F0 a F22 (de 16/11/2026 a 04/12/2026), as certezas, as regras de negócio e os requisitos não funcionais.
-- `docs/mapa-de-historias.md`, com os cartões C01 a C45, as ondas 1 a 14 e as histórias das ondas 8 e 9.
+- `docs/produto.md`, com as falas do dono F0 a F26 (de 16/11/2026 a 09/12/2026), as certezas, as regras de negócio e os requisitos não funcionais.
+- `docs/mapa-de-historias.md`, com os cartões C01 a C54, as ondas 1 a 17 e as histórias das ondas 8, 9 e 15.
 - `README.md`, `CLAUDE.md`, `src/agent.md`, `src-tauri/src/agent.md` e `docs/roteiro-de-evolucao.md`.
 - O código na `main`, no commit e301239, de 04/12/2026.
 
@@ -42,7 +42,7 @@ O dono do Dual-Track, que valida o negócio. Quem contribui pelo `CONTRIBUTING.m
 ### 2.1 Abrangência e sistemas relacionados
 O Dual-Track é um app de desktop local, para o macOS, que abre a pasta de um projeto feito com agentes de IA e mostra duas visões dele: os requisitos (o quadro, o story map e os cartões) e o desenvolvimento (as sessões, o Kanban, os testes e o código). Ele só lê o projeto observado, com uma exceção: grava no mapa de histórias a edição que a pessoa salva na tela (RN-05). Quem escreve código é o agente que a pessoa abre no terminal integrado.
 
-**Fica fora desta documentação** o que ainda não tem código: a atividade Verificar e as ondas 10 a 14 (C28, C29, C33 e C35 a C45), e os cartões sem onda (C30 a C32, C34). Pelo portão da documentação, os casos de uso de cada uma vêm antes do código dela.
+**Fica fora desta documentação** o que ainda não tem código nem caso de uso: a atividade Verificar, as ondas 10 a 14 (C28, C29, C33 e C35 a C45) e as 16 e 17 (C49 a C54), e os cartões sem onda (C30 a C32, C34). A onda 15 (C46 a C48) já está aqui, com a UC24 e as versões novas das fichas que ela muda. Pelo portão da documentação, os casos de uso de cada onda vêm antes do código dela.
 
 **Os sistemas relacionados**, que também são atores: o Claude Code, o Codex e o Antigravity CLI (os agentes de IA), o workflow que grava o diário das ondas, o git, o macOS, o servidor de voz local e o OrbStack.
 
@@ -57,7 +57,7 @@ O Dual-Track é um app de desktop local, para o macOS, que abre a pasta de um pr
 | Agente de IA | Sistema. O Claude Code, o Codex ou o Antigravity CLI, aberto no terminal integrado | Receber o pedido e o contexto da história (UC16) |
 | Claude Code | Sistema, e é um Agente de IA. Além de ser aberto no terminal, grava o registro das sessões, as conversas, os subagentes e o jornal dos workflows | Fornecer o estado de cada sessão (UC12) e as conversas encerradas (UC14) |
 | Workflow das ondas | Sistema. O workflow de desenvolvimento que grava o diário `coverage/onda-<N>/` de cada passo | Fornecer em que passo cada história está e o estado de cada cenário (UC02, UC21, UC23) |
-| Git | Sistema. O repositório do projeto, lido sempre com `--no-optional-locks` | Fornecer as worktrees, as branches, os commits, o diff e se o PR entrou na `main` (UC01, UC02, UC22, UC23) |
+| Git | Sistema. O repositório do projeto, lido sempre com `--no-optional-locks` | Fornecer as worktrees, as branches, os commits, o diff, se o PR entrou na `main` e o andamento de cada branch e dos PRs na base (UC01, UC02, UC03, UC22, UC23, UC24) |
 | macOS | Sistema. A janela de escolher pasta, a central de notificações e o Dock | Mostrar a janela de escolher pasta (UC01) e receber o aviso (UC15) |
 | Servidor de voz | Sistema local, na porta 5219, que o app sobe se achar o ambiente e a voz de referência | Falar a pauta da ligação (UC11) |
 | OrbStack | Sistema. As máquinas e os contêineres em que os testes podem rodar | Fornecer as máquinas, os contêineres e o que roda neles (UC21) |
@@ -77,9 +77,9 @@ Um diagrama por assunto. Os assuntos seguem as atividades do story map que já t
 | ID | Caso de uso | Assunto | Ator | Prioridade | Cartões | Documento |
 |---|---|---|---|---|---|---|
 | UC01 | Abrir um projeto | Começar | Dono do projeto, macOS, Git | Essencial | C16 | [UC01](casos-de-uso/UC01-abrir-um-projeto.md) |
-| UC02 | Escolher a worktree lida | Começar | Dono do projeto, Git, Workflow das ondas | Importante | C10 | [UC02](casos-de-uso/UC02-escolher-a-worktree-lida.md) |
-| UC03 | Diagnosticar o projeto | Começar | Dono do projeto | Essencial | C17 | [UC03](casos-de-uso/UC03-diagnosticar-o-projeto.md) |
-| UC04 | Pedir ao agente os documentos que faltam | Começar | Dono do projeto | Importante | C17 | [UC04](casos-de-uso/UC04-pedir-ao-agente-os-documentos-que-faltam.md) |
+| UC02 | Escolher a worktree lida | Começar | Dono do projeto, Git, Workflow das ondas | Importante | C10, C47 | [UC02](casos-de-uso/UC02-escolher-a-worktree-lida.md) |
+| UC03 | Diagnosticar o projeto | Começar | Dono do projeto | Essencial | C17, C48 | [UC03](casos-de-uso/UC03-diagnosticar-o-projeto.md) |
+| UC04 | Pedir ao agente os documentos que faltam | Começar | Dono do projeto | Importante | C17, C48 | [UC04](casos-de-uso/UC04-pedir-ao-agente-os-documentos-que-faltam.md) |
 | UC05 | Aprender a usar o painel | Começar | Dono do projeto | Desejável | C18 | [UC05](casos-de-uso/UC05-aprender-a-usar-o-painel.md) |
 | UC06 | Ajustar a tela | Começar | Dono do projeto | Desejável | C15 | [UC06](casos-de-uso/UC06-ajustar-a-tela.md) |
 | UC07 | Consultar os requisitos no quadro | Decidir o que construir | Dono do projeto | Importante | C07, C08, C09 | [UC07](casos-de-uso/UC07-consultar-os-requisitos-no-quadro.md) |
@@ -94,8 +94,8 @@ Um diagrama por assunto. Os assuntos seguem as atividades do story map que já t
 | UC16 | Conversar com o agente no terminal | Conversar com o agente | Dono do projeto, Agente de IA | Essencial | C02 | [UC16](casos-de-uso/UC16-conversar-com-o-agente-no-terminal.md) |
 | UC17 | Rodar uma leitura rápida | Conversar com o agente | Dono do projeto | Importante | C02 | [UC17](casos-de-uso/UC17-rodar-uma-leitura-rapida.md) |
 | UC18 | Manter os limites do agente | Conversar com o agente | Dono do projeto | Importante | nenhum | [UC18](casos-de-uso/UC18-manter-os-limites-do-agente.md) |
-| UC19 | Acompanhar o Kanban do projeto | Acompanhar a entrega | Dono do projeto | Essencial | C03, C12 | [UC19](casos-de-uso/UC19-acompanhar-o-kanban-do-projeto.md) |
-| UC20 | Conferir uma história | Acompanhar a entrega | Dono do projeto | Essencial | C03 | [UC20](casos-de-uso/UC20-conferir-uma-historia.md) |
+| UC19 | Acompanhar o Kanban do projeto | Acompanhar a entrega | Dono do projeto | Essencial | C03, C12, C46, C47 | [UC19](casos-de-uso/UC19-acompanhar-o-kanban-do-projeto.md) |
+| UC20 | Conferir uma história | Acompanhar a entrega | Dono do projeto | Essencial | C03, C47 | [UC20](casos-de-uso/UC20-conferir-uma-historia.md) |
 | UC21 | Acompanhar os testes | Acompanhar a entrega | Dono do projeto, OrbStack, Workflow das ondas | Importante | C04 | [UC21](casos-de-uso/UC21-acompanhar-os-testes.md) |
 | UC22 | Ler o código da história | Acompanhar a entrega | Dono do projeto, Git | Importante | C05, C27 | [UC22](casos-de-uso/UC22-ler-o-codigo-da-historia.md) |
 | UC23 | Ler a onda da worktree | Acompanhar a entrega | (incluído) | Essencial | C01 | [UC23](casos-de-uso/UC23-ler-a-onda-da-worktree.md) |
@@ -139,9 +139,9 @@ As RN-01 a RN-09 são as do `docs/produto.md`. As RN-10 em diante foram escritas
 | RN-12 | A leitura rápida aceita só 18 programas de leitura e os subcomandos de leitura do git, e corta a execução em 20 s e a saída em 256 KB | UC17 | Deduzida do `readonly_terminal.rs` e do `lib.rs` |
 | RN-13 | A gravação no mapa é recusada enquanto um passo do workflow roda na worktree | UC09 | Deduzida do `files.rs` |
 | RN-14 | A coluna do Kanban sai do diário. Com um passo da história em andamento, a fase 1 é Teste, a 2 é Construção e a 3 ou 4 é Revisão e conserto. Sem passo em andamento, a história com a fase 1 feita espera em Construção, e a com a fase 2, 3 ou 4 feita, em Revisão e conserto. A história completa (construção e revisão feitas, e o conserto feito ou pulado) fica em Validação humana até o PR da onda entrar na `main`, e aí fica Feita. O cartão da onda que ainda não tem passo fica na Fila | UC19, UC23 | README, `telemetry.rs` e `diary.rs` |
-| RN-15 | A mesma história em duas worktrees aparece uma vez, na mais adiantada | UC19 | `src/agent.md` |
+| RN-15 | A mesma história do diário em duas worktrees aparece uma vez, na mais adiantada. O cartão do git não passa por ela, porque o do branch é identificado pela pasta da worktree e o do PR pelo commit | UC19, UC24 | `src/agent.md`; o cartão do git, decisão do dono de 09/12/2026 |
 | RN-16 | Os ajustes, o nome, a cor e o grupo das sessões e os limites do agente ficam guardados no aparelho, nunca no projeto | UC06, UC13, UC18 | Mapa, H9.1 (o nome, a cor e o grupo), RNF-09 e F8 (os ajustes); os limites, deduzidos do `useNaoFaz.ts` |
-| RN-17 | Todo estado no Kanban diz de que fonte veio (o diário da onda, o quadro de tarefas, o PR, o git), e duas fontes que discordam aparecem as duas, sem o painel escolher uma em silêncio | UC19, UC24 | Produto, proposta da onda 15 |
+| RN-17 | Todo estado no Kanban diz de que fonte veio (o diário da onda, o quadro de tarefas, o git, que inclui os PRs que entraram na base, e o mapa), e duas fontes que discordam aparecem as duas, sem o painel escolher uma em silêncio | UC19, UC24 | Produto, proposta da onda 15 |
 
 ## Pontos a validar
 
@@ -159,3 +159,4 @@ As RN-01 a RN-09 são as do `docs/produto.md`. As RN-10 em diante foram escritas
 | 0.1 | 07/12/2026 | Primeira versão, gerada do código e dos documentos que existiam |
 | 0.2 | 07/12/2026 | Revisão do agente revisor, 7 ajustes: a RN-14 como o código faz, a RN-04 com as regras do mapa, a origem da RN-16, o RNF-05 e o RNF-09 inteiros, os atores do UC01 e do UC02, os assuntos e a faixa dos cartões fora |
 | 0.3 | 09/12/2026 | Onda 15: o UC24 (ler o andamento do git) e a RN-17 (a fonte de cada estado) |
+| 0.4 | 09/12/2026 | Revisão do agente revisor e decisões do dono: os cartões da onda 15 nas fichas que ela muda, o Git com a UC03 e a UC24, a RN-15 só para as histórias do diário, a RN-17 como o produto a escreve, o que fica fora (2.1) e as referências (1.4) até a F26 e o C54 |

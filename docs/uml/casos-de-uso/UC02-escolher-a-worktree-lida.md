@@ -1,4 +1,4 @@
-> **Estado:** em validação; a versão 0.3, da onda 15, para o agente revisor · **Versão:** 0.3 · **Data:** 09/12/2026 · **Origem:** C10, C47, F6 e F24, a história H15.3 do mapa, o README, `src-tauri/src/worktree.rs`, `components/painel/usePastaLida.ts` e `lib/pastas.ts` · **Diagrama:** [Começar](diagrama-comecar.md)
+> **Estado:** em validação, revisado pelo agente revisor em 09/12/2026 · **Versão:** 0.4 · **Data:** 09/12/2026 · **Origem:** C10, C47, F6 e F24, a história H15.3 do mapa, o README, `src-tauri/src/worktree.rs`, `components/painel/usePastaLida.ts` e `lib/pastas.ts` · **Diagrama:** [Começar](diagrama-comecar.md)
 
 # UC02 · Escolher a worktree lida
 
@@ -20,17 +20,18 @@
 
 - **Sequências Alternativas (Fluxos Alternativos):**
 
-**1a. O painel abre o projeto e ninguém escolheu ainda:**
-1. O sistema lê a worktree guardada, menos quando ela não tem onda e outra worktree tem; nesse caso lê a de diário mais recente.
-2. O caso termina.
-
-**1c. Nenhuma worktree tem diário de onda (onda 15):**
-1. A sugerida passa a ser a worktree que tem a ponta da base, e entre elas a de menos commits a mais; sem nenhuma assim, a principal.
-2. O fluxo volta ao passo 3.
+**1a. O painel abre o projeto, e o dono não escolheu nada nesta abertura:**
+1. O sistema lê a worktree que o dono escolheu na tela numa abertura anterior, menos quando ela não tem onda e outra worktree tem; nesse caso lê a de diário mais recente.
+2. Sem escolha guardada, o sistema lê a sugerida (passo 2 e 2a). Só a pasta escolhida pelo dono na tela fica guardada para a próxima abertura. A pasta que o painel escolhe sozinho não conta como escolha, para o projeto não ficar preso na principal parada num branch antigo.
+3. O caso termina.
 
 **1b. O dono clica numa sessão (UC12) ou num cartão do Kanban (UC19):**
 1. O sistema passa a ler a worktree da sessão ou do cartão.
 2. O fluxo volta ao passo 5.
+
+**2a. Nenhuma worktree tem diário de onda:**
+1. A sugerida é a worktree que tem a ponta da base e menos commits a mais; sem nenhuma em dia com a base, a principal.
+2. O fluxo volta ao passo 3.
 
 **4a. A pasta pedida não é uma worktree do projeto aberto:**
 1. O sistema não lê nada dela e lê a worktree sugerida no lugar.
@@ -55,3 +56,4 @@
 | 0.1 | 07/12/2026 | Primeira versão, gerada do código |
 | 0.2 | 07/12/2026 | Revisão do agente revisor: o fim do 4a, os 15 min do 4b e a releitura a cada 10 s |
 | 0.3 | 09/12/2026 | Onda 15 (H15.3): sem diário, a sugerida é a worktree em dia com a base, e não a principal parada num branch antigo |
+| 0.4 | 09/12/2026 | Revisão do agente revisor e decisões do dono: o 1c virou o 2a, desvio do passo 2, e o 1a diz que só a pasta escolhida pelo dono na tela fica guardada para a próxima abertura |

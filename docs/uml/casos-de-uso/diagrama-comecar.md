@@ -1,4 +1,4 @@
-> **Estado:** em validação; a versão 0.4, da onda 15, para o agente revisor · **Versão:** 0.4 · **Data:** 09/12/2026 · **Origem:** a atividade Começar do story map (C15 a C18), o C10, da atividade Por baixo, o README e o código na `main` (e301239)
+> **Estado:** em validação, revisado pelo agente revisor em 09/12/2026 · **Versão:** 0.5 · **Data:** 09/12/2026 · **Origem:** a atividade Começar do story map (C15 a C18), o C10, da atividade Por baixo, os cartões C46 a C48, da onda 15, o README e o código na `main` (e301239)
 
 # Diagrama de casos de uso · Começar
 
@@ -17,6 +17,7 @@ flowchart LR
     uc04(["UC04 Pedir ao agente os documentos que faltam"])
     uc05(["UC05 Aprender a usar o painel"])
     uc06(["UC06 Ajustar a tela"])
+    uc24(["UC24 Ler o andamento do git<br/>(Acompanhar a entrega)"])
   end
   workflow --- uc02
   git --- uc02
@@ -29,7 +30,7 @@ flowchart LR
   dono --- uc05
   dono --- uc06
   uc01 -.->|"«include»"| uc03
-  uc03 -.->|"«include»"| uc24(["UC24 Ler o andamento do git<br/>(Acompanhar a entrega)"])
+  uc03 -.->|"«include»"| uc24
   uc04 -.->|"«extend» o dono pede ao Claude"| uc03
 ```
 
@@ -41,6 +42,7 @@ flowchart LR
 | UC04 | Pedir ao agente os documentos que faltam | Dono do projeto | Importante | [UC04](UC04-pedir-ao-agente-os-documentos-que-faltam.md) |
 | UC05 | Aprender a usar o painel | Dono do projeto | Desejável | [UC05](UC05-aprender-a-usar-o-painel.md) |
 | UC06 | Ajustar a tela | Dono do projeto | Desejável | [UC06](UC06-ajustar-a-tela.md) |
+| UC24 | Ler o andamento do git, que mora em Acompanhar a entrega, onde se liga ao Git | (incluído) | Essencial | [UC24](UC24-ler-o-andamento-do-git.md) |
 
 ## Pontos a validar
 
@@ -55,3 +57,4 @@ flowchart LR
 | 0.2 | 07/12/2026 | Revisão do agente revisor: o Dono ligado ao UC04, o Git do lado dos atores para a linha não cruzar o UC04, e o C10 na atividade dele |
 | 0.3 | 07/12/2026 | Segunda rodada do agente revisor: os casos e as ligações reordenados para nenhuma linha atravessar uma elipse |
 | 0.4 | 09/12/2026 | Onda 15: o diagnóstico inclui o UC24 (ler o andamento do git), que mora em Acompanhar a entrega |
+| 0.5 | 09/12/2026 | Revisão do agente revisor: o UC24 dentro da caixa do sistema e na tabela, e os cartões C46 a C48 na origem |

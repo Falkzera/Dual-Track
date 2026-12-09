@@ -1,10 +1,10 @@
-> **Estado:** em validação, revisado pelo agente revisor em 07/12/2026 · **Versão:** 0.2 · **Data:** 07/12/2026 · **Origem:** C03 e F7, o README (o inspetor da história), `components/painel/InspetorDaHistoria.tsx`, `src-tauri/src/telemetry.rs`, `diary.rs` e `story_map.rs` · **Diagrama:** [Acompanhar a entrega](diagrama-acompanhar-a-entrega.md)
+> **Estado:** em validação, revisado pelo agente revisor em 09/12/2026 · **Versão:** 0.3 · **Data:** 09/12/2026 · **Origem:** C03, C47, F7 e F24, a história H15.1 do mapa, o README (o inspetor da história), `components/painel/InspetorDaHistoria.tsx`, `src-tauri/src/telemetry.rs`, `diary.rs` e `story_map.rs` · **Diagrama:** [Acompanhar a entrega](diagrama-acompanhar-a-entrega.md)
 
 # UC20 · Conferir uma história
 
 - **Identificação:** UC20
 - **Caso de uso:** Conferir uma história
-- **Breve descrição:** Do Kanban, o dono abre o inspetor de uma história e confere o que ela entregou: as tarefas, os cenários com o estado que o diário registrou e o porquê, os testes que cobrem cada cenário, os commits e os arquivos que ela mexeu.
+- **Breve descrição:** Do Kanban, o dono abre o inspetor de uma história e confere o que ela entregou: as tarefas, os cenários com o estado que o diário registrou e o porquê, os testes que cobrem cada cenário, os commits e os arquivos que ela mexeu. O cartão que veio do git mostra só o que o git sabe.
 - **Ator:** Dono do projeto
 - **Prioridade:** Essencial
 - **Pré-Condições:** o Kanban aberto (UC19), com um cartão escolhido.
@@ -28,6 +28,14 @@
 
 **1b. O cartão é da fila, e ainda não virou história:**
 1. O sistema avisa que o cartão ainda está na fila do mapa e vira história quando a onda dele for a próxima, sem tarefas e cenários.
+2. O caso termina.
+
+**1c. O cartão é de um branch do git (UC24):**
+1. O sistema mostra o branch, a pasta da worktree, os commits e os arquivos sem commit, e passa a ler a worktree do cartão (UC02).
+2. O caso termina.
+
+**1d. O cartão é de um PR que entrou na base, sem worktree:**
+1. O sistema mostra só o número, o título e quando o PR entrou na base, e a pasta lida não muda.
 2. O caso termina.
 
 **4a. O passo de teste ainda não registrou nenhum cenário da história:**
@@ -58,3 +66,4 @@
 |---|---|---|
 | 0.1 | 07/12/2026 | Primeira versão, gerada do código |
 | 0.2 | 07/12/2026 | Revisão do agente revisor: os cenários como o código os mostra (o 4a só sem nenhum registro, a suíte verde e o 4c), os commits recentes da worktree, os quatro passos e o aviso do cartão da fila |
+| 0.3 | 09/12/2026 | Onda 15 (C47), da revisão do agente revisor: o cartão de um branch do git (1c) e o de um PR sem worktree (1d) |

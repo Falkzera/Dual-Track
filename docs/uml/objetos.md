@@ -1,4 +1,4 @@
-> **Estado:** em validação, revisado pelo agente revisor em 07/12/2026 · **Versão:** 0.3 · **Data:** 07/12/2026 · **Origem:** as [classes](classes.md), as [classes das sessões](classes-sessoes-e-terminal.md) e as fichas UC19, UC23, UC12, UC13 e UC15
+> **Estado:** em validação, revisado pelo agente revisor em 07/12/2026 · **Versão:** 0.4 · **Data:** 09/12/2026 · **Origem:** as [classes](classes.md), as [classes das sessões](classes-sessoes-e-terminal.md) e as fichas UC19, UC23, UC12, UC13 e UC15
 
 # Diagrama de objetos · Duas situações do projeto fictício "loja"
 
@@ -94,7 +94,7 @@ classDiagram
 - **A coluna.** O `p2` começou e não terminou, então é o passo em andamento, da fase 2, e a história fica em Construção (RN-14). O `p1`, da fase 1, já terminou, e o `p2` começou no commit em que o `p1` parou.
 - **Os cenários.** Só o passo de teste registra cenários. O `r1` diz `vermelho`, e o `cen1` fica FALHOU porque a construção (`p2`) ainda não gravou a suíte verde; quando gravar, ele passa a PASSOU. O `r2` diz `sem-teste`, e o `cen2` fica CONFERIR_NA_MAO, mesmo depois da suíte verde (RN-02). Se o `p1` não tivesse registrado o `cen2`, ele não apareceria no inspetor, porque a história já tem um cenário registrado (R12 da [lista de reavaliação](README.md)). Só a história sem nenhum registro mostra os cenários do mapa como pendentes.
 - **A conta da onda 3** (RN-04). São 2 cartões (até 3). O esforço é E + EE = 1 + 2 = 3 (até 5). O valor é $$ + $$ = 2 + 2 = 4 (pelo menos 4). O valor para quem usa é ♥♥♥ + ♥♥ = 3 + 2 = 5 (pelo menos 4). Nenhum vermelho (no máximo 1) e nenhum amarelo (nunca 3 amarelos ou vermelhos juntos), e a confiança da onda é "verdes". Nenhuma regra quebrada.
-- **A onda e o cartão sem história.** A onda 3 está marcada "agora" no mapa, e o `c08` ainda não virou história, então ele vai para a fila do Kanban (UC19, passo 4). No mapa com a seção "As ondas por tema", uma onda que não estivesse "agora" nem "em seguida" não entraria na fila. Sem essa seção, entra toda onda que a tabela não dá como feita (UC19, 4a).
+- **A onda e o cartão sem história.** A onda 3 está marcada "agora" no mapa, e o `c08` ainda não virou história, então ele vai para a fila do Kanban (UC19, passo 5). No mapa com a seção "As ondas por tema", uma onda que não estivesse "agora" nem "em seguida" não entraria na fila. Sem essa seção, entra toda onda que a tabela não dá como feita (UC19, 5a).
 
 ## 2. A sessão da onda 3 espera uma permissão enquanto o workflow constrói
 
@@ -163,3 +163,4 @@ classDiagram
 | 0.1 | 07/12/2026 | Primeira versão, com duas situações das fichas |
 | 0.2 | 07/12/2026 | Revisão do agente revisor, 7 ajustes: o registro com o valor do diário, o `cen2` registrado sem teste (o cenário sem registro some do inspetor), a história ligada à onda, a onda marcada "agora", o motivo de a sessão não estar quieta, a regra dos amarelos e o título da notificação |
 | 0.3 | 07/12/2026 | Segunda rodada do agente revisor, aprovado; a fila do mapa sem a seção dos temas |
+| 0.4 | 09/12/2026 | Só as referências à UC19 (passo 5 e 5a), renumerada na onda 15 |

@@ -1,4 +1,4 @@
-> **Estado:** em validação; a versão 0.3, da onda 15, para o agente revisor · **Versão:** 0.3 · **Data:** 09/12/2026 · **Origem:** as atividades Acompanhar a entrega e Por baixo do story map (C01, C03 a C05, C12, C27), o README e o código na `main` (e301239)
+> **Estado:** em validação, revisado pelo agente revisor em 09/12/2026 · **Versão:** 0.4 · **Data:** 09/12/2026 · **Origem:** as atividades Acompanhar a entrega e Por baixo do story map (C01, C03 a C05, C12, C27), os cartões C46 a C48, da onda 15, o README e o código na `main` (e301239)
 
 # Diagrama de casos de uso · Acompanhar a entrega
 
@@ -55,3 +55,4 @@ flowchart LR
 | 0.1 | 07/12/2026 | Primeira versão, gerada do código |
 | 0.2 | 07/12/2026 | Revisão do agente revisor: o Dono ligado ao UC20, e os casos reordenados para o «include» não ficar em cima da linha do Git |
 | 0.3 | 09/12/2026 | Onda 15: o UC24, incluído pelo Kanban e pelo diagnóstico (UC03, no diagrama Começar) |
+| 0.4 | 09/12/2026 | Revisão do agente revisor: os cartões C46 a C48 na origem |

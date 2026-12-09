@@ -6,7 +6,7 @@ O Dual-Track foi construído antes desta documentação. O pacote saiu do códig
 
 ## Quadro de validação
 
-A primeira rodada do agente revisor, em 07/12/2026, não reprovou nenhum documento das etapas A e B e reprovou só o de objetos, na C. Os ajustes de todos estão aplicados e registrados no histórico de cada um. Falta a validação do dono, que fecha o negócio: os pontos a validar de cada documento e a lista de reavaliação abaixo.
+A primeira rodada do agente revisor, em 07/12/2026, não reprovou nenhum documento das etapas A e B e reprovou só o de objetos, na C. Os ajustes de todos estão aplicados e registrados no histórico de cada um. A rodada da onda 15, em 09/12/2026, pediu ajustes na UC24 e nas fichas que a onda muda, e o dono decidiu o comportamento de cada ponto. Os ajustes também estão aplicados. Falta a validação do dono, que fecha o negócio: os pontos a validar de cada documento e a lista de reavaliação abaixo.
 
 | Etapa | Documento | Estado | Validado por e quando |
 |---|---|---|---|
@@ -17,7 +17,7 @@ A primeira rodada do agente revisor, em 07/12/2026, não reprovou nenhum documen
 | A | [Diagrama · Conversar com o agente](casos-de-uso/diagrama-conversar-com-o-agente.md) | em validação, revisado pelo agente revisor em 07/12/2026 | |
 | A | [Diagrama · Acompanhar a entrega](casos-de-uso/diagrama-acompanhar-a-entrega.md) | em validação, revisado pelo agente revisor em 07/12/2026 | |
 | B | As 23 fichas, UC01 a UC23 (tabela abaixo) | em validação, revisado pelo agente revisor em 07/12/2026 | |
-| B | Onda 15, de 09/12/2026: a UC24 nova e as versões novas da UC02 (0.3), da UC03 (0.2) e da UC19 (0.2), do documento de requisitos (0.3) e dos diagramas Acompanhar a entrega (0.3) e Começar | em validação, para o agente revisor | |
+| B | Onda 15, de 09/12/2026: a UC24 nova (0.2) e as versões novas da UC02 (0.4), da UC03 (0.3), da UC04 (0.3), da UC19 (0.3) e da UC20 (0.3), do documento de requisitos (0.4), dos diagramas Começar (0.5) e Acompanhar a entrega (0.4) e dos objetos (0.4, só as referências à UC19) | em validação, revisado pelo agente revisor em 09/12/2026 | |
 | C | [Classes · os requisitos e a entrega](classes.md) | em validação, revisado pelo agente revisor em 07/12/2026 | |
 | C | [Classes · as sessões e o terminal](classes-sessoes-e-terminal.md) | em validação, revisado pelo agente revisor em 07/12/2026 | |
 | C | [Objetos](objetos.md) | em validação, revisado pelo agente revisor em 07/12/2026 | |
@@ -68,15 +68,15 @@ O que o código faz e nenhum documento pede, o que um documento pede e o código
 
 | | Divergência | Tipo | Evidência | Pergunta ao dono | Decisão |
 |---|---|---|---|---|---|
-| R1 | O diagnóstico e o pedido ao agente não conhecem o pacote UML, que o método pede desde 05/12/2026 em software ou módulo novo. O Dual-Track recomenda aos outros projetos um método que já mudou | O método pede, o código não faz | UC03, UC04, `lib/diagnostico.ts` | O diagnóstico **deve** conferir o `docs/uml/` (os casos de uso, as classes e os objetos, e se estão validados), e o pedido **deve** pedir o pacote? Se sim, vira um cartão novo no mapa | pendente |
+| R1 | O diagnóstico e o pedido ao agente não conhecem o pacote UML, que o método pede desde 05/12/2026 em software ou módulo novo. O Dual-Track recomenda aos outros projetos um método que já mudou. Na onda 15, a H15.4 mostra a UML no diagnóstico como documento, sem desenhar os diagramas (C53) nem conferir se estão validados (C54) | O método pede, o código não faz | UC03, UC04, `lib/diagnostico.ts`, H15.4 | O diagnóstico **deve** conferir o `docs/uml/` (os casos de uso, as classes e os objetos, e se estão validados), e o pedido **deve** pedir o pacote? Se sim, vira um cartão novo no mapa | pendente |
 | R2 | A regra 2 do CLAUDE.md deixa o painel gravar no mapa e no produto. A tela só grava o mapa, e o Rust aceita qualquer `.md` da worktree | Regra diferente | UC09, `files.rs` (`escrever_markdown`), a dívida do roteiro | A gravação **deve** ficar só no mapa, com o Rust recusando o resto, ou o produto **deve** ganhar edição na tela? | pendente |
-| R3 | Os limites do agente e o aviso dos arquivos em comum entre worktrees não têm cartão no mapa | O código faz, nenhum cartão pede | UC18, UC12 (passo 5), UC19 (passo 5) | Os dois viram cartões já feitos no mapa, ou saem do código? | pendente |
+| R3 | Os limites do agente e o aviso dos arquivos em comum entre worktrees não têm cartão no mapa | O código faz, nenhum cartão pede | UC18, UC12 (passo 5), UC19 (passo 6) | Os dois viram cartões já feitos no mapa, ou saem do código? | pendente |
 | R4 | O diagnóstico abre sozinho a cada abertura de projeto | O código faz, o documento só diz "ao abrir" | UC01 (passo 7), `App.tsx` | A cada abertura, ou só na primeira de cada projeto? | pendente |
 | R5 | O Dock e o título da janela contam as sessões que esperam em todos os projetos | Regra diferente entre lugares | UC15, a dívida do roteiro | O aviso e a contagem **devem** ser só do projeto aberto? | pendente |
 | R6 | Metade dos nomes do código está em inglês (`LiveStoryTelemetry`, `LiveParsedScenario`, `TestQueueRunItem`) | Regra diferente | [classes](classes.md), a regra de que o código usa os nomes do domínio | Renomear para a língua do domínio aos poucos, quando cada arquivo for mexido, ou deixar? | pendente |
 | R7 | O código aceita história sem cartão, e o método liga toda história a um cartão. E os dois lados do código divergem: o Rust não reconhece `(C07, C08)`, que o TypeScript aceita | Regra diferente | [classes](classes.md), `story_map.rs`, `cartao.ts` | O mapa **deve** avisar a história sem `(Cxx)`? Uma história **pode** detalhar mais de um cartão? | pendente |
 | R8 | A oportunidade da história vai vazia no contexto do agente | O documento pede, o código não faz | UC16, a dívida do roteiro | Confirmar que entra numa onda | pendente |
-| R9 | As certezas do produto (C1 a C12) e os cartões (C01 a C45) dividem a letra C | Regra diferente | UC10, a dívida do roteiro | A certeza **deve** ganhar um prefixo próprio? | pendente |
+| R9 | As certezas do produto (C1 em diante) e os cartões (C01 em diante) dividem a letra C | Regra diferente | UC10, a dívida do roteiro | A certeza **deve** ganhar um prefixo próprio? | pendente |
 | R10 | A RN-01 diz que a história fica feita quando o PR **dela** entra na `main`. O workflow abre um PR por onda, e o código usa esse | Regra diferente | RN-01 e RN-14 do [requisitos](requisitos.md), UC23 (4a), `diary.rs` | A história fica feita com o PR **(A)** da onda, como hoje, ou **(B)** dela? | pendente |
 | R11 | A RN-04 do produto não tem "nunca 3 amarelos ou vermelhos juntos" nem "o cartão que depende de outro vem depois dele", que estão no mapa. O código confere a primeira e não a segunda | O mapa pede, o código faz só metade | RN-04, UC09, `cartao.ts` | A primeira entra na RN-04 do produto? O painel **deve** conferir a dependência? | pendente |
 | R12 | O cenário do mapa que o diário não registrou some do inspetor quando a história já tem outros cenários registrados | O código faz, o documento não dizia | UC20 (4a), [objetos](objetos.md), `telemetry.rs` | Ele **deve (A)** aparecer como pendente, ou **(B)** continuar de fora? | pendente |
@@ -91,4 +91,4 @@ Os comandos `validate_wave_command` e `lint_interview_command`, sem uso na tela,
 
 ## Origem
 
-Gerada em 07/12/2026 do código na `main` (commit e301239) e dos documentos que já existiam: o `docs/produto.md` (as falas F0 a F22), o `docs/mapa-de-historias.md` (os cartões C01 a C45 e as histórias das ondas 8 e 9), o README, o CLAUDE.md, os `agent.md` e o `docs/roteiro-de-evolucao.md`. Cada ficha e cada classe cita o arquivo de onde saiu, e o que foi deduzido sem prova está nos pontos a validar.
+Gerada em 07/12/2026 do código na `main` (commit e301239) e dos documentos que já existiam: o `docs/produto.md` (as falas F0 a F22), o `docs/mapa-de-historias.md` (os cartões C01 a C45 e as histórias das ondas 8 e 9), o README, o CLAUDE.md, os `agent.md` e o `docs/roteiro-de-evolucao.md`. A onda 15 entrou em 09/12/2026, antes do código dela, das falas F23 a F26, dos cartões C46 a C48 e das histórias H15.1 a H15.4. Hoje as falas vão até a F26 e os cartões até o C54; os das ondas 16 e 17 (C49 a C54) ainda não têm caso de uso. Cada ficha e cada classe cita o arquivo de onde saiu, e o que foi deduzido sem prova está nos pontos a validar.
