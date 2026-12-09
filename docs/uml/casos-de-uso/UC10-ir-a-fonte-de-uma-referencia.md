@@ -1,4 +1,4 @@
-> **Estado:** em validação, revisado pelo agente revisor em 07/12/2026 · **Versão:** 0.1 · **Data:** 07/12/2026 · **Origem:** C20, C22, F13 e a história H8.1, o README (Quadro), `lib/requisitos/referencias.ts` e `components/requisitos/Referencias.tsx` · **Diagrama:** [Decidir o que construir](diagrama-decidir-o-que-construir.md)
+> **Estado:** em validação, revisado pelo agente revisor em 07/12/2026; a 0.2, com o discovery, revisada pelo agente revisor em 09/12/2026, a validar pelo dono · **Versão:** 0.2 · **Data:** 09/12/2026 · **Origem:** C20, C22, F13 e a história H8.1, o README (Quadro), `lib/requisitos/referencias.ts` e `components/requisitos/Referencias.tsx` · **Diagrama:** [Decidir o que construir](diagrama-decidir-o-que-construir.md)
 
 # UC10 · Ir à fonte de uma referência
 
@@ -14,7 +14,7 @@
 
 | Ação do ator | Resposta do sistema |
 |---|---|
-| 1. Este caso de uso começa quando o Dono do projeto abre uma referência (F1b, O3, RN-01, H8.1, ADR-0002). | 2. O sistema acha onde o id está definido no produto, no mapa ou nos ADRs da worktree lida. |
+| 1. Este caso de uso começa quando o Dono do projeto abre uma referência (F1b, O3, RN-01, H8.1, ADR-0002). | 2. O sistema acha onde o id está definido no produto, no discovery, no mapa ou nos ADRs da worktree lida. |
 | | 3. O sistema mostra o trecho da definição, com o arquivo e a linha. |
 | 4. O Dono do projeto abre o arquivo e a linha. | 5. O sistema mostra o documento na aba Código, com a linha do trecho marcada e no meio da tela. |
 
@@ -41,3 +41,4 @@
 |---|---|---|
 | 0.1 | 07/12/2026 | Primeira versão, gerada do código |
 | 0.1 | 07/12/2026 | Revisão do agente revisor, aprovado sem ajustes |
+| 0.2 | 09/12/2026 | Onda 18 (H18.2, C58), pela revisão do agente revisor: o documento de discovery entre os que definem as referências, porque a matriz CSD e as falas vêm dele |

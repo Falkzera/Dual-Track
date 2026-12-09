@@ -46,7 +46,7 @@ export function TextoComReferencias({ texto, indice, className = "" }: Props) {
         <div className="mt-2 space-y-2">
           {definicoes.length === 0 && (
             <p className="rounded-md bg-elevado px-2.5 py-2 text-[11px] text-zinc-500">
-              {aberta} não foi encontrado no produto, no mapa nem nos ADRs desta pasta.
+              {aberta} não foi encontrado no produto, no discovery, no mapa nem nos ADRs desta pasta.
             </p>
           )}
           {definicoes.map((d) => (

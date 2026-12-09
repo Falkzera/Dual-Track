@@ -48,7 +48,7 @@ interface Props {
 }
 
 export function DiagnosticoDoProjeto({ projeto, repoPath, worktrees, onFechar, onMontarComOClaude }: Props) {
-  const { produto, mapa, lido, reler } = useDocumentosDoProjeto(repoPath);
+  const { produto, mapa, discovery, lido, reler } = useDocumentosDoProjeto(repoPath);
   const formato = useFormatoApontado(repoPath, reler);
   const [temClaudeMd, setTemClaudeMd] = useState<boolean | null>(null);
   useEffect(() => {
@@ -79,6 +79,7 @@ export function DiagnosticoDoProjeto({ projeto, repoPath, worktrees, onFechar, o
       temClaudeMd,
       produto,
       mapa,
+      discovery,
       lido,
       ondas: [...new Set(worktrees.map((w) => w.wave_id).filter(Boolean))],
       andamento,
@@ -86,7 +87,7 @@ export function DiagnosticoDoProjeto({ projeto, repoPath, worktrees, onFechar, o
       quadro: formato.quadro,
       apontado: formato.apontado,
     }),
-    [projeto.nome, worktrees, atual?.branch, temClaudeMd, produto, mapa, lido, andamento, uml, formato.quadro, formato.apontado]
+    [projeto.nome, worktrees, atual?.branch, temClaudeMd, produto, mapa, discovery, lido, andamento, uml, formato.quadro, formato.apontado]
   );
   const itens = useMemo(() => diagnosticar(entrada), [entrada]);
   const pronto = podePedir(entrada);

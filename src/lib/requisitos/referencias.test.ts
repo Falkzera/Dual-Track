@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { acharReferencia, indiceDeReferencias, pedacosComReferencias, referenciasDoTexto } from "./referencias";
+import { acharReferencia, documentosDasReferencias, indiceDeReferencias, pedacosComReferencias, referenciasDoTexto } from "./referencias";
 
 // Fictício, no formato real do produto, do mapa e de um ADR.
 const PRODUTO = {
@@ -119,5 +119,13 @@ describe("H8.1 · abrir o documento na linha da referência", () => {
 
   it("a referência que não se acha não abre nada", () => {
     expect(acharReferencia(indice, "X99")).toEqual([]);
+  });
+});
+
+describe("as referências do discovery", () => {
+  it("a referência definida no discovery é achada: os documentos do índice incluem o discovery", () => {
+    const discovery = { arquivo: "docs/discovery.md", texto: "## Matriz CSD\n\n| # | Certeza | Evidência |\n|---|---|---|\n| C1 | Uma certeza | Uma conversa |\n" };
+    const docs = documentosDasReferencias({ produto: null, mapa: null, discovery, adrs: [] });
+    expect(acharReferencia(indiceDeReferencias(docs), "C1").map((d) => d.arquivo)).toEqual(["docs/discovery.md"]);
   });
 });

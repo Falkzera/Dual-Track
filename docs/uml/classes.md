@@ -1,4 +1,4 @@
-> **Estado:** em validação, revisado pelo agente revisor em 07/12/2026 · **Versão:** 0.3 · **Data:** 07/12/2026 · **Origem:** os casos de uso UC01 a UC11 e UC19 a UC23 (em validação), `src-tauri/src/models.rs` e os tipos de `src-tauri/src/*.rs`, `src/lib/**/*.ts` e `src/services/tauriBridge.ts`, na `main` (e301239)
+> **Estado:** em validação, revisado pelo agente revisor em 07/12/2026; a 0.4, com o C58, revisada pelo agente revisor em 09/12/2026, a validar pelo dono · **Versão:** 0.4 · **Data:** 09/12/2026 · **Origem:** os casos de uso UC01 a UC11 e UC19 a UC23 (em validação), `src-tauri/src/models.rs` e os tipos de `src-tauri/src/*.rs`, `src/lib/**/*.ts` e `src/services/tauriBridge.ts`, na `main` (e301239)
 
 # Diagrama de classes · Dual-Track Studio
 
@@ -13,7 +13,7 @@ O domínio do painel, na análise: os conceitos que o dono usa, com os atributos
 
 ## 1. Os requisitos
 
-Lidos do documento de produto, do mapa de histórias e dos ADRs da worktree lida (UC03, UC04, UC07 a UC11). Cada worktree tem a sua cópia dos documentos: 0 ou 1 produto, 0 ou 1 mapa e 0 ou mais ADRs. Sem git, a pasta do projeto faz o papel da worktree lida (UC01, 4a).
+Lidos do documento de produto, do de discovery, do mapa de histórias e dos ADRs da worktree lida (UC03, UC04, UC07 a UC11). Cada worktree tem a sua cópia dos documentos: 0 ou 1 produto, 0 ou 1 discovery, 0 ou 1 mapa e 0 ou mais ADRs. Sem git, a pasta do projeto faz o papel da worktree lida (UC01, 4a).
 
 ```mermaid
 classDiagram
@@ -47,11 +47,17 @@ classDiagram
     +consultarStoryMap() Cartao[]
     +criarCartao(Cartao novo) Cartao
   }
+  class DocumentoDeDiscovery
   class Adr
   class Frame {
     -String titulo
     -FaseDoQuadro fase
     -String aviso
+  }
+  class ParteDoFrame {
+    -String rotulo
+    -int linha
+    -boolean escrita
   }
   class Referencia {
     -String id
@@ -101,7 +107,10 @@ classDiagram
   Worktree "1" --> "0..*" Documento : lê
   Projeto ..> ItemDoDiagnostico : diagnostica
   Projeto ..> Frame : desenha
+  Frame "1" *-- "1..*" ParteDoFrame : procura
+  ParteDoFrame "0..*" --> "0..1" Documento : está em
   Documento <|-- DocumentoDoProduto
+  Documento <|-- DocumentoDeDiscovery
   Documento <|-- MapaDeHistorias
   Documento <|-- Adr
   Documento "1" *-- "0..*" Referencia : define
@@ -276,10 +285,10 @@ classDiagram
 |---|---|---|---|
 | Projeto | UC01 a UC04, UC07, UC12, UC19 | `abrir`, `escolherWorktree`, `diagnosticar`, `pedirOQueFalta`, `consultarQuadro`, `acompanharSessoes`, `acompanharKanban` | `projeto.rs` (`Projeto`, guardado em `projetos.json` no app) |
 | ItemDoDiagnostico | UC03 | | `lib/diagnostico.ts` |
-| Documento, DocumentoDoProduto, MapaDeHistorias, Adr | UC07 a UC10, UC16 | `acharReferencia` (sobre todos os documentos), `gravarSeNaoMudou`, `consultarStoryMap`, `criarCartao` | `lib/requisitos/markdown.ts` (`Doc`), `services/documentos.ts`, `lib/requisitos/referencias.ts` |
-| Frame, FaseDoQuadro | UC07 | | `lib/requisitos/quadro.ts` (`Frame`, `PostIt`, `Fase`) |
+| Documento, DocumentoDoProduto, DocumentoDeDiscovery, MapaDeHistorias, Adr | UC07 a UC10, UC16 | `acharReferencia` (sobre todos os documentos), `gravarSeNaoMudou`, `consultarStoryMap`, `criarCartao` | `lib/requisitos/markdown.ts` (`Doc`), `services/documentos.ts`, `lib/requisitos/referencias.ts` |
+| Frame, FaseDoQuadro, ParteDoFrame | UC03, UC07 | | `lib/requisitos/quadro.ts` (`Frame`, `PostIt`, `Fase`, `ParteDoFrame`, em que `escrita` é a parte achada com algo lido), `gruposDoQuadro.ts` (os post-its), `diamante.ts` (`andamentoDasFases`); a parte segue a RN-24 |
 | Referencia | UC07, UC09, UC10 | `irAFonte` | `lib/requisitos/referencias.ts` (`Definicao`) |
-| Cartao, Confianca | UC08, UC09 | `editar`, `apagar` | `lib/requisitos/quadro.ts` (`CartaoRevisado`, `corDaConfianca`), `cartao.ts` |
+| Cartao, Confianca | UC08, UC09 | `editar`, `apagar` | `lib/requisitos/quadro.ts` (`CartaoRevisado`), `gruposDoQuadro.ts` (`corDaConfianca`), `cartao.ts` |
 | Onda | UC09, UC11, UC19, UC23 | `validarPorLigacao`; os derivados vêm de `contaDaOnda` | `cartao.ts` (`ContaDaOnda`), `story_map.rs` (`OndaDoMapa`) |
 | Historia, Trilha | UC09, UC19, UC20 | `conferir` | `story_map.rs` (`HistoriaDoMapa`), `models.rs` (`LiveStoryTelemetry`), `cartao.ts` (`HistoriaDoCartao`) |
 | Cenario | UC09, UC20 | | `story_map.rs` (`CenarioDoMapa`), `models.rs` (`LiveParsedScenario`) |
@@ -312,3 +321,4 @@ classDiagram
 | 0.1 | 07/12/2026 | Primeira versão, gerada dos casos de uso e do código |
 | 0.2 | 07/12/2026 | Revisão do agente revisor, 9 ajustes: os documentos lidos da worktree, o passo de onda sem história, o registro do cenário com o valor do diário e a regra da derivação, o ponto da pauta dos limites, o ADR, as enumerações que eram texto, os atributos que repetiam uma ligação e os diagramas redesenhados para nenhuma linha passar por cima de outra caixa |
 | 0.3 | 07/12/2026 | Segunda rodada do agente revisor, 1 ajuste: a derivação do cenário sem registro, e a nota do ponto da pauta |
+| 0.4 | 09/12/2026 | Onda 18 (H18.2, C58): a ParteDoFrame, que o frame procura num documento (RN-24), e o DocumentoDeDiscovery; pela revisão do agente revisor, o discovery na seção 1, o bloco da classe, o UC03 e o `escrita` na tabela |

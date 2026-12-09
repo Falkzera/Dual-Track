@@ -96,7 +96,7 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | 15 · Qualquer projeto no Kanban | C46, C47, C48 | 5 | 8 | 8 | verdes | feita, na main (b5c9da0) |
 | 16 · O quadro de construção | C49, C50, C51, C56 | 5 | 9 | 11 | 3 amarelas | feita, na main (#17, #18, #19 e #20) |
 | 17 · Os documentos em qualquer formato | C52, C53, C54, C55 | 6 | 10 | 10 | 2 amarelas | confirmada pelo dono em 2026-12-09; a H17.1 (C53) veio na frente da 16 (F28) |
-| 18 · O que o uso pediu | C57, C58 | 4 | 4 | 6 | 1 amarela | confirmada pelo dono em 2026-12-09, na frente do resto da 17 (F31); a H18.1 (C57) em construção |
+| 18 · O que o uso pediu | C57, C58 | 4 | 4 | 6 | 1 amarela | feita, na main (#21 e #22), na frente do resto da 17 (F31) |
 
 **A fila.** A onda 18, primeiro a H18.1 (o Kanban com as sessões) e depois o C58 (o produto no formato atual), e então o resto da 17, por decisão do dono em 2026-12-09 (F31), depois de usar o painel com o projeto real. Antes dela, a H17.1 (a UML na tela), depois a onda 16, a começar pela H16.1 (o quadro de construção no Kanban) e pela H16.2 (o que espera o dono), e o resto da 17, e então a 11 e a 10, por decisão do dono em 2026-12-09 (F28 e F26) e em 2026-11-26 (F19). As ondas 12 a 14 são a proposta do mesmo dia para a gestão do uso da IA (F16, F17, O6) e esperam o dono confirmar a ordem e os valores. O C31 (uma worktree por cartão) é o cartão que leva a C10 adiante, com o Dual-Track lançando o agente, e espera o dono escolher a onda dele. Os cartões C30 e C32 vêm do roteiro e ainda não têm onda, porque o dono não falou deles nestas conversas. O C34 espera o ghostty-web trocar o tema com o terminal aberto, ou o WebAssembly oficial do libghostty. As ondas 15 a 17 são a proposta de 2026-12-09 para o painel ler o formato de cada projeto (F23 a F25, O7), depois que o primeiro projeto real construído pelo método apareceu vazio nele (C13 do produto). A 15 passou na frente da 11 porque sem ela o Kanban de um projeto assim fica vazio (F26), e já está na main. A UML na tela passou na frente da 16 porque o projeto real já gera a imagem de cada diagrama, e o dono quer ver os diagramas desde a primeira conversa (F23, F28, F29). Pegar cartão fora da fila é decisão do dono, escrita aqui com o motivo.
 
@@ -699,7 +699,7 @@ Fora do escopo: desenhar o Mermaid no painel e a versão validada ao lado da atu
 
 ## Onda 18 · O que o uso pediu
 
-O dono usou o painel com o projeto real e pediu duas coisas (F31). A primeira é uma tela só: a aba Sessões, de que ele gosta, e o Kanban, que ficou difícil de entender, mostravam a mesma tarefa em dois lugares sem ligação, porque cada tarefa anda numa worktree e cada sessão roda numa worktree. A segunda é o Diamante e o quadro dos requisitos lerem o produto no formato que o método gera hoje (C58). Os cenários da H18.2 são escritos quando ela for a próxima.
+O dono usou o painel com o projeto real e pediu duas coisas (F31). A primeira é uma tela só: a aba Sessões, de que ele gosta, e o Kanban, que ficou difícil de entender, mostravam a mesma tarefa em dois lugares sem ligação, porque cada tarefa anda numa worktree e cada sessão roda numa worktree. A segunda é o Diamante e o quadro dos requisitos lerem o produto no formato que o método gera hoje (C58).
 
 ### H18.1 · O Kanban com as sessões (C57) · trilha crítica
 
@@ -768,6 +768,69 @@ Cenário: a aba Sessões deixa de existir
 ```
 
 Fora do escopo: arrastar o cartão de uma raia para outra (a coluna é a das fontes, RNF-04), lançar uma sessão a partir do cartão (C31) e ligar a sessão a uma das histórias de uma onda do diário, que não diz qual delas roda agora.
+
+### H18.2 · O produto no formato atual do método (C58) · trilha leve
+
+Como dono, quero que o Diamante e o quadro dos requisitos leiam o produto e o discovery no formato que o método gera hoje, e que cada fase do Diamante mostre quanto do que ela pede já está escrito, para acompanhar o discovery de um projeto feito pelo método sem reescrever os documentos dele.
+
+- Origem: O7, O1, F31 · RNF-02, RNF-04, RNF-08
+- Leve porque só lê: nenhum comando novo no Rust (a lista de `docs/` já traz o `docs/discovery.md`) e nada se grava. O que muda é onde o quadro procura cada parte (RN-24, UC07): pelo título da seção, como antes, e, sem ele, pela parte em negrito no começo de um parágrafo; a matriz CSD e as falas, primeiro no discovery. O formato só foi visto num projeto, daí a confiança amarela.
+
+```gherkin
+Cenário: a parte em negrito vale como a seção
+  Dado o docs/produto.md sem a seção "## Visão", com um parágrafo que começa por "**Visão.**" dentro da seção "## Lean Inception"
+  Quando o dono abre o quadro
+  Então o frame 06 mostra a visão desse parágrafo
+  E as job stories, as funcionalidades, o sequenciador e as métricas escritos do mesmo jeito aparecem nos frames deles
+
+Cenário: a CSD e as falas vêm do documento de discovery
+  Dado o docs/discovery.md com a "## Matriz CSD" em "### Certezas", "### Suposições" e "### Dúvidas", cada uma numa tabela com a coluna "#", e o "## Registro" com uma subseção por conversa
+  Quando o dono abre o quadro
+  Então o frame 01 tem um grupo por quadrante, com um cartão por linha, o código na frente e a evidência no detalhe
+  E o frame 02 tem um grupo por conversa, e o texto antes da primeira, num grupo com o título da seção
+  E a referência "C1" de um post-it mostra o trecho do discovery
+
+Cenário: o discovery vem antes do produto
+  Dado uma matriz CSD no docs/discovery.md e outra no docs/produto.md
+  Quando o dono abre o quadro
+  Então o frame 01 mostra a do discovery
+
+Cenário: as tabelas de é, não é, faz e não faz sem seção própria
+  Dado as tabelas "| É | Não é |" e "| Faz | Não faz |" logo depois da visão, sem a seção "## É, não é, faz, não faz"
+  Quando o dono abre o quadro
+  Então o frame 06 tem as quatro colunas, cada item na sua
+
+Cenário: a árvore liga cada funcionalidade à oportunidade que ela atende
+  Dado a tabela das oportunidades "| # | Oportunidade | Evidência |" e a das funcionalidades "| # | Funcionalidade | Oportunidade |", com a "F01" na linha da "OP1"
+  Quando o dono abre o frame 04
+  Então a "F01" aparece ligada à "OP1"
+  E a evidência da oportunidade não vira uma solução
+
+Cenário: cada fase do Diamante mostra quanto do que ela pede está escrito
+  Dado o discovery com a CSD e as falas, e o produto com as job stories e as oportunidades, sem a persona e sem as premissas
+  Quando o dono abre o Diamante
+  Então "Descobrir" mostra "2 de 2" e "Definir" mostra "2 de 4"
+  E cada parte escrita mostra o documento em que está, e clicar nele abre o documento na linha da parte
+
+Cenário: o que ainda não está escrito aparece como pendente
+  Dado o produto sem a persona
+  Quando o dono abre o Diamante
+  Então a persona aparece como pendente, com o documento em que ela deveria estar, e nunca em verde
+  E o frame 03 diz o que está pendente, e não "falta nos documentos"
+  E uma seção achada sem nada que o quadro leia também aparece como pendente, e não conta como escrita
+
+Cenário: o diagnóstico conta o que está no discovery
+  Dado a matriz CSD só no docs/discovery.md
+  Quando o dono abre o diagnóstico do projeto
+  Então o item da matriz CSD aparece pronto
+
+Cenário: o formato de antes continua lido do mesmo lugar
+  Dado o produto com as seções "## Visão", "## Matriz CSD" e "## Job stories" e o mapa com o backlog e as ondas, sem o docs/discovery.md
+  Quando o dono abre o quadro
+  Então cada frame lê as mesmas seções de antes
+```
+
+Fora do escopo: os títulos numerados e o esqueleto do mapa (C52), achar a persona pendente pelo texto ("a persona espera as entrevistas") e editar o discovery pela tela.
 
 ## Onda 8 · Tudo conectado
 

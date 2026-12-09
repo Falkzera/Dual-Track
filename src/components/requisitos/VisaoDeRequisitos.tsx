@@ -1,12 +1,13 @@
 // A visão de requisitos: o Diamante, o Quadro e o Story map, todos lidos do documento de
-// produto, do mapa de histórias e dos ADRs da pasta, e a UML de docs/ (UC25). Fica montada enquanto se troca entre as
-// três abas, para o quadro guardar o frame em foco e a leitura não recomeçar. As referências
+// produto, do discovery, do mapa de histórias e dos ADRs da pasta, e a UML de docs/ (UC25).
+// Fica montada enquanto se troca entre as três abas, para o quadro guardar o frame em foco e a
+// leitura não recomeçar. As referências
 // (F1b, O3, ADR-0002) se resolvem por um índice só e abrem o documento na linha pela tela de
 // fora. O cartão aberto no story map e o cartão novo vêm daqui.
 
 import { useMemo, useState } from "react";
 import { montarQuadro, revisaoDoMapa, storyMapDoMapa } from "../../lib/requisitos/quadro";
-import { indiceDeReferencias } from "../../lib/requisitos/referencias";
+import { documentosDasReferencias, indiceDeReferencias } from "../../lib/requisitos/referencias";
 import { MODO_DEMONSTRACAO, type CenterStageMode } from "../painel/tipos";
 import { useDocumentosDoProjeto } from "./useDocumentosDoProjeto";
 import { Diamante } from "./Diamante";
@@ -38,11 +39,14 @@ export function VisaoDeRequisitos({ modo, repoPath, setCenterMode, onAbrirNoDocu
 }
 
 function Visao({ modo, repoPath, setCenterMode }: Omit<Props, "onAbrirNoDocumento">) {
-  const { produto, mapa, adrs, lido, reler } = useDocumentosDoProjeto(repoPath);
-  const frames = useMemo(() => montarQuadro(produto, mapa), [produto, mapa]);
+  const { produto, mapa, discovery, adrs, lido, reler } = useDocumentosDoProjeto(repoPath);
+  const frames = useMemo(() => montarQuadro(produto, mapa, discovery), [produto, mapa, discovery]);
   const storyMap = useMemo(() => storyMapDoMapa(mapa), [mapa]);
   const revisao = useMemo(() => revisaoDoMapa(mapa), [mapa]);
-  const indice = useMemo(() => indiceDeReferencias([produto, mapa, ...adrs]), [produto, mapa, adrs]);
+  const indice = useMemo(
+    () => indiceDeReferencias(documentosDasReferencias({ produto, mapa, discovery, adrs })),
+    [produto, mapa, discovery, adrs]
+  );
   const [foco, setFoco] = useState<Foco | null>(null);
   const [cartaoAberto, setCartaoAberto] = useState<string | null>(null);
   const [criando, setCriando] = useState(false);
@@ -58,8 +62,7 @@ function Visao({ modo, repoPath, setCenterMode }: Omit<Props, "onAbrirNoDocument
     return (
       <Diamante
         frames={frames}
-        produto={produto}
-        mapa={mapa}
+        lidos={[produto, discovery, mapa]}
         onAbrirFrame={(id) => {
           setFoco((antes) => ({ id, vez: (antes?.vez ?? 0) + 1 }));
           setCenterMode("quadro");
