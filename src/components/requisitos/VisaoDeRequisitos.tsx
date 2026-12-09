@@ -38,8 +38,8 @@ export function VisaoDeRequisitos({ modo, repoPath, setCenterMode, onAbrirNoDocu
 }
 
 function Visao({ modo, repoPath, setCenterMode }: Omit<Props, "onAbrirNoDocumento">) {
-  const { produto, mapa, adrs, lido, reler } = useDocumentosDoProjeto(repoPath);
-  const frames = useMemo(() => montarQuadro(produto, mapa), [produto, mapa]);
+  const { produto, mapa, discovery, adrs, lido, reler } = useDocumentosDoProjeto(repoPath);
+  const frames = useMemo(() => montarQuadro(produto, mapa, discovery), [produto, mapa, discovery]);
   const storyMap = useMemo(() => storyMapDoMapa(mapa), [mapa]);
   const revisao = useMemo(() => revisaoDoMapa(mapa), [mapa]);
   const indice = useMemo(() => indiceDeReferencias([produto, mapa, ...adrs]), [produto, mapa, adrs]);
@@ -58,8 +58,7 @@ function Visao({ modo, repoPath, setCenterMode }: Omit<Props, "onAbrirNoDocument
     return (
       <Diamante
         frames={frames}
-        produto={produto}
-        mapa={mapa}
+        lidos={[produto, discovery, mapa]}
         onAbrirFrame={(id) => {
           setFoco((antes) => ({ id, vez: (antes?.vez ?? 0) + 1 }));
           setCenterMode("quadro");

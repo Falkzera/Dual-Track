@@ -21,6 +21,8 @@ export interface EntradaDoDiagnostico {
   temClaudeMd: boolean | null;
   produto: Doc | null;
   mapa: Doc | null;
+  /** O docs/discovery.md, com a CSD e as falas no formato atual do método (RN-24). */
+  discovery?: Doc | null;
   /** false enquanto o produto e o mapa não foram lidos. */
   lido?: boolean;
   /** As ondas dos diários das worktrees. */
@@ -144,7 +146,7 @@ const desconhecido = (id: string, rotulo: string, detalhe: string): ItemDoDiagno
 
 /** Os itens que leem o produto e o mapa, ou desconhecidos enquanto eles não foram lidos. */
 function itensDosDocumentos(e: EntradaDoDiagnostico): ItemDoDiagnostico[] {
-  const quadro = montarQuadro(e.produto, e.mapa);
+  const quadro = montarQuadro(e.produto, e.mapa, e.discovery ?? null);
   const naoLido = "Os documentos ainda não foram lidos.";
   if (e.lido === false) {
     return [

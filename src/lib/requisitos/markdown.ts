@@ -1,6 +1,6 @@
 // O pouco de markdown que os documentos do projeto usam: as seções `## `, as subseções
-// `### `, as tabelas, as listas e os parágrafos. Nada de biblioteca, porque o formato é o
-// dos próprios documentos e o que não se entende é ignorado.
+// `### `, as partes em negrito, as tabelas, as listas e os parágrafos. Nada de biblioteca,
+// porque o formato é o dos próprios documentos e o que não se entende é ignorado.
 
 export interface Doc {
   arquivo: string;
@@ -10,6 +10,10 @@ export interface Doc {
 export interface Secao {
   titulo: string;
   corpo: string;
+  /** A linha do título no texto lido, contada de 1. */
+  linha?: number;
+  /** A parte foi achada pelo negrito no começo de um parágrafo, e não por um título. */
+  negrito?: boolean;
 }
 
 /** Minúsculas e sem acento, para achar a seção pelo título. */
@@ -31,15 +35,45 @@ export function secoes(texto: string, nivel = 2): Secao[] {
   const titulo = new RegExp(`^#{${nivel}}\\s+(.+?)\\s*$`);
   const saida: Secao[] = [];
   let atual: Secao | null = null;
-  for (const linha of texto.split("\n")) {
+  texto.split("\n").forEach((linha, i) => {
     const m = titulo.exec(linha);
     if (m) {
-      atual = { titulo: limpo(m[1]), corpo: "" };
+      atual = { titulo: limpo(m[1]), corpo: "", linha: i + 1 };
       saida.push(atual);
     } else if (atual) {
       atual.corpo += `${linha}\n`;
     }
-  }
+  });
+  return saida;
+}
+
+// `**Visão.** Para quem…`, `**Job stories**` ou `**Regras:**`: o negrito abre o parágrafo e
+// termina em ponto ou dois-pontos, ou fica sozinho na linha.
+const ROTULO = /^\*\*([^*]+?)([.:])?\*\*([.:])?(?:\s+(.*))?$/;
+const TITULO = /^#{1,6}\s/;
+
+/** As partes em negrito (RN-24): o parágrafo que começa por um rótulo em negrito. A parte vai
+ *  até o próximo título ou a próxima parte; o negrito no meio da frase, num item de lista ou
+ *  num bloco de código não abre parte. */
+export function partesEmNegrito(texto: string): Secao[] {
+  const saida: Secao[] = [];
+  let atual: Secao | null = null;
+  let aposBranco = true;
+  let emCodigo = false;
+  texto.split("\n").forEach((linha, i) => {
+    const t = linha.trim();
+    if (t.startsWith("```")) emCodigo = !emCodigo;
+    const m = !emCodigo && aposBranco ? ROTULO.exec(t) : null;
+    if (m && (!m[4] || m[2] || m[3])) {
+      atual = { titulo: limpo(m[1]), corpo: m[4] ? `${m[4]}\n` : "", linha: i + 1, negrito: true };
+      saida.push(atual);
+    } else if (!emCodigo && TITULO.test(t)) {
+      atual = null;
+    } else if (atual) {
+      atual.corpo += `${linha}\n`;
+    }
+    aposBranco = t === "" || TITULO.test(t);
+  });
   return saida;
 }
 
@@ -47,6 +81,42 @@ export function secoes(texto: string, nivel = 2): Secao[] {
 export function acharSecao(doc: Doc | null, padrao: RegExp): Secao | null {
   if (!doc) return null;
   return secoes(doc.texto).find((s) => padrao.test(semAcento(s.titulo))) ?? null;
+}
+
+/** Uma parte do método (RN-24): a seção `## ` pelo título e, sem ela, a parte em negrito. */
+export function acharParte(doc: Doc | null, padrao: RegExp): Secao | null {
+  if (!doc) return null;
+  return acharSecao(doc, padrao) ?? partesEmNegrito(doc.texto).find((p) => padrao.test(semAcento(p.titulo))) ?? null;
+}
+
+/** As tabelas do documento cuja primeira coluna do cabeçalho casa com o padrão, juntas numa
+ *  seção com o título dado; para as que não têm seção própria (RN-24). Null quando não há. */
+export function secaoDasTabelas(doc: Doc | null, titulo: string, primeiraColuna: RegExp): Secao | null {
+  if (!doc) return null;
+  const blocos: string[] = [];
+  let linha: number | undefined;
+  let atual: string[] = [];
+  let inicio = 0;
+  const fechar = () => {
+    const cabecalho = atual[0]?.trim().replace(/^\|/, "").split("|")[0] ?? "";
+    if (atual.length && primeiraColuna.test(semAcento(limpo(cabecalho)))) {
+      blocos.push(atual.join("\n"));
+      linha ??= inicio + 1;
+    }
+    atual = [];
+  };
+  doc.texto.split("\n").forEach((l, i) => {
+    if (!l.trim().startsWith("|")) return fechar();
+    if (!atual.length) inicio = i;
+    atual.push(l);
+  });
+  fechar();
+  return blocos.length ? { titulo, corpo: `${blocos.join("\n\n")}\n`, linha } : null;
+}
+
+/** A primeira coluna é a do rótulo (C1, OP1, F01) quando o cabeçalho dela está vazio, é "#" ou "ID". */
+export function temColunaDeRotulo(cabecalho: string[]): boolean {
+  return cabecalho.length > 1 && /^(#|id)?$/.test(semAcento(limpo(cabecalho[0] ?? "")));
 }
 
 /** As tabelas do corpo, cada uma como linhas de células; a primeira linha é o cabeçalho. */

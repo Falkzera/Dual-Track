@@ -167,6 +167,19 @@ describe("o quadro dos requisitos lido dos documentos", () => {
     expect(frame(frames, "08").vazio).toBe(false);
   });
 
+  it("o formato de antes continua lido do mesmo lugar: sem o discovery, cada frame lê as mesmas seções de antes", () => {
+    expect(montarQuadro(PRODUTO, MAPA, null).map((f) => f.fonte)).toEqual([
+      "",
+      "",
+      "docs/00-produto.md › ## Para quem · docs/00-produto.md › ## Job stories",
+      "docs/00-produto.md › ## Resultado e oportunidades",
+      "docs/00-produto.md › ## Premissas",
+      "docs/00-produto.md › ## Visão · docs/00-produto.md › ## É, não é, faz, não faz · docs/02-mapa-de-historias.md › ## O backlog · docs/02-mapa-de-historias.md › ## As ondas",
+      "docs/02-mapa-de-historias.md › ## O story map",
+      "docs/00-produto.md › ## Métricas",
+    ]);
+  });
+
   it("dado a pasta sem documento de produto, então os frames dele dizem qual arquivo falta, sem dado de exemplo", () => {
     const semProduto = montarQuadro(null, MAPA);
     const persona = frame(semProduto, "03");

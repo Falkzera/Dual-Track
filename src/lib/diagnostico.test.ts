@@ -26,4 +26,11 @@ describe("o diagnóstico do projeto aberto", () => {
     expect(itens.find((i) => i.id === "git")?.detalhe).toBe("2 worktrees, na branch main");
     expect(itens.find((i) => i.id === "cenarios")?.detalhe).toBe("1 bloco de cenários no mapa");
   });
+
+  it("o diagnóstico conta o que está no discovery: a matriz CSD só no docs/discovery.md deixa o item pronto", () => {
+    const produto = { arquivo: "docs/produto.md", texto: "## Visão\n\nUm produto.\n" };
+    const discovery = { arquivo: "docs/discovery.md", texto: "# Discovery\n\n## Matriz CSD\n\n| # | Certeza | Evidência |\n|---|---|---|\n| C1 | Uma certeza | Uma conversa |\n" };
+    const itens = diagnosticar({ nome: "app", worktrees: 1, branch: "main", temClaudeMd: true, produto, mapa, discovery });
+    expect(itens.find((i) => i.id === "frame-01")).toMatchObject({ estado: "pronto", detalhe: "docs/discovery.md › ## Matriz CSD" });
+  });
 });
