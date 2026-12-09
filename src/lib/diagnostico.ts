@@ -8,6 +8,9 @@
 import { montarQuadro, type Doc, type Frame } from "./requisitos/quadro";
 import type { AndamentoDoGit } from "../services/andamento";
 import type { UmlDoProjeto } from "../services/uml";
+import type { QuadroDeConstrucao } from "../services/quadro";
+import type { FormatoApontado } from "../services/formato";
+import { itemDoQuadroDeConstrucao, mapaComOApontado } from "./formatoApontado";
 
 export interface EntradaDoDiagnostico {
   nome: string;
@@ -25,6 +28,10 @@ export interface EntradaDoDiagnostico {
   /** null ou ausente enquanto não foi lido. */
   andamento?: AndamentoDoGit | null;
   uml?: UmlDoProjeto | null;
+  /** O quadro de construção; null sem quadro, ausente enquanto não foi lido (H16.3). */
+  quadro?: QuadroDeConstrucao | null;
+  /** O mapa e o quadro apontados na tela (UC28). */
+  apontado?: FormatoApontado | null;
 }
 
 /** Reconhecido: o painel achou, mas ainda não mostra (os cenários em lista e a UML); nunca pronto. */
@@ -40,6 +47,9 @@ export interface ItemDoDiagnostico {
   pede: Documento[];
   /** O documento que existe noutro formato, que o pedido manda não reescrever. */
   arquivo?: string;
+  /** O que a pessoa pode apontar na tela neste item (UC28), e o que já apontou. */
+  aponta?: "mapa" | "quadro";
+  apontado?: string;
 }
 
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
@@ -160,8 +170,8 @@ function itemDoClaudeMd(tem: boolean | null): ItemDoDiagnostico {
   return { ...base, estado: "falta", detalhe: "Falta o CLAUDE.md com os comandos e as regras do repositório.", pede: ["claude"] };
 }
 
-/** Na ordem da UC03 (passo 4): o git, o CLAUDE.md, o produto, o mapa, o andamento, a UML, os
- *  frames e os cenários. */
+/** Na ordem da UC03 (passo 4): o git, o CLAUDE.md, o produto, o mapa, o andamento, o quadro de
+ *  construção, quando há um, a UML, os frames e os cenários. */
 export function diagnosticar(e: EntradaDoDiagnostico): ItemDoDiagnostico[] {
   const [produto, mapa, ...doQuadro] = itensDosDocumentos(e);
   return [
@@ -177,8 +187,9 @@ export function diagnosticar(e: EntradaDoDiagnostico): ItemDoDiagnostico[] {
     },
     itemDoClaudeMd(e.temClaudeMd),
     produto,
-    mapa,
+    mapaComOApontado(mapa, e.apontado),
     itemDoAndamento(e.ondas ?? [], e.andamento),
+    ...[itemDoQuadroDeConstrucao(e.quadro, e.apontado)].filter((i): i is ItemDoDiagnostico => i !== null),
     itemDaUml(e.uml),
     ...doQuadro,
   ];

@@ -1,5 +1,6 @@
 // O diagnóstico do projeto aberto: o que ele já tem para ser acompanhado e o que falta, com o
-// botão que deixa no terminal o pedido para o Claude ler o projeto e montar o que falta.
+// botão que deixa no terminal o pedido para o Claude ler o projeto e montar o que falta, e o de
+// apontar o mapa ou o quadro de construção que o painel não acha sozinho (UC28).
 
 import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, CircleDashed, CircleDot, CircleHelp, ScanEye, Sparkles } from "lucide-react";
@@ -9,6 +10,7 @@ import { contarUml, type UmlDoProjeto } from "../../services/uml";
 import { useAndamentoDoGit } from "../painel/useAndamentoDoGit";
 import { useDocumentosDoProjeto } from "../requisitos/useDocumentosDoProjeto";
 import { Janela } from "./Janela";
+import { useFormatoApontado } from "./useFormatoApontado";
 
 const ICONE: Record<EstadoDoItem, { Icone: typeof CheckCircle2; cor: string }> = {
   pronto: { Icone: CheckCircle2, cor: "text-emerald-400" },
@@ -23,6 +25,20 @@ function IconeDoEstado({ estado }: { estado: EstadoDoItem }) {
   return <Icone className={`w-4 h-4 mt-px shrink-0 ${cor}`} aria-label={estado} />;
 }
 
+function BotaoDoFormato({ rotulo, titulo, desligado, onClick }: { rotulo: string; titulo: string; desligado: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      title={titulo}
+      disabled={desligado}
+      onClick={onClick}
+      className="shrink-0 h-6 px-2 rounded border border-borda text-[11px] text-zinc-300 hover:bg-elevado cursor-pointer disabled:opacity-50 disabled:cursor-default"
+    >
+      {rotulo}
+    </button>
+  );
+}
+
 interface Props {
   projeto: Projeto;
   repoPath: string | null;
@@ -32,7 +48,8 @@ interface Props {
 }
 
 export function DiagnosticoDoProjeto({ projeto, repoPath, worktrees, onFechar, onMontarComOClaude }: Props) {
-  const { produto, mapa, lido } = useDocumentosDoProjeto(repoPath);
+  const { produto, mapa, lido, reler } = useDocumentosDoProjeto(repoPath);
+  const formato = useFormatoApontado(repoPath, reler);
   const [temClaudeMd, setTemClaudeMd] = useState<boolean | null>(null);
   useEffect(() => {
     setTemClaudeMd(null);
@@ -66,8 +83,10 @@ export function DiagnosticoDoProjeto({ projeto, repoPath, worktrees, onFechar, o
       ondas: [...new Set(worktrees.map((w) => w.wave_id).filter(Boolean))],
       andamento,
       uml,
+      quadro: formato.quadro,
+      apontado: formato.apontado,
     }),
-    [projeto.nome, worktrees, atual?.branch, temClaudeMd, produto, mapa, lido, andamento, uml]
+    [projeto.nome, worktrees, atual?.branch, temClaudeMd, produto, mapa, lido, andamento, uml, formato.quadro, formato.apontado]
   );
   const itens = useMemo(() => diagnosticar(entrada), [entrada]);
   const pronto = podePedir(entrada);
@@ -107,13 +126,29 @@ export function DiagnosticoDoProjeto({ projeto, repoPath, worktrees, onFechar, o
         {itens.map((i) => (
           <li key={i.id} className="flex items-start gap-2.5 rounded-md px-2 py-1.5 hover:bg-elevado">
             <IconeDoEstado estado={i.estado} />
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <div className="text-xs text-zinc-200">{i.rotulo}</div>
               <div className="text-[11px] text-zinc-500 leading-snug">{i.detalhe}</div>
+              {i.aponta && formato.erro?.qual === i.aponta && <div className="text-[11px] text-amber-300 leading-snug">{formato.erro.texto}</div>}
             </div>
+            {i.aponta && formato.pode && (
+              <BotaoDoFormato
+                rotulo={i.apontado ? "Esquecer" : "Apontar"}
+                titulo={i.apontado ? "Esquecer o arquivo apontado: o painel volta a procurar sozinho" : "Escolher o arquivo; a escolha fica no app, e não no projeto"}
+                desligado={formato.ocupado}
+                onClick={() => (i.apontado ? formato.esquecer(i.aponta!) : formato.apontar(i.aponta!))}
+              />
+            )}
           </li>
         ))}
       </ul>
+      {formato.pode && formato.quadro === null && !formato.apontado?.quadro && (
+        <div className="mt-2 flex items-center gap-2 px-2 text-[11px] text-zinc-500">
+          <span className="mr-auto">O painel não achou um quadro de construção.</span>
+          {formato.erro?.qual === "quadro" && <span className="text-amber-300">{formato.erro.texto}</span>}
+          <BotaoDoFormato rotulo="Apontar um" titulo="Escolher o Markdown do quadro; a escolha fica no app, e não no projeto" desligado={formato.ocupado} onClick={() => formato.apontar("quadro")} />
+        </div>
+      )}
     </Janela>
   );
 }

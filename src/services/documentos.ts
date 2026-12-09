@@ -4,9 +4,10 @@
 import { invoke } from "@tauri-apps/api/core";
 import { isTauriEnvironment, listDocs } from "./tauriBridge";
 import type { Doc } from "../lib/requisitos/quadro";
+import { arquivoDoMapa } from "../lib/formatoApontado";
+import { lerFormatoApontado } from "./formato";
 
 const PRODUTO = ["docs/produto.md", "docs/00-produto.md"];
-const MAPA = ["docs/mapa-de-historias.md", "docs/02-mapa-de-historias.md"];
 const ADR = /^docs\/adr\/[^/]+\.md$/;
 
 export async function lerMarkdown(relativo: string, repoPath: string | null): Promise<Doc | null> {
@@ -32,14 +33,16 @@ export async function gravarSeNaoMudou(lido: Doc, novo: string, repoPath: string
   return true;
 }
 
-/** O documento de produto, o mapa e os ADRs da pasta. O que não existe volta como null. */
+/** O documento de produto, o mapa e os ADRs da pasta. O mapa apontado na tela vem antes do de
+ *  nome conhecido (UC28). O que não existe volta como null. */
 export async function lerDocumentosDoProjeto(
   repoPath: string | null
 ): Promise<{ produto: Doc | null; mapa: Doc | null; adrs: Doc[] }> {
   if (!isTauriEnvironment()) return { produto: null, mapa: null, adrs: [] };
-  const existentes = (await listDocs(repoPath)).map((d) => d.relative_path);
-  const primeiro = (opcoes: string[]) => opcoes.find((o) => existentes.includes(o));
-  const [p, m] = [primeiro(PRODUTO), primeiro(MAPA)];
+  const [lista, apontado] = await Promise.all([listDocs(repoPath), lerFormatoApontado(repoPath)]);
+  const existentes = lista.map((d) => d.relative_path);
+  const p = PRODUTO.find((o) => existentes.includes(o));
+  const m = arquivoDoMapa(existentes, apontado);
   const [produto, mapa, ...adrs] = await Promise.all([
     p ? lerMarkdown(p, repoPath) : null,
     m ? lerMarkdown(m, repoPath) : null,

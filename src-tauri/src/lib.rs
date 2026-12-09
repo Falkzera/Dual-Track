@@ -4,6 +4,7 @@ pub mod conflitos;
 pub mod diary;
 pub mod encerradas;
 pub mod files;
+pub mod formato;
 pub mod git;
 pub mod models;
 pub mod projeto;
@@ -334,6 +335,7 @@ pub fn run() {
         .setup(|app| {
             if let Ok(config) = app.path().app_config_dir() {
                 projeto::carregar(config.join("projetos.json"));
+                formato::carregar(config.join("formatos.json"));
             }
             vigia::vigiar(app.handle().clone());
             let servidor = app.handle().clone();
@@ -363,6 +365,9 @@ pub fn run() {
             uml_imagens::list_uml_docs_command,
             uml_imagens::read_uml_image_command,
             quadro_construcao::read_build_board_command,
+            formato::read_pointed_format_command,
+            formato::point_format_command,
+            formato::forget_format_command,
             list_vault_files_command,
             read_markdown_command,
             write_markdown_command,

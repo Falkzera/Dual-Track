@@ -1,4 +1,4 @@
-> **Estado:** em validação; a 0.5, com o UC25, revisada pelo agente revisor em 09/12/2026 e a validar pelo dono, a 0.6, com o UC26, revisada pelo agente revisor em 09/12/2026 e a validar pelo dono, e a 0.7, com o UC27, revisado pelo agente revisor em 09/12/2026, a validar pelo dono · **Versão:** 0.7 · **Data:** 09/12/2026 · **Origem:** o código na `main` (commit e301239), o `docs/produto.md`, o `docs/mapa-de-historias.md`, o README, o CLAUDE.md e os `agent.md`
+> **Estado:** em validação; a 0.5, com o UC25, revisada pelo agente revisor em 09/12/2026 e a validar pelo dono, a 0.6, com o UC26, revisada pelo agente revisor em 09/12/2026 e a validar pelo dono, a 0.7, com o UC27, revisada pelo agente revisor em 09/12/2026 e a validar pelo dono, e a 0.8, com o UC28, revisado pelo agente revisor em 09/12/2026, a validar pelo dono · **Versão:** 0.8 · **Data:** 09/12/2026 · **Origem:** o código na `main` (commit e301239), o `docs/produto.md`, o `docs/mapa-de-historias.md`, o README, o CLAUDE.md e os `agent.md`
 
 # Documento de requisitos · Dual-Track Studio
 
@@ -80,6 +80,7 @@ Um diagrama por assunto. Os assuntos seguem as atividades do story map que já t
 | UC02 | Escolher a worktree lida | Começar | Dono do projeto, Git, Workflow das ondas | Importante | C10, C47 | [UC02](casos-de-uso/UC02-escolher-a-worktree-lida.md) |
 | UC03 | Diagnosticar o projeto | Começar | Dono do projeto | Essencial | C17, C48 | [UC03](casos-de-uso/UC03-diagnosticar-o-projeto.md) |
 | UC04 | Pedir ao agente os documentos que faltam | Começar | Dono do projeto | Importante | C17, C48 | [UC04](casos-de-uso/UC04-pedir-ao-agente-os-documentos-que-faltam.md) |
+| UC28 | Apontar o formato do projeto | Começar | Dono do projeto | Importante | C51 | [UC28](casos-de-uso/UC28-apontar-o-formato-do-projeto.md) |
 | UC05 | Aprender a usar o painel | Começar | Dono do projeto | Desejável | C18 | [UC05](casos-de-uso/UC05-aprender-a-usar-o-painel.md) |
 | UC06 | Ajustar a tela | Começar | Dono do projeto | Desejável | C15 | [UC06](casos-de-uso/UC06-ajustar-a-tela.md) |
 | UC07 | Consultar os requisitos no quadro | Decidir o que construir | Dono do projeto | Importante | C07, C08, C09 | [UC07](casos-de-uso/UC07-consultar-os-requisitos-no-quadro.md) |
@@ -148,6 +149,7 @@ As RN-01 a RN-09 são as do `docs/produto.md`. As RN-10 em diante foram escritas
 | RN-18 | A imagem de um documento da UML só é lida de dentro do projeto: o link que sai dele, ou o link simbólico que aponta para fora dele, não é seguido, e só se lê arquivo de imagem (png, jpg, jpeg, gif, webp ou svg) de até 10 MB | UC25 | Mapa, H17.1, RNF-03 |
 | RN-19 | O estado de uma tarefa do quadro de construção sai só dos arquivos dela: feita só com o arquivo do fim, em andamento com a pasta da tarefa, e livre ou esperando pelas dependências. O ID que não é só letra, número, ponto, hífen e sublinhado não vira tarefa nem caminho de arquivo, e o quadro é lido, nunca escrito | UC19, UC26 | Mapa, H16.1 (C49) |
 | RN-20 | Uma pergunta do quadro está respondida quando a seção dela tem a resposta escrita (a linha "**Resposta ...:**" com texto, fora de um bloco de código) ou quando a data dela vem antes da de uma resposta geral (a seção "Respostas" com a data), e a tela diz qual das duas. A do mesmo dia da resposta geral fica respondida com "conferir na mão", porque pode ter vindo depois dela. O arquivo de perguntas que não se deixa ler conta no sino, a conferir. A sem resposta fica aberta, no sino e no cartão da tarefa dela. O achado da supervisão só conta enquanto a tarefa não está feita. O painel não escreve nas perguntas nem na supervisão | UC27 | Mapa, H16.2 (C50) |
+| RN-21 | O formato apontado na tela fica guardado no app, por projeto, como o caminho do arquivo relativo à pasta do projeto, e nunca no projeto. Só vale um `.md` dentro do projeto, na pasta lida ou na principal do repositório, e fora de outra worktree ou de outro repositório que fique dentro dele; o quadro apontado precisa de até 1 MB, da tabela "ID", "Tarefa" e "Depende de" e da pasta `tarefas/` ao lado. O apontado vem antes do que o painel acha sozinho, em qualquer das pastas lidas; o que não existe na worktree, ou deixou de ser um quadro, não vale, e o painel volta a procurar | UC28 | Mapa, H16.3 (C51) |
 
 ## Pontos a validar
 
@@ -169,3 +171,4 @@ As RN-01 a RN-09 são as do `docs/produto.md`. As RN-10 em diante foram escritas
 | 0.5 | 09/12/2026 | Onda 17 (H17.1): o UC25 (ver a UML do projeto) e a RN-18 (a imagem só de dentro do projeto) |
 | 0.6 | 09/12/2026 | Onda 16 (H16.1): o UC26 (ler o quadro de construção) e a RN-19 (o estado da tarefa pelos arquivos dela) |
 | 0.7 | 09/12/2026 | Onda 16 (H16.2): o UC27 (ver o que espera o dono) e a RN-20 (a pergunta respondida e a aberta) |
+| 0.8 | 09/12/2026 | Onda 16 (H16.3): o UC28 (apontar o formato do projeto) e a RN-21 (o formato apontado, guardado no app) |
