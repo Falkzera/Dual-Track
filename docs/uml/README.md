@@ -18,6 +18,7 @@ A primeira rodada do agente revisor, em 07/12/2026, não reprovou nenhum documen
 | A | [Diagrama · Acompanhar a entrega](casos-de-uso/diagrama-acompanhar-a-entrega.md) | em validação, revisado pelo agente revisor em 07/12/2026 | |
 | B | As 23 fichas, UC01 a UC23 (tabela abaixo) | em validação, revisado pelo agente revisor em 07/12/2026 | |
 | B | Onda 15, de 09/12/2026: a UC24 nova (0.2) e as versões novas da UC02 (0.5), da UC03 (0.4), da UC04 (0.3), da UC19 (0.4) e da UC20 (0.3), do documento de requisitos (0.4), dos diagramas Começar (0.5) e Acompanhar a entrega (0.4) e dos objetos (0.4, só as referências à UC19) | em validação, revisado pelo agente revisor em 09/12/2026 | |
+| B | Onda 17, de 09/12/2026 (H17.1): a UC25 nova (0.2) e as versões novas da UC03 (0.5), do documento de requisitos e do diagrama Decidir o que construir (0.3) | revisado pelo agente revisor em 09/12/2026, a validar pelo dono | |
 | C | [Classes · os requisitos e a entrega](classes.md) | em validação, revisado pelo agente revisor em 07/12/2026 | |
 | C | [Classes · as sessões e o terminal](classes-sessoes-e-terminal.md) | em validação, revisado pelo agente revisor em 07/12/2026 | |
 | C | [Objetos](objetos.md) | em validação, revisado pelo agente revisor em 07/12/2026 | |
@@ -51,6 +52,7 @@ A primeira rodada do agente revisor, em 07/12/2026, não reprovou nenhum documen
 | UC22 | [Ler o código da história](casos-de-uso/UC22-ler-o-codigo-da-historia.md) | Acompanhar a entrega | Dono do projeto | Importante |
 | UC23 | [Ler a onda da worktree](casos-de-uso/UC23-ler-a-onda-da-worktree.md) | Acompanhar a entrega | (incluído) | Essencial |
 | UC24 | [Ler o andamento do git](casos-de-uso/UC24-ler-o-andamento-do-git.md) | Acompanhar a entrega | (incluído) | Essencial |
+| UC25 | [Ver a UML do projeto](casos-de-uso/UC25-ver-a-uml-do-projeto.md) | Decidir o que construir | Dono do projeto | Essencial |
 
 ## Como ler os diagramas
 

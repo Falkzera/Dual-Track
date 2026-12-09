@@ -1,8 +1,11 @@
-//! A UML do projeto, contada pelo conteúdo e não pelo nome da pasta (UC03, 4e; história H15.4
-//! do mapa): os documentos em Markdown dentro de `docs/`, em qualquer subpasta, com um diagrama
-//! Mermaid ou a ficha de um caso de uso. O painel ainda não desenha os diagramas (C53).
+//! A UML do projeto, achada pelo conteúdo e não pelo nome da pasta (UC03, 4e, e UC25; histórias
+//! H15.4 e H17.1 do mapa): os documentos em Markdown dentro de `docs/`, em qualquer subpasta, com
+//! um diagrama Mermaid ou a ficha de um caso de uso, e a imagem que o projeto gerou de cada
+//! diagrama. O diagrama sem imagem o painel ainda não desenha (C55).
 
 use crate::models::UmlDoProjeto;
+use crate::uml_imagens;
+use serde::Serialize;
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
@@ -12,22 +15,30 @@ const FUNDO: usize = 6;
 const ARQUIVOS: usize = 3000;
 const TAMANHO: u64 = 1_000_000;
 
-/// O documento é UML quando tem um diagrama Mermaid ou a tabela da ficha de um caso de uso.
-fn e_uml(texto: &str) -> bool {
-    texto.contains("```mermaid") || texto.to_lowercase().contains("sequência típica de eventos")
+/// A ficha de um caso de uso tem a "Sequência Típica de Eventos" como título, item ou célula de
+/// tabela, e não só a frase no meio de um texto.
+fn e_ficha(texto: &str) -> bool {
+    texto.lines().any(|linha| {
+        let t = linha.trim_start_matches(|c: char| c.is_whitespace() || matches!(c, '|' | '-' | '*' | '#' | '>')).to_lowercase();
+        t.starts_with("sequência típica de eventos") || t.starts_with("sequencia tipica de eventos")
+    })
 }
 
-/// O que a varredura já viu: os `.md` lidos, os de UML e se parou no limite.
+/// O documento é UML quando tem um diagrama Mermaid ou é a ficha de um caso de uso.
+fn e_uml(texto: &str) -> bool {
+    uml_imagens::diagramas(texto) > 0 || e_ficha(texto)
+}
+
+/// O que a varredura já viu: os `.md` lidos e se parou no limite.
 #[derive(Default)]
 struct Leitura {
     vistos: usize,
-    achados: Vec<String>,
     cortada: bool,
 }
 
 /// Desce em `pasta` sem seguir link simbólico (o tipo da entrada não atravessa o link), para não
-/// sair do repositório nem entrar em laço.
-fn varrer(pasta: &Path, fundo: usize, leitura: &mut Leitura, raiz: &Path) {
+/// sair do repositório nem entrar em laço, e entrega cada documento de UML com o texto dele.
+fn varrer(pasta: &Path, fundo: usize, leitura: &mut Leitura, raiz: &Path, achou: &mut dyn FnMut(String, String)) {
     let Ok(entradas) = fs::read_dir(pasta) else { return };
     for entrada in entradas.flatten() {
         if leitura.cortada {
@@ -40,7 +51,7 @@ fn varrer(pasta: &Path, fundo: usize, leitura: &mut Leitura, raiz: &Path) {
         let caminho = entrada.path();
         let Ok(tipo) = entrada.file_type() else { continue };
         if tipo.is_dir() && fundo < FUNDO {
-            varrer(&caminho, fundo + 1, leitura, raiz);
+            varrer(&caminho, fundo + 1, leitura, raiz, achou);
         } else if tipo.is_file() && nome.to_lowercase().ends_with(".md") {
             if leitura.vistos >= ARQUIVOS {
                 leitura.cortada = true;
@@ -48,34 +59,82 @@ fn varrer(pasta: &Path, fundo: usize, leitura: &mut Leitura, raiz: &Path) {
             }
             leitura.vistos += 1;
             let pequeno = entrada.metadata().map(|m| m.len() <= TAMANHO).unwrap_or(false);
-            if pequeno && fs::read_to_string(&caminho).is_ok_and(|t| e_uml(&t)) {
-                if let Ok(relativo) = caminho.strip_prefix(raiz) {
-                    leitura.achados.push(relativo.to_string_lossy().to_string());
-                }
+            let texto = if pequeno { fs::read_to_string(&caminho).ok() } else { None };
+            if let (Some(texto), Ok(relativo)) = (texto.filter(|t| e_uml(t)), caminho.strip_prefix(raiz)) {
+                achou(relativo.to_string_lossy().to_string(), texto);
             }
         }
     }
 }
 
-/// Os documentos de UML em `docs/`, só lendo, e as pastas de primeiro nível onde eles estão. Um
-/// `docs` que é link simbólico não é lido: ele pode apontar para fora do repositório.
-pub fn contar(raiz: &Path) -> UmlDoProjeto {
+/// Varre `docs/`. Um `docs` que é link simbólico não é lido: ele pode apontar para fora do repositório.
+fn varrer_docs(raiz: &Path, achou: &mut dyn FnMut(String, String)) -> bool {
     let docs = raiz.join("docs");
     if !fs::symlink_metadata(&docs).is_ok_and(|m| m.is_dir()) {
-        return UmlDoProjeto::default();
+        return false;
     }
     let mut leitura = Leitura::default();
-    varrer(&docs, 0, &mut leitura, raiz);
-    let pastas: BTreeSet<String> = leitura
-        .achados
-        .iter()
-        .map(|a| {
-            let partes: Vec<&str> = a.split('/').collect();
-            if partes.len() > 2 { format!("{}/{}", partes[0], partes[1]) } else { partes[0].to_string() }
-        })
-        .collect();
-    UmlDoProjeto { documentos: leitura.achados.len() as u32, pastas: pastas.into_iter().collect(), cortada: leitura.cortada }
+    varrer(&docs, 0, &mut leitura, raiz, achou);
+    leitura.cortada
 }
+
+/// Os documentos de UML em `docs/`, só lendo, as pastas de primeiro nível onde eles estão e
+/// quantos diagramas ficaram sem imagem.
+pub fn contar(raiz: &Path) -> UmlDoProjeto {
+    let (mut documentos, mut sem_imagem) = (0u32, 0u32);
+    let mut pastas = BTreeSet::new();
+    let cortada = varrer_docs(raiz, &mut |caminho, texto| {
+        documentos += 1;
+        let partes: Vec<&str> = caminho.split('/').collect();
+        pastas.insert(if partes.len() > 2 { format!("{}/{}", partes[0], partes[1]) } else { partes[0].to_string() });
+        sem_imagem += uml_imagens::do_documento(raiz, &caminho, &texto).0.iter().filter(|i| i.is_none()).count() as u32;
+    });
+    UmlDoProjeto { documentos, pastas: pastas.into_iter().collect(), cortada, sem_imagem }
+}
+
+/// Uma imagem do projeto, pelo caminho relativo à raiz, com a marca da última gravação (a data e
+/// o tamanho), que muda quando o projeto gera a imagem de novo.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct ImagemDaUml {
+    pub caminho: String,
+    pub marca: String,
+}
+
+/// Um documento da UML com o texto e as imagens dele (UC25).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct DocumentoDaUml {
+    pub caminho: String,
+    pub texto: String,
+    /// A imagem de cada bloco Mermaid, na ordem; nada no diagrama de que o projeto não gerou imagem.
+    pub diagramas: Vec<Option<ImagemDaUml>>,
+    /// As outras imagens que o documento cita.
+    pub outras: Vec<ImagemDaUml>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+pub struct ListaDaUml {
+    pub documentos: Vec<DocumentoDaUml>,
+    pub cortada: bool,
+}
+
+/// Os documentos de UML em `docs/`, na ordem do caminho, cada um com o texto e as imagens (H17.1).
+pub fn listar(raiz: &Path) -> ListaDaUml {
+    let mut documentos = Vec::new();
+    let cortada = varrer_docs(raiz, &mut |caminho, texto| {
+        let (diagramas, outras) = uml_imagens::do_documento(raiz, &caminho, &texto);
+        documentos.push(DocumentoDaUml { caminho, texto, diagramas, outras });
+    });
+    documentos.sort_by(|a, b| a.caminho.cmp(&b.caminho));
+    ListaDaUml { documentos, cortada }
+}
+
+#[cfg(test)]
+#[path = "uml_lista_tests.rs"]
+mod lista_tests;
+
+#[cfg(test)]
+#[path = "uml_imagens_tests.rs"]
+mod imagens_tests;
 
 #[cfg(test)]
 mod tests {

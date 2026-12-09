@@ -12,6 +12,7 @@ import {
   Map as MapIcon,
   PhoneCall,
   Search,
+  Shapes,
   SquareTerminal,
   StickyNote,
 } from "lucide-react";
@@ -82,6 +83,7 @@ export function BarraDoTopo({
           { id: "diamante", label: "Diamante", icon: <Diamond className="w-3.5 h-3.5" /> },
           { id: "quadro", label: "Quadro", icon: <StickyNote className="w-3.5 h-3.5" /> },
           { id: "storymap", label: "Story map", icon: <MapIcon className="w-3.5 h-3.5" /> },
+          { id: "uml", label: "UML", icon: <Shapes className="w-3.5 h-3.5" /> },
           { id: "voz", label: "Ligação", icon: <PhoneCall className="w-3.5 h-3.5" /> },
         ]
       : [

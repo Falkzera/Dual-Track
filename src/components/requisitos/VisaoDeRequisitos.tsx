@@ -1,5 +1,5 @@
 // A visão de requisitos: o Diamante, o Quadro e o Story map, todos lidos do documento de
-// produto, do mapa de histórias e dos ADRs da pasta. Fica montada enquanto se troca entre as
+// produto, do mapa de histórias e dos ADRs da pasta, e a UML de docs/ (UC25). Fica montada enquanto se troca entre as
 // três abas, para o quadro guardar o frame em foco e a leitura não recomeçar. As referências
 // (F1b, O3, ADR-0002) se resolvem por um índice só e abrem o documento na linha pela tela de
 // fora. O cartão aberto no story map e o cartão novo vêm daqui.
@@ -16,6 +16,7 @@ import { DetalheDoCartao } from "./DetalheDoCartao";
 import { EdicaoDoCartao } from "./EdicaoDoCartao";
 import { AbrirNoDocumento } from "./Referencias";
 import { Janela } from "../projeto/Janela";
+import { UmlNaTela } from "./uml/UmlNaTela";
 
 interface Props {
   modo: CenterStageMode;
@@ -47,8 +48,10 @@ function Visao({ modo, repoPath, setCenterMode }: Omit<Props, "onAbrirNoDocument
   const [criando, setCriando] = useState(false);
 
   if (MODO_DEMONSTRACAO) {
-    return <Aviso texto="No navegador não há como ler os documentos do projeto. Abra a janela do app para ver o Diamante, o Quadro e o Story map." />;
+    return <Aviso texto="No navegador não há como ler os documentos do projeto. Abra a janela do app para ver o Diamante, o Quadro, o Story map e a UML." />;
   }
+  // A chave pela pasta: a imagem ampliada e o documento escolhido não passam para outra pasta.
+  if (modo === "uml") return <UmlNaTela key={repoPath ?? ""} repoPath={repoPath} />;
   if (!lido) return <Aviso texto="Lendo os documentos do projeto..." />;
 
   if (modo === "diamante") {

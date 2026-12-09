@@ -1,4 +1,4 @@
-> **Estado:** em validação, revisado pelo agente revisor em 09/12/2026 · **Versão:** 0.4 · **Data:** 09/12/2026 · **Origem:** o código na `main` (commit e301239), o `docs/produto.md`, o `docs/mapa-de-historias.md`, o README, o CLAUDE.md e os `agent.md`
+> **Estado:** em validação; a 0.5, com o UC25, revisada pelo agente revisor em 09/12/2026 e a validar pelo dono · **Versão:** 0.5 · **Data:** 09/12/2026 · **Origem:** o código na `main` (commit e301239), o `docs/produto.md`, o `docs/mapa-de-historias.md`, o README, o CLAUDE.md e os `agent.md`
 
 # Documento de requisitos · Dual-Track Studio
 
@@ -100,6 +100,7 @@ Um diagrama por assunto. Os assuntos seguem as atividades do story map que já t
 | UC22 | Ler o código da história | Acompanhar a entrega | Dono do projeto, Git | Importante | C05, C27 | [UC22](casos-de-uso/UC22-ler-o-codigo-da-historia.md) |
 | UC23 | Ler a onda da worktree | Acompanhar a entrega | (incluído) | Essencial | C01 | [UC23](casos-de-uso/UC23-ler-a-onda-da-worktree.md) |
 | UC24 | Ler o andamento do git | Acompanhar a entrega | (incluído) | Essencial | C46, C47, C48 | [UC24](casos-de-uso/UC24-ler-o-andamento-do-git.md) |
+| UC25 | Ver a UML do projeto | Decidir o que construir | Dono do projeto | Essencial | C53 | [UC25](casos-de-uso/UC25-ver-a-uml-do-projeto.md) |
 
 ## 4. Requisitos não funcionais genéricos
 
@@ -142,6 +143,7 @@ As RN-01 a RN-09 são as do `docs/produto.md`. As RN-10 em diante foram escritas
 | RN-15 | A mesma história do diário em duas worktrees aparece uma vez, na mais adiantada. O cartão do git não passa por ela, porque o do branch é identificado pela pasta da worktree e o do PR pelo commit | UC19, UC24 | `src/agent.md`; o cartão do git, decisão do desenvolvimento de 09/12/2026, a validar pelo dono |
 | RN-16 | Os ajustes, o nome, a cor e o grupo das sessões e os limites do agente ficam guardados no aparelho, nunca no projeto | UC06, UC13, UC18 | Mapa, H9.1 (o nome, a cor e o grupo), RNF-09 e F8 (os ajustes); os limites, deduzidos do `useNaoFaz.ts` |
 | RN-17 | Todo estado no Kanban diz de que fonte veio (o diário da onda, o quadro de tarefas, o git, que inclui os PRs que entraram na base, e o mapa), e duas fontes que discordam aparecem as duas, sem o painel escolher uma em silêncio | UC19, UC24 | Produto, proposta da onda 15 |
+| RN-18 | A imagem de um documento da UML só é lida de dentro do projeto: o link que sai dele, ou o link simbólico que aponta para fora dele, não é seguido, e só se lê arquivo de imagem (png, jpg, jpeg, gif, webp ou svg) de até 10 MB | UC25 | Mapa, H17.1, RNF-03 |
 
 ## Pontos a validar
 
@@ -160,3 +162,4 @@ As RN-01 a RN-09 são as do `docs/produto.md`. As RN-10 em diante foram escritas
 | 0.2 | 07/12/2026 | Revisão do agente revisor, 7 ajustes: a RN-14 como o código faz, a RN-04 com as regras do mapa, a origem da RN-16, o RNF-05 e o RNF-09 inteiros, os atores do UC01 e do UC02, os assuntos e a faixa dos cartões fora |
 | 0.3 | 09/12/2026 | Onda 15: o UC24 (ler o andamento do git) e a RN-17 (a fonte de cada estado) |
 | 0.4 | 09/12/2026 | Revisão do agente revisor e decisões do desenvolvimento, a validar pelo dono: os cartões da onda 15 nas fichas que ela muda, o Git com a UC03 e a UC24, a RN-15 só para as histórias do diário, a RN-17 como o produto a escreve, o que fica fora (2.1) e as referências (1.4) até a F26 e o C54 |
+| 0.5 | 09/12/2026 | Onda 17 (H17.1): o UC25 (ver a UML do projeto) e a RN-18 (a imagem só de dentro do projeto) |

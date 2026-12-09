@@ -91,14 +91,20 @@ describe("H15.4 · o diagnóstico pelo que reconheceu", () => {
     expect([i?.estado, i?.detalhe]).toEqual(["reconhecido", "4 cenários em lista; o painel ainda não os mostra nas histórias"]);
   });
 
-  it("a UML aparece reconhecida", () => {
-    const i = item(entrada({ uml: { documentos: 30, pastas: ["docs/uml"] } }), "uml");
-    expect([i?.estado, i?.detalhe]).toEqual(["reconhecido", "30 documentos em docs/uml; o painel ainda não desenha os diagramas"]);
+  // H17.1: a aba UML mostra a imagem que o projeto gerou; o que fica reconhecido é o diagrama sem imagem.
+  it("o diagnóstico diz pronto quando todo diagrama tem imagem", () => {
+    const i = item(entrada({ uml: { documentos: 30, pastas: ["docs/uml"], sem_imagem: 0 } }), "uml");
+    expect([i?.estado, i?.detalhe]).toEqual(["pronto", "30 documentos em docs/uml"]);
+  });
+
+  it("o diagrama sem imagem deixa a UML reconhecida", () => {
+    const i = item(entrada({ uml: { documentos: 30, pastas: ["docs/uml"], sem_imagem: 2 } }), "uml");
+    expect([i?.estado, i?.detalhe]).toEqual(["reconhecido", "30 documentos em docs/uml; 2 diagramas sem imagem, que o painel ainda não desenha"]);
   });
 
   it("a UML cortada pelo limite da leitura aparece como pelo menos", () => {
-    const i = item(entrada({ uml: { documentos: 3000, pastas: ["docs/uml"], cortada: true } }), "uml");
-    expect(i?.detalhe).toBe("pelo menos 3000 documentos em docs/uml; o painel ainda não desenha os diagramas");
+    const i = item(entrada({ uml: { documentos: 3000, pastas: ["docs/uml"], cortada: true, sem_imagem: 1 } }), "uml");
+    expect(i?.detalhe).toBe("pelo menos 3000 documentos em docs/uml; 1 diagrama sem imagem, que o painel ainda não desenha");
   });
 
   it("o andamento pelo diário e pelo git juntos, sem a parte zerada", () => {
@@ -112,7 +118,7 @@ describe("H15.4 · o diagnóstico pelo que reconheceu", () => {
   });
 
   it("o botão e o pedido usam a mesma conta: o que o agente não escreve não faz o botão montar", () => {
-    const tudoPronto = diagnosticar(entrada({ ondas: [], andamento: { base: "main", branches: [], prs: [] }, uml: { documentos: 0, pastas: [] } }));
+    const tudoPronto = diagnosticar(entrada({ ondas: [], andamento: { base: "main", branches: [], prs: [] }, uml: { documentos: 0, pastas: [], sem_imagem: 0 } }));
     const semDocumentos = tudoPronto.map((i) => (["andamento", "uml"].includes(i.id) ? i : { ...i, estado: "pronto" as const, pede: [] }));
     expect(rotuloDoPedido(semDocumentos)).toBe("Pedir ao Claude para conferir");
     expect(pedidoDoDiagnostico("app", semDocumentos)).toContain("O diagnóstico não achou nada faltando");

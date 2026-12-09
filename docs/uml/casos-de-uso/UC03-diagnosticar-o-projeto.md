@@ -1,4 +1,4 @@
-> **Estado:** em validação, revisado pelo agente revisor em 09/12/2026 · **Versão:** 0.4 · **Data:** 09/12/2026 · **Origem:** C17, C48, F12 e F25, a história H15.4 do mapa, o README, `lib/diagnostico.ts`, `components/projeto/DiagnosticoDoProjeto.tsx` e `src/App.tsx` · **Diagrama:** [Começar](diagrama-comecar.md)
+> **Estado:** em validação; a 0.5, com a UML pronta, revisada pelo agente revisor em 09/12/2026 e a validar pelo dono · **Versão:** 0.5 · **Data:** 09/12/2026 · **Origem:** C17, C48, F12 e F25, a história H15.4 do mapa, o README, `lib/diagnostico.ts`, `components/projeto/DiagnosticoDoProjeto.tsx` e `src/App.tsx` · **Diagrama:** [Começar](diagrama-comecar.md)
 
 # UC03 · Diagnosticar o projeto
 
@@ -43,7 +43,7 @@
 2. O fluxo volta ao passo 5.
 
 **4e. A UML existe, ou os cenários do mapa estão em lista:**
-1. O item aparece reconhecido, e não pronto, com o número achado e o aviso do que o painel ainda não mostra: os diagramas da UML (C53) e os cenários em lista nas histórias (C52). O reconhecido fica fora da conta dos prontos e do pedido. Quando a leitura da UML para no limite de arquivos, o número vem como "pelo menos".
+1. A UML em que todo documento com Mermaid tem imagem aparece pronta, porque a aba UML a mostra (UC25). Com diagrama sem imagem, ela aparece reconhecida, e não pronta, com o número de documentos e o de diagramas que o painel ainda não desenha (C55); os cenários em lista também aparecem reconhecidos, com o aviso de que o painel ainda não os mostra nas histórias (C52). O reconhecido fica fora da conta dos prontos e do pedido. Quando a leitura da UML para no limite de arquivos, o número vem como "pelo menos".
 2. O fluxo volta ao passo 5.
 
 **4f. Sem diário, sem branch em trabalho e sem PR na base, ou sem base (UC24, 1a):**
@@ -71,3 +71,4 @@
 | 0.2 | 09/12/2026 | Onda 15 (H15.4): o andamento e a UML reconhecidos, o frame noutro formato fora do pedido e os cenários em lista contados |
 | 0.3 | 09/12/2026 | Revisão do agente revisor e decisões do desenvolvimento, a validar pelo dono: o 2.1 virou o passo 3, com os seguintes e os alternativos renumerados; a falta, o noutro formato e a seção que continua falta (4b a 4d), a UML em qualquer subpasta de `docs/` e os cenários em lista com aviso (4e), o andamento que falta fora do pedido (4f), e a origem e a breve descrição com a H15.4 |
 | 0.4 | 09/12/2026 | Revisão do código da H15.4: o noutro formato quando o que falta está só em documentos sem seção reconhecida (4c), os cenários com o mapa noutro formato, o reconhecido fora dos prontos e a UML "pelo menos" (4e), e o que não foi lido (4g) |
+| 0.5 | 09/12/2026 | Onda 17 (H17.1): a UML pronta quando todo diagrama tem imagem, porque a aba UML a mostra (UC25), e reconhecida com os diagramas sem imagem (4e) |

@@ -107,8 +107,11 @@ function itemDaUml(uml: UmlDoProjeto | null | undefined): ItemDoDiagnostico {
   if (!uml) return { ...base, estado: "desconhecido", detalhe: "Os documentos de docs/ ainda não foram lidos." };
   if (!uml.documentos) return { ...base, estado: "falta", detalhe: "Nenhum diagrama Mermaid nem ficha de caso de uso em docs/." };
   const onde = uml.pastas.length ? ` em ${uml.pastas.join(", ")}` : "";
-  const quantos = `${uml.cortada ? "pelo menos " : ""}${plural(uml.documentos, "documento", "documentos")}`;
-  return { ...base, estado: "reconhecido", detalhe: `${quantos}${onde}; o painel ainda não desenha os diagramas` };
+  const quantos = `${uml.cortada ? "pelo menos " : ""}${plural(uml.documentos, "documento", "documentos")}${onde}`;
+  // A aba UML mostra a imagem que o projeto gerou (UC25); o diagrama sem imagem o painel ainda não desenha (C55).
+  if (!uml.sem_imagem) return { ...base, estado: "pronto", detalhe: quantos };
+  const semImagem = plural(uml.sem_imagem, "diagrama sem imagem", "diagramas sem imagem");
+  return { ...base, estado: "reconhecido", detalhe: `${quantos}; ${semImagem}, que o painel ainda não desenha` };
 }
 
 function itemDosCenarios(mapa: Doc | null, reconhecidos: Set<string>): ItemDoDiagnostico {
