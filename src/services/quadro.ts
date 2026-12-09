@@ -24,20 +24,48 @@ export interface TarefaDoQuadro {
   largadas: number;
 }
 
+/** Os achados que um agente supervisor deixou para uma tarefa (H16.2). */
+export interface AchadoDaSupervisao {
+  id: string;
+  arquivo: string;
+  texto: string;
+}
+
 export interface QuadroDeConstrucao {
   /** A pasta onde o quadro foi achado. */
   raiz: string;
   /** O Markdown do quadro, relativo à raiz. */
   arquivo: string;
   tarefas: TarefaDoQuadro[];
+  /** O texto das perguntas ao dono, ao lado do quadro; vazio quando não há (H16.2). */
+  perguntas: string;
+  /** O arquivo de perguntas existe, mas não se deixa ler: o que espera o dono fica desconhecido. */
+  perguntas_ilegiveis?: boolean;
+  arquivo_de_perguntas: string;
+  supervisao: AchadoDaSupervisao[];
 }
 
+// O Kanban e o sino leem o mesmo quadro: a leitura em curso de uma pasta, ou a que voltou há
+// menos de 4 s, serve a quem pedir de novo, e as leituras não se empilham (RNF-02).
+const VALIDADE_MS = 4000;
+const emCurso = new Map<string, Promise<QuadroDeConstrucao | null>>();
+const lidas = new Map<string, { quando: number; quadro: QuadroDeConstrucao | null }>();
+
 /** Nada fora do Tauri, sem quadro, ou se a leitura falhar: o Kanban fica com as outras fontes. */
-export async function lerQuadroDeConstrucao(repoPath: string | null): Promise<QuadroDeConstrucao | null> {
-  if (!isTauriEnvironment()) return null;
-  try {
-    return await invoke<QuadroDeConstrucao | null>("read_build_board_command", { repoPath });
-  } catch {
-    return null;
-  }
+export function lerQuadroDeConstrucao(repoPath: string | null): Promise<QuadroDeConstrucao | null> {
+  if (!isTauriEnvironment()) return Promise.resolve(null);
+  const chave = repoPath ?? "";
+  const lendo = emCurso.get(chave);
+  if (lendo) return lendo;
+  const lida = lidas.get(chave);
+  if (lida && Date.now() - lida.quando < VALIDADE_MS) return Promise.resolve(lida.quadro);
+  const leitura = invoke<QuadroDeConstrucao | null>("read_build_board_command", { repoPath })
+    .catch(() => null)
+    .then((quadro) => {
+      lidas.set(chave, { quando: Date.now(), quadro });
+      return quadro;
+    })
+    .finally(() => emCurso.delete(chave));
+  emCurso.set(chave, leitura);
+  return leitura;
 }

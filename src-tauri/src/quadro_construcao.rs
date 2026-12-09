@@ -2,8 +2,9 @@
 //! projeto usa para coordenar várias sessões ao mesmo tempo, fora do git. É o Markdown, na raiz
 //! ou numa pasta de primeiro nível, com uma tabela "ID", "Tarefa" e "Depende de", ao lado de uma
 //! pasta `tarefas/`, com uma pasta por tarefa pega (`dono.txt`, `notas.txt`, `feito.txt`) e as
-//! largadas em `tarefas/.largadas/`. Só se lê: quem escreve são as sessões, pelos comandos do
-//! próprio projeto. O estado de cada tarefa é a tela que dá, a partir do que vem daqui (RN-19).
+//! largadas em `tarefas/.largadas/`; ao lado dele, as perguntas ao dono (`perguntas.md`) e os
+//! achados da supervisão (`supervisao/<ID>.md`), da história H16.2. Só se lê: quem escreve são
+//! as sessões, pelos comandos do próprio projeto. O estado de cada tarefa é a tela que dá (RN-19).
 
 use crate::{git, worktree};
 use serde::Serialize;
@@ -49,6 +50,15 @@ pub struct TarefaDoQuadro {
     pub largadas: u32,
 }
 
+/// Os achados que um agente supervisor deixou para uma tarefa, em `supervisao/<ID>.md`.
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+pub struct AchadoDaSupervisao {
+    pub id: String,
+    /// O arquivo, relativo à raiz.
+    pub arquivo: String,
+    pub texto: String,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 pub struct QuadroDeConstrucao {
     /// A pasta onde o quadro foi achado: a principal do repositório ou a lida.
@@ -56,6 +66,14 @@ pub struct QuadroDeConstrucao {
     /// O Markdown do quadro, relativo à raiz.
     pub arquivo: String,
     pub tarefas: Vec<TarefaDoQuadro>,
+    /// O texto de `perguntas.md`, ao lado do quadro; vazio quando não existe (H16.2).
+    pub perguntas: String,
+    /// O arquivo existe, mas não se deixa ler (passa de 1 MB, por exemplo): o que espera o dono
+    /// fica desconhecido, e não vazio.
+    pub perguntas_ilegiveis: bool,
+    pub arquivo_de_perguntas: String,
+    /// Os achados não vazios da supervisão, um por tarefa do quadro.
+    pub supervisao: Vec<AchadoDaSupervisao>,
 }
 
 /// O ID vira nome de pasta: só letra, número, ponto, hífen e sublinhado, sem começar por ponto.
@@ -256,10 +274,34 @@ fn quadro_na_raiz(raiz: &Path) -> Option<QuadroDeConstrucao> {
     for t in &mut tarefas {
         ler_a_pasta(&tarefas_dir, &largadas, t);
     }
+    // Ao lado do quadro, as perguntas ao dono e os achados da supervisão de cada tarefa (H16.2).
+    let pasta = md.parent()?.to_path_buf();
+    let relativo = |p: &Path| p.strip_prefix(&raiz).map(|r| r.to_string_lossy().to_string()).unwrap_or_default();
+    let caminho_das_perguntas = pasta.join("perguntas.md");
+    let existe = arquivo_dentro(&pasta, &caminho_das_perguntas).is_some();
+    let perguntas = if existe { texto_dentro(&pasta, &caminho_das_perguntas) } else { None };
+    let perguntas_ilegiveis = existe && perguntas.is_none();
+    let arquivo_de_perguntas = if existe { relativo(&caminho_das_perguntas) } else { String::new() };
+    // Os achados somam no máximo o limite de um arquivo: a leitura se repete a cada poucos segundos.
+    let mut total = 0;
+    let mut supervisao = Vec::new();
+    for t in &tarefas {
+        let caminho = pasta.join("supervisao").join(format!("{}.md", t.id));
+        let Some(texto) = texto_dentro(&pasta, &caminho).filter(|x| !x.trim().is_empty()) else { continue };
+        total += texto.len() as u64;
+        if total > TAMANHO_MAXIMO {
+            break;
+        }
+        supervisao.push(AchadoDaSupervisao { id: t.id.clone(), arquivo: relativo(&caminho), texto });
+    }
     Some(QuadroDeConstrucao {
         raiz: raiz.to_string_lossy().to_string(),
-        arquivo: md.strip_prefix(&raiz).ok()?.to_string_lossy().to_string(),
+        arquivo: relativo(&md),
         tarefas,
+        perguntas: perguntas.unwrap_or_default(),
+        perguntas_ilegiveis,
+        arquivo_de_perguntas,
+        supervisao,
     })
 }
 

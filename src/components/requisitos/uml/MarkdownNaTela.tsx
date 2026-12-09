@@ -85,7 +85,8 @@ interface Props {
   documento: string;
   /** Se cada bloco Mermaid, na ordem, tem a imagem na tela: o que tem fica recolhido. */
   diagramaTemImagem: boolean[];
-  onAbrirImagem: (caminho: string) => void;
+  /** Sem ele, o link de imagem fica como texto. */
+  onAbrirImagem?: (caminho: string) => void;
 }
 
 export function MarkdownNaTela({ texto, documento, diagramaTemImagem, onAbrirImagem }: Props) {
@@ -94,7 +95,7 @@ export function MarkdownNaTela({ texto, documento, diagramaTemImagem, onAbrirIma
   const primeiro = blocos.findIndex((b) => b.tipo === "titulo" && b.nivel === 1);
   let diagrama = 0;
   return (
-    <AbrirImagem.Provider value={onAbrirImagem}>
+    <AbrirImagem.Provider value={onAbrirImagem ?? null}>
       <div className="space-y-2 text-xs text-zinc-300 select-text">
         {blocos.map((b, i) => {
           const recolhido = b.tipo === "codigo" && b.linguagem === "mermaid" && diagramaTemImagem[diagrama++] === true;

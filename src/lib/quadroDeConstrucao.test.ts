@@ -12,7 +12,7 @@ function tarefa(id: string, parcial: Partial<TarefaDoQuadro> = {}): TarefaDoQuad
   return { id, titulo: `a tarefa ${id}`, depende: [], tipo: "código", pasta: false, quem: "", inicio: "", ultima_nota: "", notas: 0, fim: "", resumo: "", largadas: 0, ...parcial };
 }
 
-const quadro = (tarefas: TarefaDoQuadro[]): QuadroDeConstrucao => ({ raiz: "/p/projeto", arquivo: "construcao/QUADRO.md", tarefas });
+const quadro = (tarefas: TarefaDoQuadro[]): QuadroDeConstrucao => ({ raiz: "/p/projeto", arquivo: "construcao/QUADRO.md", tarefas, perguntas: "", arquivo_de_perguntas: "", supervisao: [] });
 
 const FEITA = tarefa("E1.1", { titulo: "Ler o cadastro", pasta: true, quem: "agente A", fim: "2026-12-08 15:51", resumo: "feature/e1-1-cadastro, PR #12: o cadastro lido" });
 const PEGA = tarefa("E1.2", { depende: ["E1.1"], pasta: true, quem: "agente A", inicio: "2026-12-09 08:00", ultima_nota: "2026-12-09 12:29 PR #48 aberto, revisão rodando", notas: 2 });

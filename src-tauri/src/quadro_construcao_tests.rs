@@ -218,3 +218,34 @@ fn o_link_simbolico_para_fora_nao_e_seguido() {
     symlink(base.join("fora"), outro.join("construcao/tarefas")).unwrap();
     assert_eq!(ler(&[outro]), None, "a pasta de tarefas que é link não vale");
 }
+
+/// Os cenários da H16.2: as perguntas ao lado do quadro e os achados da supervisão de cada tarefa.
+#[test]
+fn as_perguntas_e_a_supervisao_vem_com_o_quadro() {
+    let base = pasta("perguntas");
+    let raiz = base.join("projeto");
+    escreve(&raiz, "construcao/QUADRO.md", QUADRO);
+    fs::create_dir_all(raiz.join("construcao/tarefas")).unwrap();
+    escreve(&raiz, "construcao/perguntas.md", "## 09/12/2026 · E2.4 · O atalho\n\n**A pergunta.** Fica?\n");
+    escreve(&raiz, "construcao/supervisao/E1.2.md", "# Supervisão da E1.2\n\n1. Falta o teste.\n");
+    escreve(&raiz, "construcao/supervisao/E1.1.md", "  \n");
+    escreve(&raiz, "construcao/supervisao/AVALIACAO.md", "# Avaliação geral\n");
+    escreve(&base, "fora/E1.3.md", "não era para ler\n");
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(base.join("fora/E1.3.md"), raiz.join("construcao/supervisao/E1.3.md")).unwrap();
+
+    let q = ler(std::slice::from_ref(&raiz)).expect("o quadro");
+    assert_eq!((q.arquivo_de_perguntas.as_str(), q.perguntas.as_str()), ("construcao/perguntas.md", "## 09/12/2026 · E2.4 · O atalho\n\n**A pergunta.** Fica?\n"));
+    assert_eq!(q.supervisao, [AchadoDaSupervisao { id: "E1.2".into(), arquivo: "construcao/supervisao/E1.2.md".into(), texto: "# Supervisão da E1.2\n\n1. Falta o teste.\n".into() }]);
+
+    // Regressão (revisão da H16.2): as perguntas grandes demais voltavam vazias, como se nada
+    // esperasse o dono; agora voltam marcadas como ilegíveis.
+    escreve(&raiz, "construcao/perguntas.md", &"x".repeat(1_100_000));
+    let q = ler(std::slice::from_ref(&raiz)).expect("o quadro");
+    assert_eq!((q.arquivo_de_perguntas.as_str(), q.perguntas.as_str(), q.perguntas_ilegiveis), ("construcao/perguntas.md", "", true));
+
+    fs::remove_file(raiz.join("construcao/perguntas.md")).unwrap();
+    fs::create_dir_all(raiz.join("construcao/perguntas.md")).unwrap();
+    let q = ler(&[raiz]).expect("o quadro");
+    assert_eq!((q.arquivo_de_perguntas.as_str(), q.perguntas.as_str(), q.perguntas_ilegiveis), ("", "", false), "a pasta com o nome não é o arquivo");
+}

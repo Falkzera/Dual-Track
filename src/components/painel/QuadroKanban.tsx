@@ -146,6 +146,9 @@ export function QuadroKanban({
                             {story.nota}
                           </p>
                         )}
+                        {story.esperando && (
+                          <p className="text-[10px] text-amber-300 leading-snug mb-1.5">{story.esperando}</p>
+                        )}
                         {story.avisoDaFonte && (
                           <p className="text-[10px] text-amber-300 leading-snug mb-1.5">{story.avisoDaFonte}</p>
                         )}

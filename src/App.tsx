@@ -86,8 +86,7 @@ export function App() {
   const cartoesAoVivo = useMemo(() => cartoesDaFoto(liveSnapshot), [liveSnapshot]);
   const syncedStories = useMemo<UserStoryCard[]>(() => cartoesAoVivo ?? (MODO_DEMONSTRACAO ? INITIAL_STORIES : []), [cartoesAoVivo]);
 
-  // O Kanban é do projeto inteiro (todas as worktrees e a fila do mapa); no modo navegador,
-  // as histórias de exemplo.
+  // O Kanban é do projeto inteiro (as worktrees e a fila do mapa); no navegador, os exemplos.
   const cartoesDoProjeto = useKanbanDoProjeto(centerMode === "kanban", worktrees, repoPath, liveSnapshot);
   const cartoesDoQuadro = cartoesDoProjeto.length > 0 ? cartoesDoProjeto : syncedStories;
 
@@ -231,6 +230,7 @@ export function App() {
         setRepoPath={setRepoPath}
         setSelectedStoryCode={setSelectedStoryCode}
         sessoes={sessoes}
+        repoPath={repoPath}
         onEscolherSessao={escolherSessao}
         ajustes={ajustes}
         mudarAjustes={mudarAjustes}

@@ -91,10 +91,10 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | 13 · A segurança e as cercas | C41, C42, C43 | 5 | 8 | 6 | 2 amarelas | proposta de 2026-11-26, a confirmar pelo dono |
 | 14 · A gestão que mede | C44, C45, C33 | 5 | 6 | 6 | verdes | proposta de 2026-11-26, a confirmar pelo dono |
 | 15 · Qualquer projeto no Kanban | C46, C47, C48 | 5 | 8 | 8 | verdes | feita, na main (b5c9da0) |
-| 16 · O quadro de construção | C49, C50, C51 | 4 | 7 | 8 | 2 amarelas | confirmada pelo dono em 2026-12-09, logo depois da H17.1 (F28); a H16.1 (C49) é a próxima |
+| 16 · O quadro de construção | C49, C50, C51 | 4 | 7 | 8 | 2 amarelas | confirmada pelo dono em 2026-12-09, logo depois da H17.1 (F28); a H16.1 (C49) e a H16.2 (C50) em construção |
 | 17 · Os documentos em qualquer formato | C52, C53, C54, C55 | 6 | 10 | 10 | 2 amarelas | confirmada pelo dono em 2026-12-09; a H17.1 (C53) veio na frente da 16 (F28) |
 
-**A fila.** A H17.1 (a UML na tela), depois a onda 16, a começar pela H16.1 (o quadro de construção no Kanban), e o resto da 17, e então a 11 e a 10, por decisão do dono em 2026-12-09 (F28 e F26) e em 2026-11-26 (F19). As ondas 12 a 14 são a proposta do mesmo dia para a gestão do uso da IA (F16, F17, O6) e esperam o dono confirmar a ordem e os valores. O C31 (uma worktree por cartão) é o cartão que leva a C10 adiante, com o Dual-Track lançando o agente, e espera o dono escolher a onda dele. Os cartões C30 e C32 vêm do roteiro e ainda não têm onda, porque o dono não falou deles nestas conversas. O C34 espera o ghostty-web trocar o tema com o terminal aberto, ou o WebAssembly oficial do libghostty. As ondas 15 a 17 são a proposta de 2026-12-09 para o painel ler o formato de cada projeto (F23 a F25, O7), depois que o primeiro projeto real construído pelo método apareceu vazio nele (C13 do produto). A 15 passou na frente da 11 porque sem ela o Kanban de um projeto assim fica vazio (F26), e já está na main. A UML na tela passou na frente da 16 porque o projeto real já gera a imagem de cada diagrama, e o dono quer ver os diagramas desde a primeira conversa (F23, F28, F29). Pegar cartão fora da fila é decisão do dono, escrita aqui com o motivo.
+**A fila.** A H17.1 (a UML na tela), depois a onda 16, a começar pela H16.1 (o quadro de construção no Kanban) e pela H16.2 (o que espera o dono), e o resto da 17, e então a 11 e a 10, por decisão do dono em 2026-12-09 (F28 e F26) e em 2026-11-26 (F19). As ondas 12 a 14 são a proposta do mesmo dia para a gestão do uso da IA (F16, F17, O6) e esperam o dono confirmar a ordem e os valores. O C31 (uma worktree por cartão) é o cartão que leva a C10 adiante, com o Dual-Track lançando o agente, e espera o dono escolher a onda dele. Os cartões C30 e C32 vêm do roteiro e ainda não têm onda, porque o dono não falou deles nestas conversas. O C34 espera o ghostty-web trocar o tema com o terminal aberto, ou o WebAssembly oficial do libghostty. As ondas 15 a 17 são a proposta de 2026-12-09 para o painel ler o formato de cada projeto (F23 a F25, O7), depois que o primeiro projeto real construído pelo método apareceu vazio nele (C13 do produto). A 15 passou na frente da 11 porque sem ela o Kanban de um projeto assim fica vazio (F26), e já está na main. A UML na tela passou na frente da 16 porque o projeto real já gera a imagem de cada diagrama, e o dono quer ver os diagramas desde a primeira conversa (F23, F28, F29). Pegar cartão fora da fila é decisão do dono, escrita aqui com o motivo.
 
 ## O story map
 
@@ -433,6 +433,65 @@ Cenário: sem quadro, o Kanban fica como era
   Dado um projeto sem nenhum Markdown com a tabela "ID", "Tarefa" e "Depende de"
   Quando o dono abre o Kanban do projeto
   Então o Kanban mostra o diário, o git e o mapa, como antes
+```
+
+### H16.2 · O que espera o dono (C50) · trilha crítica
+
+Como dono, quero ver no sino e no cartão da tarefa as perguntas que os agentes me deixaram e os achados da supervisão, separados do que eu já respondi, para não deixar uma sessão parada esperando por mim.
+
+- Origem: O7, O3, F24 · RNF-01, RNF-02, RNF-03, RNF-04, RNF-10
+- Crítica porque muda o sino, que hoje leva direto à sessão que espera, e lê dois arquivos novos do quadro. As perguntas ficam em `perguntas.md`, ao lado do quadro, uma por seção `## <data> · <referência> · <assunto>` fora dos blocos de código, e a resposta é a linha "**Resposta ...:**" com texto; a sugestão não é resposta. A supervisão fica em `supervisao/<ID>.md`. A pergunta respondida e a aberta seguem a RN-20 (UC27).
+
+```gherkin
+Cenário: a pergunta sem resposta aparece no sino
+  Dado ao lado do quadro o arquivo "perguntas.md" com a seção "## 09/12/2026 · E2.4 · O atalho na busca", sem resposta
+  Quando o dono olha o topo
+  Então o sino conta 1, e a janela "Esperando você" mostra a pergunta com o texto dela
+
+Cenário: a pergunta respondida fica à parte
+  Dado uma pergunta aberta e a seção "## 09/12/2026 · E6.3 · O formato da data" com a linha "**Resposta do dono (09/12/2026):** sim."
+  Quando o dono abre a janela "Esperando você"
+  Então a pergunta não conta no sino e aparece entre as respondidas, recolhidas
+
+Cenário: a resposta geral responde as perguntas até a data dela
+  Dado a seção "## Respostas do dono · 08/12/2026, 22h50 · ficam as sugestões das perguntas anteriores" e perguntas de 07/12/2026, de 08/12/2026 e de 09/12/2026 sem resposta própria
+  Quando o dono abre a janela "Esperando você"
+  Então as de 07/12/2026 aparecem respondidas "pela resposta geral de 08/12/2026", as de 08/12/2026 também, com "conferir na mão se ela veio depois", e as de 09/12/2026 ficam abertas
+
+Cenário: a sugestão não é resposta
+  Dado uma pergunta com "**Resposta sugerida.** a opção 1", "**Respostas possíveis.**" ou "**Resposta do dono:**" sem texto
+  Quando o dono olha o topo
+  Então a pergunta continua aberta, no sino
+
+Cenário: o arquivo de perguntas que não se deixa ler fica a conferir
+  Dado um "perguntas.md" de mais de 1 MB
+  Quando o dono olha o topo
+  Então o sino conta o arquivo, e a janela diz que as perguntas dele ficam a conferir na mão
+
+Cenário: a pergunta da tarefa aparece no cartão dela
+  Dado a pergunta aberta "## 09/12/2026 · E2.4 · O atalho na busca" e a tarefa "E2.4" no quadro
+  Quando o dono abre o Kanban do projeto
+  Então o cartão "E2.4" diz "1 pergunta esperando você"
+
+Cenário: a supervisão da tarefa aparece no cartão e no sino
+  Dado o arquivo "supervisao/E1.2.md" com achados e a tarefa "E1.2" em andamento
+  Quando o dono abre o Kanban do projeto
+  Então o cartão "E1.2" diz "a supervisão deixou achados", e a janela "Esperando você" mostra o texto deles
+
+Cenário: a supervisão de uma tarefa feita não conta
+  Dado o arquivo "supervisao/E1.1.md" e a tarefa "E1.1" feita
+  Quando o dono olha o topo
+  Então os achados dela não contam no sino nem aparecem no cartão
+
+Cenário: as sessões que esperam continuam no sino
+  Dado uma sessão esperando o dono e uma pergunta aberta
+  Quando o dono clica no sino
+  Então o sino conta 2, e a janela mostra a sessão, que leva a ela com um clique, e a pergunta
+
+Cenário: sem quadro, o sino fica como era
+  Dado um projeto sem quadro de construção e uma sessão esperando o dono
+  Quando o dono clica no sino
+  Então o painel vai direto à sessão, como antes
 ```
 
 ## Onda 17 · Os documentos em qualquer formato
