@@ -86,6 +86,9 @@ Nas falas deste dia, o que está entre colchetes substitui o nome de um projeto 
 - **F24** "eu pedi pro [projeto real], construir o projeto todo baseado na [guia do método]. então, temos um case verdadeiro! [...] a ideia é que o dual track consiga pegar tudo que está em andamento, o que foi finalizado, etc etc!"
 - **F25** "quero que o dual track seja realmente flexivel em relacao ao formato de desenvolvimento e tudo mais, entnede? inclusive até pegando esse mapa de construção por exemplo, e colocando no kanban e acompanhando o desenvolvimento"
 - **F26** "sim, passa a 15 na frente e abre o PR e pode seguir o desenvolvimento" (resposta à pergunta se a onda 15 passa na frente da 11)
+- **F27** "os diagramas ja estao em png e tbm em arquivo .md [...] mas eu abri a pasta [do projeto real] e queria que tudo desse projeto fosse trackeado. como isso seria possivel?"
+- **F28** "sim, pode começar pela UML e seguir pra 16" (resposta à proposta de mostrar a UML na tela pelas imagens que o projeto já gera, antes da onda 16)
+- **F29** "veja como o projeto [real] montou os diagramas! os png! achei MUITO BOM no formato tanto .md quanto no PNG, gostei demais, ficou muito legivel para mim!"
 
 ## Problema declarado
 

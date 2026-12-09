@@ -68,7 +68,8 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | C50 | Orquestrar as sessões | O que espera o dono. As perguntas que os agentes deixam para o dono e os achados de um agente supervisor aparecem no sino e no cartão da tarefa, separados do que já foi respondido | O7, O3, F24 | `E` | `$$` | `♥♥♥` | amarela, saber o que já foi respondido depende do formato do arquivo de perguntas | 16 |
 | C51 | Por baixo | O formato apontado na tela. Quando o reconhecimento falha, a pessoa diz na tela onde está o quadro, o mapa ou o diário, e a escolha fica guardada no app, nunca no projeto (D8) | O7, F25 | `E` | `$$` | `♥♥` | verde | 16 |
 | C52 | Decidir o que construir | O mapa em qualquer formato do método. Títulos numerados (`## 1. O esqueleto`), o esqueleto como story map, a tabela das ondas com a coluna de estado, a fila, histórias H-01 ou H1.2, cenários em bloco gherkin ou em lista Dado, Quando, Então, e a CSD e as falas num documento de discovery à parte | O7, O2, F24 | `EE` | `$$$` | `♥♥♥` | verde | 17 |
-| C53 | Decidir o que construir | A UML na tela. Os diagramas em Mermaid da pasta da UML desenhados (casos de uso, classes, objetos, sequência), a ficha de cada caso de uso e o quadro de validação, com a versão validada ao lado da atual | O7, O2, F23 | `EE` | `$$$` | `♥♥♥` | amarela, o Mermaid é dependência nova, e o peso dele no app ainda não foi medido | 17 |
+| C53 | Decidir o que construir | A UML na tela pelas imagens que o projeto gera. Os documentos da UML por tipo (casos de uso, fichas, classes, objetos, sequência), a imagem de cada diagrama que o projeto já gerou, achada pelo link no documento ou pela pasta `imagens/`, o documento legível embaixo e o estado de validação de cada um | O7, O2, F23, F27, F29 | `E` | `$$$` | `♥♥♥` | verde | 17 |
+| C55 | Decidir o que construir | O Mermaid desenhado no painel. O diagrama que o projeto não gerou em imagem aparece desenhado, e a versão validada ao lado da atual | O7, F23 | `EE` | `$$` | `♥♥` | amarela, o Mermaid é dependência nova, e o peso dele no app ainda não foi medido | 17 |
 | C54 | Verificar | O portão da documentação. O diagnóstico e o cartão da tarefa avisam quando o código de um assunto começa antes de os casos de uso e as classes dele estarem validados | O7, O6, F23 | `E` | `$$` | `♥♥` | amarela, ligar a tarefa ao caso de uso depende de a tarefa citar o caso ou a história | 17 |
 
 ## As ondas
@@ -89,11 +90,11 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | 12 · A revisão à vista | C38, C39, C40 | 5 | 7 | 7 | 1 amarela | proposta de 2026-11-26, a confirmar pelo dono |
 | 13 · A segurança e as cercas | C41, C42, C43 | 5 | 8 | 6 | 2 amarelas | proposta de 2026-11-26, a confirmar pelo dono |
 | 14 · A gestão que mede | C44, C45, C33 | 5 | 6 | 6 | verdes | proposta de 2026-11-26, a confirmar pelo dono |
-| 15 · Qualquer projeto no Kanban | C46, C47, C48 | 5 | 8 | 8 | verdes | a próxima, na frente da 11 por decisão do dono (F26) |
-| 16 · O quadro de construção | C49, C50, C51 | 4 | 7 | 8 | 2 amarelas | proposta de 2026-12-09, a confirmar pelo dono |
-| 17 · Os documentos em qualquer formato | C52, C53, C54 | 5 | 8 | 8 | 2 amarelas | proposta de 2026-12-09, a confirmar pelo dono |
+| 15 · Qualquer projeto no Kanban | C46, C47, C48 | 5 | 8 | 8 | verdes | feita, na main (b5c9da0) |
+| 16 · O quadro de construção | C49, C50, C51 | 4 | 7 | 8 | 2 amarelas | confirmada pelo dono em 2026-12-09, logo depois da H17.1 (F28) |
+| 17 · Os documentos em qualquer formato | C52, C53, C54, C55 | 6 | 10 | 10 | 2 amarelas | confirmada pelo dono em 2026-12-09; a H17.1 (C53) é a próxima, na frente da 16 (F28) |
 
-**A fila.** Onda 15, depois a 11 e a 10, por decisão do dono em 2026-12-09 (F26) e em 2026-11-26 (F19). As ondas 12 a 14 são a proposta do mesmo dia para a gestão do uso da IA (F16, F17, O6) e esperam o dono confirmar a ordem e os valores. O C31 (uma worktree por cartão) é o cartão que leva a C10 adiante, com o Dual-Track lançando o agente, e espera o dono escolher a onda dele. Os cartões C30 e C32 vêm do roteiro e ainda não têm onda, porque o dono não falou deles nestas conversas. O C34 espera o ghostty-web trocar o tema com o terminal aberto, ou o WebAssembly oficial do libghostty. As ondas 15 a 17 são a proposta de 2026-12-09 para o painel ler o formato de cada projeto (F23 a F25, O7), depois que o primeiro projeto real construído pelo método apareceu vazio nele (C13 do produto). A 15 passou na frente da 11 porque sem ela o Kanban de um projeto assim fica vazio (F26). As 16 e 17 esperam o dono confirmar a ordem. Pegar cartão fora da fila é decisão do dono, escrita aqui com o motivo.
+**A fila.** A H17.1 (a UML na tela), depois a onda 16 e o resto da 17, e então a 11 e a 10, por decisão do dono em 2026-12-09 (F28 e F26) e em 2026-11-26 (F19). As ondas 12 a 14 são a proposta do mesmo dia para a gestão do uso da IA (F16, F17, O6) e esperam o dono confirmar a ordem e os valores. O C31 (uma worktree por cartão) é o cartão que leva a C10 adiante, com o Dual-Track lançando o agente, e espera o dono escolher a onda dele. Os cartões C30 e C32 vêm do roteiro e ainda não têm onda, porque o dono não falou deles nestas conversas. O C34 espera o ghostty-web trocar o tema com o terminal aberto, ou o WebAssembly oficial do libghostty. As ondas 15 a 17 são a proposta de 2026-12-09 para o painel ler o formato de cada projeto (F23 a F25, O7), depois que o primeiro projeto real construído pelo método apareceu vazio nele (C13 do produto). A 15 passou na frente da 11 porque sem ela o Kanban de um projeto assim fica vazio (F26), e já está na main. A UML na tela passou na frente da 16 porque o projeto real já gera a imagem de cada diagrama, e o dono quer ver os diagramas desde a primeira conversa (F23, F28, F29). Pegar cartão fora da fila é decisão do dono, escrita aqui com o motivo.
 
 ## O story map
 
@@ -116,7 +117,7 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | **Onda 14** | | | | C44 limite do andamento · C45 checkpoint · C33 rastreabilidade | | |
 | **Onda 15** | C48 diagnóstico pelo que reconheceu | | | C47 Kanban pelo git e pelos PRs | | C46 leitores por fonte |
 | **Onda 16** | | | C50 o que espera o dono | C49 quadro de construção | | C51 formato apontado |
-| **Onda 17** | | C52 mapa em qualquer formato · C53 UML na tela | | | C54 portão da documentação | |
+| **Onda 17** | | C52 mapa em qualquer formato · C53 UML na tela · C55 Mermaid desenhado | | | C54 portão da documentação | |
 
 ## Onda 15 · Qualquer projeto no Kanban
 
@@ -335,6 +336,72 @@ Cenário: a UML aparece reconhecida
 ```
 
 Fora do escopo: ler o quadro de tarefas (onda 16), entender o mapa noutro formato (onda 17), desenhar a UML (C53).
+
+## Onda 17 · Os documentos em qualquer formato
+
+O projeto real construído pelo método já gera, ao lado de cada diagrama em Mermaid, a imagem dele, e o dono acha essa imagem a forma mais legível de ler a UML (F29). A onda começa pela UML na tela com essas imagens, sem dependência nova; o Mermaid desenhado pelo próprio painel fica para o C55.
+
+### H17.1 · A UML na tela (C53) · trilha crítica
+
+Como dono, quero ver na visão de Requisitos cada documento da UML do projeto, com a imagem do diagrama, o documento legível e o estado de validação, para ler os casos de uso, as classes, os objetos e as sequências sem sair do painel.
+
+- Origem: O7, O2, F23, F27, F28, F29 · RNF-01, RNF-02, RNF-03, RNF-04, RNF-10
+- Crítica porque a imagem pede um comando novo no Rust, que lê arquivo do projeto. A UML é a mesma que o diagnóstico conta (UC03, 4e): os Markdown dentro de `docs/`, em qualquer subpasta, com um diagrama Mermaid ou a ficha de um caso de uso. A imagem de um documento é a que ele cita num link e existe no projeto, ou, para o documento com Mermaid, a da pasta `imagens/` mais perto dele, com o nome do arquivo (`<nome>.png`, ou `<nome>-1.png`, `<nome>-2.png` quando são vários diagramas). O estado e a versão saem da linha `**Estado:**` e `**Versão:**` do começo do documento.
+
+```gherkin
+Cenário: a UML aparece por tipo, com o estado de cada documento
+  Dado a pasta docs/uml com 2 diagramas de casos de uso, 3 fichas, 1 diagrama de classes, 1 de objetos e 2 de sequência, cada um com a linha de estado e a versão no começo
+  Quando o dono abre a aba UML
+  Então os documentos aparecem nos grupos "Casos de uso", "Fichas", "Classes", "Objetos" e "Sequência", cada um com o estado e a versão
+  E o topo diz quantos estão validados, em validação e em rascunho
+
+Cenário: a imagem citada no documento aparece
+  Dado o diagrama "docs/uml/casos-de-uso/diagrama-pedidos.md" com o link "../imagens/diagrama-pedidos.png", e o arquivo existe
+  Quando o dono abre o diagrama
+  Então a imagem aparece em cima, e o documento embaixo
+
+Cenário: a imagem da pasta imagens aparece mesmo sem link
+  Dado o diagrama "docs/uml/sequencia/UC01-abrir-o-pedido.md" com um bloco Mermaid, sem link de imagem, e o arquivo "docs/uml/imagens/UC01-abrir-o-pedido.png"
+  Quando o dono abre o diagrama
+  Então a imagem aparece
+
+Cenário: o documento com vários diagramas mostra uma imagem por diagrama
+  Dado o documento "docs/uml/classes.md" com 3 blocos Mermaid e as imagens "classes-1.png", "classes-2.png" e "classes-3.png" em "docs/uml/imagens"
+  Quando o dono abre o documento
+  Então as 3 imagens aparecem, na ordem
+
+Cenário: o diagrama sem imagem mostra o Mermaid e o aviso
+  Dado um diagrama com um bloco Mermaid e nenhuma imagem
+  Quando o dono abre o diagrama
+  Então aparece o texto do Mermaid, com o aviso de que o painel ainda não desenha o diagrama sem imagem
+
+Cenário: a ficha aparece legível
+  Dado a ficha de um caso de uso, com o cabeçalho, a tabela da sequência típica de eventos e as sequências alternativas
+  Quando o dono abre a ficha
+  Então os títulos, as tabelas e as listas aparecem formatados, e "Abrir o .md" abre o arquivo na aba Código
+
+Cenário: o documento sem linha de estado
+  Dado um diagrama sem a linha "**Estado:**" no começo
+  Quando o dono abre a aba UML
+  Então o diagrama aparece com o estado "sem estado", e não como validado
+
+Cenário: a imagem fora do projeto não é lida
+  Dado um documento com um link de imagem que sai do projeto, ou um link simbólico dentro do projeto que aponta para fora dele
+  Quando o dono abre o documento
+  Então a imagem não aparece, e o painel não lê nada fora do projeto
+
+Cenário: o diagnóstico diz pronto quando todo diagrama tem imagem
+  Dado 30 documentos de UML, e todo documento com Mermaid tem a imagem dele
+  Quando o dono abre o diagnóstico
+  Então o item "UML" aparece pronto, com "30 documentos"
+
+Cenário: o diagrama sem imagem deixa a UML reconhecida
+  Dado 30 documentos de UML, 2 deles com Mermaid e sem imagem
+  Quando o dono abre o diagnóstico
+  Então o item "UML" aparece reconhecido, com "30 documentos; 2 diagramas sem imagem, que o painel ainda não desenha"
+```
+
+Fora do escopo: desenhar o Mermaid no painel e a versão validada ao lado da atual (C55), gerar a imagem (quem gera é o projeto, pelo script dele) e editar o documento na tela.
 
 ## Onda 8 · Tudo conectado
 

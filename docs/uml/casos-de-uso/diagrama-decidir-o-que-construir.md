@@ -1,8 +1,8 @@
-> **Estado:** em validação, revisado pelo agente revisor em 07/12/2026 · **Versão:** 0.2 · **Data:** 07/12/2026 · **Origem:** a atividade Decidir o que construir do story map (C06 a C09, C11, C19 a C24), o README e o código na `main` (e301239)
+> **Estado:** em validação; a 0.3, com o UC25, a revisar pelo agente revisor · **Versão:** 0.3 · **Data:** 09/12/2026 · **Origem:** a atividade Decidir o que construir do story map (C06 a C09, C11, C19 a C24 e C53), o README e o código na `main` (e301239)
 
 # Diagrama de casos de uso · Decidir o que construir
 
-A visão de requisitos: o dono vê o discovery do projeto, o story map e os cartões, corrige o que a IA sugeriu, vai à fonte de cada requisito e valida as histórias falando.
+A visão de requisitos: o dono vê o discovery do projeto, o story map e os cartões, corrige o que a IA sugeriu, vai à fonte de cada requisito, lê a UML do projeto e valida as histórias falando.
 
 ```mermaid
 flowchart LR
@@ -14,12 +14,14 @@ flowchart LR
     uc09(["UC09 Manter um cartão do mapa"])
     uc08(["UC08 Consultar o story map"])
     uc11(["UC11 Validar as histórias por ligação"])
+    uc25(["UC25 Ver a UML do projeto"])
   end
   dono --- uc08
   dono --- uc07
   dono --- uc10
   dono --- uc09
   dono --- uc11
+  dono --- uc25
   uc10 -.->|"«extend»<br/>o dono abre<br/>uma referência"| uc07
   uc10 -.->|"«extend»<br/>o dono abre<br/>uma referência"| uc09
   uc11 --- voz
@@ -32,6 +34,7 @@ flowchart LR
 | UC09 | Manter um cartão do mapa | Dono do projeto | Essencial | [UC09](UC09-manter-um-cartao-do-mapa.md) |
 | UC10 | Ir à fonte de uma referência | Dono do projeto | Importante | [UC10](UC10-ir-a-fonte-de-uma-referencia.md) |
 | UC11 | Validar as histórias por ligação | Dono do projeto, Servidor de voz | Desejável | [UC11](UC11-validar-as-historias-por-ligacao.md) |
+| UC25 | Ver a UML do projeto | Dono do projeto | Essencial | [UC25](UC25-ver-a-uml-do-projeto.md) |
 
 ## Pontos a validar
 
@@ -45,3 +48,4 @@ flowchart LR
 |---|---|---|
 | 0.1 | 07/12/2026 | Primeira versão, gerada do código |
 | 0.2 | 07/12/2026 | Revisão do agente revisor: o Dono ligado ao UC10, e os rótulos do extend em três linhas para não cruzar as outras |
+| 0.3 | 09/12/2026 | Onda 17 (H17.1): o UC25, ver a UML do projeto |
