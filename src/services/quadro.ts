@@ -77,3 +77,14 @@ export function lerQuadroDeConstrucao(repoPath: string | null, opcoes: { nova?: 
   emCurso.set(chave, leitura);
   return leitura;
 }
+
+/** Grava a resposta do dono no fim da seção da pergunta, como a janela a leu (UC29, RN-22). A
+ *  recusa (a pergunta mudou, o arquivo não se deixa ler) volta como erro, com o motivo. Depois,
+ *  dando certo ou não, a leitura guardada do quadro não serve mais. */
+export async function responderPergunta(repoPath: string | null, secao: string, resposta: string, data: string): Promise<void> {
+  try {
+    await invoke("answer_question_command", { repoPath, secao, resposta, data });
+  } finally {
+    lidas.delete(repoPath ?? "");
+  }
+}

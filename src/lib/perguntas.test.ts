@@ -1,8 +1,13 @@
+/// <reference types="vite/client" />
 // Onda 16 do mapa de histórias do Dual-Track: os cenários da H16.2, o que espera o dono (UC27).
 // As perguntas do quadro de construção, respondidas e abertas (RN-20).
 
 import { describe, expect, it } from "vitest";
-import { perguntasDoQuadro, perguntasAbertas } from "./perguntas";
+import { dataDeHoje, FICA_A_SUGERIDA, perguntasDoQuadro, perguntasAbertas, podeResponder, temSugerida } from "./perguntas";
+// O mesmo exemplo dos testes do Rust (src-tauri/src/responder_tests.rs).
+import ANTES from "./fixtures/perguntas-antes.md?raw";
+import SECAO from "./fixtures/perguntas-secao.md?raw";
+import DEPOIS from "./fixtures/perguntas-depois.md?raw";
 
 const ARQUIVO = `# Perguntas para o dono
 
@@ -98,5 +103,51 @@ describe("H16.2 · as perguntas do quadro", () => {
       ["Uma", ""],
       ["Respostas em cache, pode?", ""],
     ]);
+  });
+});
+
+describe("H16.4 · responder na tela", () => {
+  it("cada pergunta guarda a seção como está no arquivo, para a resposta achar o lugar dela", () => {
+    const texto = "# Perguntas\n\n## 09/12/2026 · E2.4 · O atalho na busca\n\nA busca ganha um atalho?\n\n## 09/12/2026 · E6.3 · O formato da data\n\nDia antes do mês?\n";
+    expect(perguntasDoQuadro(texto).map((p) => p.secao)).toEqual([
+      "## 09/12/2026 · E2.4 · O atalho na busca\n\nA busca ganha um atalho?\n",
+      "## 09/12/2026 · E6.3 · O formato da data\n\nDia antes do mês?\n",
+    ]);
+    expect(perguntasDoQuadro("## 09/12/2026 · E1 · Sem fim\n\nE agora?")[0].secao).toBe("## 09/12/2026 · E1 · Sem fim\n\nE agora?");
+  });
+
+  it("ficar com a resposta sugerida só vale na pergunta que traz uma", () => {
+    const [com, sem] = perguntasDoQuadro("## 09/12/2026 · E1 · Uma\n\n**Resposta sugerida.** a opção 1\n\n## 09/12/2026 · E2 · Outra\n\n**Sugestão.** a 2\n");
+    expect([temSugerida(com), temSugerida(sem)]).toEqual([true, false]);
+    expect(FICA_A_SUGERIDA).toBe("Fica a resposta sugerida.");
+  });
+
+  it("regressão: a caixa fica com a pergunta dela quando chega outra com o mesmo título", () => {
+    const duas = "## 09/12/2026 · E1 · Uma\n\nprimeira\n\n## 09/12/2026 · E1 · Uma\n\nsegunda\n";
+    const tres = `${duas}\n## 09/12/2026 · E1 · Uma\n\nterceira\n`;
+    const chave = (texto: string, qual: string) => perguntasDoQuadro(texto).find((p) => p.texto === qual)?.chave;
+    expect(new Set(perguntasDoQuadro(tres).map((p) => p.chave)).size).toBe(3);
+    expect(["primeira", "segunda"].map((q) => chave(tres, q))).toEqual(["primeira", "segunda"].map((q) => chave(duas, q)));
+  });
+
+  it("regressão: a resposta que o Rust grava é a que a tela lê, e a seção é a que ele acha", () => {
+    const antes = perguntasDoQuadro(ANTES);
+    expect(antes.find((p) => p.referencia === "E2.4")?.secao).toBe(SECAO);
+    const depois = perguntasDoQuadro(DEPOIS);
+    expect(depois.find((p) => p.referencia === "E2.4")?.resposta).toMatch(/^Resposta do dono \(09\/12\/2026\): sim, com Ctrl\+K/);
+    expect(depois.filter((p) => p.referencia !== "E2.4")).toEqual(antes.filter((p) => p.referencia !== "E2.4"));
+    expect(perguntasAbertas(depois).map((p) => p.referencia)).toEqual(["E6.3"]);
+  });
+
+  it("regressão: a pergunta com um bloco de código que não fecha não tem caixa de resposta", () => {
+    const [quebrada] = perguntasDoQuadro("## 09/12/2026 · E1 · Uma\n\n```ts\nconst x = 1;\n\n## 09/12/2026 · E6.3 · Outra\n");
+    const [inteira] = perguntasDoQuadro(ANTES);
+    expect([quebrada.respondivel, inteira.respondivel]).toEqual([false, true]);
+  });
+
+  it("a data do dia vai como dd/mm/aaaa, e sem texto não se responde", () => {
+    expect(dataDeHoje(new Date(2026, 11, 9, 23, 59))).toBe("09/12/2026");
+    expect(dataDeHoje(new Date(2027, 0, 1, 0, 0))).toBe("01/01/2027");
+    expect([podeResponder("sim", false), podeResponder("  \n ", false), podeResponder("sim", true)]).toEqual([true, false, false]);
   });
 });

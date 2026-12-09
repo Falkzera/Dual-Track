@@ -64,7 +64,7 @@ O backlog é o mapa de histórias (`docs/mapa-de-historias.md`): os cartões, as
 
 ## Dívidas conhecidas
 
-- `OrbStackTestQueueView.tsx` (488), `services/tauriBridge.ts` (499) e `data/initialProject.ts` (632, só as histórias de exemplo da Onda 30) passam do limite de 400 linhas. O `App.tsx` está em 400, no limite.
+- `OrbStackTestQueueView.tsx` (488), `services/tauriBridge.ts` (499) e `data/initialProject.ts` (632, só as histórias de exemplo da Onda 30) passam do limite de 400 linhas. O `App.tsx` e o `src-tauri/src/lib.rs` estão em 400, no limite.
 - A oportunidade que entra no contexto do agente vai vazia. O mapa já liga cada cartão a uma oportunidade pela origem, mas o contexto ainda não lê. A visão e o "para quem" já vêm do documento de produto.
 - Os comandos `validate_wave_command` e `lint_interview_command` do Rust ficaram sem uso na tela desde que a aba Escopo saiu. Saem na próxima mudança do backend, junto com as regras deles em `rules.rs`.
 - O quadro lê o documento de produto num arquivo só. A pasta `docs/produto/`, para quando ele passar de 400 linhas, ainda não é lida.

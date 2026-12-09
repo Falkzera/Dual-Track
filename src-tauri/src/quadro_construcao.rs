@@ -154,7 +154,7 @@ fn linhas_do_quadro(texto: &str) -> Vec<TarefaDoQuadro> {
 }
 
 /// O arquivo comum dentro de `dentro`, depois de resolvido todo link simbólico, e o tamanho dele.
-fn arquivo_dentro(dentro: &Path, caminho: &Path) -> Option<(PathBuf, u64)> {
+pub(crate) fn arquivo_dentro(dentro: &Path, caminho: &Path) -> Option<(PathBuf, u64)> {
     let real = caminho.canonicalize().ok()?;
     let meta = fs::metadata(&real).ok()?;
     (real.starts_with(dentro) && meta.is_file()).then_some((real, meta.len()))

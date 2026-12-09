@@ -20,6 +20,7 @@ pub mod test_monitor;
 pub mod transcricao;
 pub mod uml;
 mod quadro_construcao;
+mod responder;
 mod uml_imagens;
 pub mod vigia;
 pub mod workflows;
@@ -368,6 +369,7 @@ pub fn run() {
             formato::read_pointed_format_command,
             formato::point_format_command,
             formato::forget_format_command,
+            responder::answer_question_command,
             list_vault_files_command,
             read_markdown_command,
             write_markdown_command,

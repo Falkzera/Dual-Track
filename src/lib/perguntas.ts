@@ -17,6 +17,14 @@ export interface Pergunta {
   texto: string;
   /** Como foi respondida; vazia quando está aberta. */
   resposta: string;
+  /** A seção como está no arquivo, do título ao fim do corpo: o lugar da resposta dada na tela (UC29). */
+  secao: string;
+  /** Falso quando um bloco de código da seção não fecha e engole as seções seguintes: a resposta
+   *  cairia noutra pergunta, e o dono responde no arquivo. */
+  respondivel: boolean;
+  /** A chave na tela, pelo título e pela ordem no arquivo entre as de título igual: a resposta que
+   *  está sendo escrita fica na pergunta dela quando chega outra. */
+  chave: string;
 }
 
 const DATA = /^(\d{2})\/(\d{2})\/(\d{4})$/;
@@ -35,8 +43,8 @@ const ordem = (data: string) => {
 };
 
 /** As seções `## ` do arquivo. O que está dentro de um bloco de código fica no corpo da seção. */
-function secoesDoArquivo(texto: string): { titulo: string; corpo: string[] }[] {
-  const secoes: { titulo: string; corpo: string[] }[] = [];
+function secoesDoArquivo(texto: string): { linha: string; titulo: string; corpo: string[]; fechada: boolean }[] {
+  const secoes: { linha: string; titulo: string; corpo: string[]; fechada: boolean }[] = [];
   let bloco: { c: string; n: number } | null = null;
   for (const linha of texto.replace(/\r\n/g, "\n").split("\n")) {
     if (bloco) {
@@ -44,11 +52,12 @@ function secoesDoArquivo(texto: string): { titulo: string; corpo: string[] }[] {
     } else if (cerca(linha)) {
       bloco = cerca(linha);
     } else if (linha.startsWith("## ")) {
-      secoes.push({ titulo: linha.slice(3).trim(), corpo: [] });
+      secoes.push({ linha, titulo: linha.slice(3).trim(), corpo: [], fechada: true });
       continue;
     }
     secoes[secoes.length - 1]?.corpo.push(linha);
   }
+  if (bloco && secoes.length) secoes[secoes.length - 1].fechada = false;
   return secoes;
 }
 
@@ -84,9 +93,10 @@ const eRespostaGeral = (titulo: string) => semAcento(titulo).startsWith("respost
 export function perguntasDoQuadro(texto: string): Pergunta[] {
   const secoes = secoesDoArquivo(texto);
   const gerais = secoes.filter((s) => eRespostaGeral(s.titulo)).map((s) => valida(DATA_NO_TEXTO.exec(s.titulo))).filter(Boolean);
+  const vistas = new Map<string, number>();
   return secoes
     .filter((s) => !eRespostaGeral(s.titulo))
-    .map(({ titulo, corpo }) => {
+    .map(({ linha, titulo, corpo, fechada }) => {
       const partes = titulo.split(" · ");
       const data = valida(DATA.exec(partes[0].trim()));
       const [referencia, assunto] = data ? (partes.length > 2 ? [partes[1], partes.slice(2).join(" · ")] : ["", partes.slice(1).join(" · ")]) : ["", titulo];
@@ -101,7 +111,18 @@ export function perguntasDoQuadro(texto: string): Pergunta[] {
           : mesmoDia
             ? `pela resposta geral de ${mesmoDia}, do mesmo dia: conferir na mão se ela veio depois`
             : "";
-      return { data, referencia: referencia.trim(), assunto: assunto.trim(), texto: corpo.join("\n").trim(), resposta };
+      const vezes = vistas.get(titulo) ?? 0;
+      vistas.set(titulo, vezes + 1);
+      return {
+        data,
+        referencia: referencia.trim(),
+        assunto: assunto.trim(),
+        texto: corpo.join("\n").trim(),
+        resposta,
+        secao: [linha, ...corpo].join("\n"),
+        respondivel: fechada,
+        chave: `${titulo}#${vezes}`,
+      };
     });
 }
 
@@ -113,3 +134,18 @@ export function perguntasAbertas(perguntas: Pergunta[]): Pergunta[] {
     .sort((a, b) => ordem(b.p.data).localeCompare(ordem(a.p.data)) || b.i - a.i)
     .map(({ p }) => p);
 }
+
+/** O que vai na caixa quando o dono fica com a resposta sugerida pelo agente (UC29, 1a). */
+export const FICA_A_SUGERIDA = "Fica a resposta sugerida.";
+
+/** A pergunta traz uma resposta sugerida, na linha que começa com "**Resposta sugerida". */
+export const temSugerida = (p: Pergunta) => p.texto.split("\n").some((l) => l.trim().startsWith("**Resposta sugerida"));
+
+/** A data do dia da resposta, como "09/12/2026". */
+export function dataDeHoje(agora = new Date()): string {
+  const dois = (n: number) => String(n).padStart(2, "0");
+  return `${dois(agora.getDate())}/${dois(agora.getMonth() + 1)}/${agora.getFullYear()}`;
+}
+
+/** Sem texto, ou enquanto a resposta anterior grava, o botão "Responder" fica desligado. */
+export const podeResponder = (texto: string, gravando: boolean) => !gravando && texto.trim().length > 0;

@@ -27,6 +27,7 @@ Os comandos que a tela chama ficam em `lib.rs`, todos com `#[tauri::command(asyn
 | `worktree_files.rs` | Os arquivos mexidos, com idade e linhas (com cache por data e tamanho), e os grupos por pasta |
 | `test_monitor.rs` | A fila de testes: OrbStack, processos desta worktree, logs do scratchpad e itens do diário |
 | `test_logs.rs` | Leitura dos logs do Playwright e do Vitest e da linha que resume a execução |
+| `responder.rs` | A resposta do dono a uma pergunta do quadro de construção (UC29, H16.4): acha no arquivo de perguntas ao lado do quadro que o painel lê a seção da pergunta exatamente como a tela a leu, uma vez só, e grava no fim dela a linha "**Resposta do dono (dd/mm/aaaa):**" (RN-22). A linha da resposta que começa com "#", "```" ou "~~~" ganha uma barra invertida. Só aceita uma pergunta inteira (as regras de seção e de bloco de código são as de `src/lib/perguntas.ts`), troca toda quebra de linha da resposta pela do arquivo e não grava no arquivo que passa de 1 MB, passaria com a resposta, não é UTF-8 ou usa CRLF. Grava uma resposta de cada vez, num arquivo novo ao lado, criado só se não existe, que depois toma o nome do arquivo de perguntas; testes em `responder_tests.rs`, com o exemplo de `src/lib/fixtures/` que a tela também lê |
 | `readonly_terminal.rs` | A aba de leitura rápida, sem shell: divide o comando, valida o que cada programa recebe e roda o pipe com tempo máximo que derruba todas as etapas. Testes em `readonly_terminal_tests.rs` |
 | `files.rs` | Leitura para o visualizador (código, diff, commit, diário) e o cofre de `docs/` |
 | `pty.rs` | O terminal integrado (portable-pty), com uma trava por sessão, e o arquivo de contexto do agente |
@@ -35,7 +36,7 @@ Os comandos que a tela chama ficam em `lib.rs`, todos com `#[tauri::command(asyn
 
 ## Regras
 
-- Leitura de outro repositório nunca escreve nele. A única escrita é `files::escrever_markdown`, que recusa enquanto um passo do workflow está rodando.
+- Leitura de outro repositório nunca escreve nele. As escritas são duas: `files::escrever_markdown` (o mapa e o produto), que recusa enquanto um passo do workflow está rodando, e `responder::responder_nas_raizes` (a linha da resposta no arquivo de perguntas do quadro), que recusa quando a pergunta mudou desde a leitura.
 - O que vem de texto (mapa, diário, logs) é recortado com posições do próprio texto. `to_lowercase` muda o tamanho de algumas letras; para achar posição use `to_ascii_lowercase`.
 - Um processo de teste pertence à worktree cujo caminho aparece na linha de comando dele, e não a uma worktree mais específica aninhada nela.
 - A pasta que chega da tela só vale se for uma worktree conhecida (`worktree::escolher_pasta`), do repositório padrão ou de um repositório com sessão aberta, e um link simbólico não leva a leitura para fora dela (`files::caminho_seguro`).

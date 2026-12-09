@@ -1,15 +1,15 @@
-> **Estado:** em validação, revisado pelo agente revisor em 09/12/2026, a validar pelo dono · **Versão:** 0.1 · **Data:** 09/12/2026 · **Origem:** C50, O7, O3 e F24, a história H16.2 do mapa · **Diagrama:** [Orquestrar as sessões](diagrama-orquestrar-as-sessoes.md)
+> **Estado:** em validação; a 0.1 revisada pelo agente revisor em 09/12/2026 e a validar pelo dono, e a 0.2, com o UC29, revisado pelo agente revisor em 09/12/2026, a validar pelo dono · **Versão:** 0.2 · **Data:** 09/12/2026 · **Origem:** C50, O7, O3 e F24, a história H16.2 do mapa · **Diagrama:** [Orquestrar as sessões](diagrama-orquestrar-as-sessoes.md)
 
 # UC27 · Ver o que espera o dono
 
 - **Identificação:** UC27
 - **Caso de uso:** Ver o que espera o dono
-- **Breve descrição:** O dono vê, numa janela aberta pelo sino do topo, tudo o que espera por ele: as sessões que pedem uma resposta, as perguntas que os agentes deixaram no quadro de construção e ainda não foram respondidas e os achados de um agente supervisor nas tarefas que não terminaram. As perguntas respondidas ficam à parte, recolhidas. O painel só mostra: quem responde é o dono, pela sessão ou pelo arquivo do projeto.
+- **Breve descrição:** O dono vê, numa janela aberta pelo sino do topo, tudo o que espera por ele: as sessões que pedem uma resposta, as perguntas que os agentes deixaram no quadro de construção e ainda não foram respondidas e os achados de um agente supervisor nas tarefas que não terminaram. As perguntas respondidas ficam à parte, recolhidas. O dono responde a sessão por ela, e a pergunta na própria janela (UC29) ou no arquivo de perguntas do projeto.
 - **Ator:** Dono do projeto
 - **Prioridade:** Importante
 - **Pré-Condições:** um projeto aberto (UC01).
 - **Pós-Condições:** o dono sabe o que espera por ele; nada muda no projeto.
-- **Pontos de extensão:** nenhum
+- **Pontos de extensão:** Responder uma pergunta do quadro (passo 5, em cada pergunta aberta), desde a versão 0.2
 - **Sequência Típica de Eventos (Fluxo Básico):**
 
 | Ação do ator | Resposta do sistema |
@@ -62,3 +62,4 @@
 |---|---|---|
 | 0.1 | 09/12/2026 | Primeira versão, da história H16.2 (C50) |
 | 0.1 | 09/12/2026 | Revisão do agente revisor: a resposta com texto e fora dos blocos de código (passo 2), a referência escrita de outro jeito (passo 3), a resposta geral do mesmo dia e a data impossível (2a), o arquivo que não se deixa ler (2c) e a leitura dividida entre o sino e o Kanban |
+| 0.2 | 09/12/2026 | Onda 16 (H16.4): o ponto de extensão Responder uma pergunta do quadro (UC29) |
