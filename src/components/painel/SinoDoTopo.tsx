@@ -1,10 +1,11 @@
 // O sino do topo (UC27, história H16.2 do mapa): conta as sessões que esperam o dono, as
 // perguntas abertas do quadro de construção e as tarefas com achados da supervisão. Sem nada do
-// quadro, o clique leva direto à sessão mais recente, como antes; com algo, abre a janela.
+// quadro, o clique leva direto à sessão mais recente, como antes; com algo, abre a janela, onde
+// o dono também responde as perguntas, no app de desktop (UC29).
 
 import { useEffect, useMemo, useState } from "react";
 import { BellRing } from "lucide-react";
-import type { SessaoAoVivo } from "../../services/tauriBridge";
+import { isTauriEnvironment, type SessaoAoVivo } from "../../services/tauriBridge";
 import { contaDoSino, esperandoDoQuadro, oQueOSinoFaz } from "../../lib/esperandoVoce";
 import { useArrumacoes } from "../sessoes/useArrumacoes";
 import { useQuadroDeConstrucao } from "./useQuadroDeConstrucao";
@@ -19,7 +20,7 @@ interface Props {
 
 export function SinoDoTopo({ esperando, repoPath, onEscolherSessao }: Props) {
   const { arrumacoes } = useArrumacoes();
-  const { quadro } = useQuadroDeConstrucao(true, repoPath, 10_000);
+  const { quadro, reler } = useQuadroDeConstrucao(true, repoPath, 10_000);
   const [aberta, setAberta] = useState(false);
   // A janela aberta noutra pasta não reabre sozinha quando se volta a ela.
   useEffect(() => setAberta(false), [repoPath]);
@@ -52,6 +53,7 @@ export function SinoDoTopo({ esperando, repoPath, onEscolherSessao }: Props) {
           nomeDa={nomeDa}
           doQuadro={doQuadro}
           arquivoDePerguntas={quadro?.arquivo_de_perguntas ?? ""}
+          responder={isTauriEnvironment() ? { repoPath, onReler: reler } : null}
           onEscolherSessao={(s) => {
             setAberta(false);
             onEscolherSessao(s);

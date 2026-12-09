@@ -2,7 +2,7 @@
 // As perguntas do quadro de construção, respondidas e abertas (RN-20).
 
 import { describe, expect, it } from "vitest";
-import { perguntasDoQuadro, perguntasAbertas } from "./perguntas";
+import { chavesDasPerguntas, dataDeHoje, FICA_A_SUGERIDA, perguntasDoQuadro, perguntasAbertas, podeResponder, temSugerida } from "./perguntas";
 
 const ARQUIVO = `# Perguntas para o dono
 
@@ -98,5 +98,35 @@ describe("H16.2 · as perguntas do quadro", () => {
       ["Uma", ""],
       ["Respostas em cache, pode?", ""],
     ]);
+  });
+});
+
+describe("H16.4 · responder na tela", () => {
+  it("cada pergunta guarda a seção como está no arquivo, para a resposta achar o lugar dela", () => {
+    const texto = "# Perguntas\n\n## 09/12/2026 · E2.4 · O atalho na busca\n\nA busca ganha um atalho?\n\n## 09/12/2026 · E6.3 · O formato da data\n\nDia antes do mês?\n";
+    expect(perguntasDoQuadro(texto).map((p) => p.secao)).toEqual([
+      "## 09/12/2026 · E2.4 · O atalho na busca\n\nA busca ganha um atalho?\n",
+      "## 09/12/2026 · E6.3 · O formato da data\n\nDia antes do mês?\n",
+    ]);
+    expect(perguntasDoQuadro("## 09/12/2026 · E1 · Sem fim\n\nE agora?")[0].secao).toBe("## 09/12/2026 · E1 · Sem fim\n\nE agora?");
+  });
+
+  it("ficar com a resposta sugerida só vale na pergunta que traz uma", () => {
+    const [com, sem] = perguntasDoQuadro("## 09/12/2026 · E1 · Uma\n\n**Resposta sugerida.** a opção 1\n\n## 09/12/2026 · E2 · Outra\n\n**Sugestão.** a 2\n");
+    expect([temSugerida(com), temSugerida(sem)]).toEqual([true, false]);
+    expect(FICA_A_SUGERIDA).toBe("Fica a resposta sugerida.");
+  });
+
+  it("a caixa de cada pergunta fica com ela quando outra chega na frente, e os títulos repetidos não se confundem", () => {
+    const antes = perguntasDoQuadro("## 08/12/2026 · E1 · Uma\n\n## 08/12/2026 · E1 · Uma\n");
+    const depois = perguntasDoQuadro("## 09/12/2026 · E2 · Nova\n\n## 08/12/2026 · E1 · Uma\n\n## 08/12/2026 · E1 · Uma\n");
+    expect(chavesDasPerguntas(antes)).toEqual(["08/12/2026|E1|Uma#0", "08/12/2026|E1|Uma#1"]);
+    expect(chavesDasPerguntas(depois).slice(1)).toEqual(chavesDasPerguntas(antes));
+  });
+
+  it("a data do dia vai como dd/mm/aaaa, e sem texto não se responde", () => {
+    expect(dataDeHoje(new Date(2026, 11, 9, 23, 59))).toBe("09/12/2026");
+    expect(dataDeHoje(new Date(2027, 0, 1, 0, 0))).toBe("01/01/2027");
+    expect([podeResponder("sim", false), podeResponder("  \n ", false), podeResponder("sim", true)]).toEqual([true, false, false]);
   });
 });
