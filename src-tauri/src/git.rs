@@ -23,13 +23,24 @@ pub fn merge_tree(repositorio: &Path, args: &[&str]) -> Option<std::process::Out
         .arg("-C")
         .arg(repositorio)
         .env("GIT_OBJECT_DIRECTORY", &temporaria)
-        .env("GIT_ALTERNATE_OBJECT_DIRECTORIES", &objetos)
+        .env("GIT_ALTERNATE_OBJECT_DIRECTORIES", alternativo(&objetos))
+        .env("GIT_NO_LAZY_FETCH", "1")
         .args(["--no-optional-locks", "merge-tree", "--write-tree"])
         .args(args)
         .output()
         .ok();
     let _ = std::fs::remove_dir_all(&temporaria);
     saida
+}
+
+/// O caminho na lista de alternativos do git, que é separada por `:`: com `:` ou aspas, ele vai
+/// entre aspas, no estilo do C.
+fn alternativo(caminho: &Path) -> String {
+    let texto = caminho.to_string_lossy();
+    if !texto.contains(':') && !texto.starts_with('"') {
+        return texto.to_string();
+    }
+    format!("\"{}\"", texto.replace('\\', "\\\\").replace('"', "\\\""))
 }
 
 /// Roda `git -C <dir> --no-optional-locks <args>` e devolve a saída se o git terminou bem.
@@ -292,5 +303,31 @@ mod tests {
         assert_eq!(lista[1].path, PathBuf::from("/repo/.claude/worktrees/x"));
         assert_eq!(lista[2].branch, "(destacada)");
         assert_eq!(lista[2].head, "6fab2bd");
+    }
+
+    /// Um repositório num caminho com dois-pontos: a lista de alternativos do git é separada por
+    /// `:`, e o caminho dos objetos precisa ir entre aspas para o teste de merge funcionar.
+    #[test]
+    fn o_teste_de_merge_funciona_num_caminho_com_dois_pontos() {
+        let base = std::env::temp_dir().join(format!("dual-track-merge:{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        std::fs::create_dir_all(&base).unwrap();
+        let rodar = |args: &[&str]| {
+            let saida = Command::new("git").arg("-C").arg(&base).args(args).output().unwrap();
+            assert!(saida.status.success(), "git {:?}: {}", args, String::from_utf8_lossy(&saida.stderr));
+        };
+        rodar(&["init", "-q", "-b", "main"]);
+        rodar(&["config", "user.email", "teste@exemplo.com"]);
+        rodar(&["config", "user.name", "Teste"]);
+        std::fs::write(base.join("a.md"), "a\n").unwrap();
+        rodar(&["add", "."]);
+        rodar(&["commit", "-q", "-m", "a"]);
+        rodar(&["checkout", "-q", "-b", "outro"]);
+        std::fs::write(base.join("b.md"), "b\n").unwrap();
+        rodar(&["add", "."]);
+        rodar(&["commit", "-q", "-m", "b"]);
+        let saida = merge_tree(&base, &["--no-messages", "main", "outro"]).expect("o git rodou");
+        assert!(saida.status.success(), "{}", String::from_utf8_lossy(&saida.stderr));
+        std::fs::remove_dir_all(&base).ok();
     }
 }
