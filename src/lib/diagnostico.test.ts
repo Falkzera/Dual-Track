@@ -8,8 +8,8 @@ const mapa = {
 
 describe("o diagnóstico do projeto aberto", () => {
   it("dado uma pasta fora do git e sem documentos, então tudo falta e o pedido lista as faltas sem o git", () => {
-    const itens = diagnosticar({ nome: "app", worktrees: 0, branch: "", temClaudeMd: false, produto: null, mapa: null });
-    expect(itens.every((i) => !i.ok)).toBe(true);
+    const itens = diagnosticar({ nome: "app", worktrees: 0, branch: "", temClaudeMd: false, produto: null, mapa: null, andamento: { base: "", branches: [], prs: [] }, uml: { documentos: 0, pastas: [] } });
+    expect(itens.every((i) => i.estado === "falta")).toBe(true);
     expect(itens.map((i) => i.id)).toEqual(expect.arrayContaining(["git", "claude", "produto", "mapa", "frame-01", "frame-07", "cenarios"]));
     const pedido = pedidoDoDiagnostico("app", itens);
     expect(pedido).toContain("- CLAUDE.md na raiz");
@@ -20,7 +20,7 @@ describe("o diagnóstico do projeto aberto", () => {
 
   it("dado um mapa com o story map e cenários, então esses itens passam e o resto continua faltando", () => {
     const itens = diagnosticar({ nome: "app", worktrees: 2, branch: "main", temClaudeMd: true, produto: null, mapa });
-    const ok = (id: string) => itens.find((i) => i.id === id)?.ok;
+    const ok = (id: string) => itens.find((i) => i.id === id)?.estado === "pronto";
     expect([ok("git"), ok("claude"), ok("mapa"), ok("frame-07"), ok("cenarios")]).toEqual([true, true, true, true, true]);
     expect([ok("produto"), ok("frame-01")]).toEqual([false, false]);
     expect(itens.find((i) => i.id === "git")?.detalhe).toBe("2 worktrees, na branch main");

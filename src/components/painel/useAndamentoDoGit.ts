@@ -1,5 +1,5 @@
-// O andamento do projeto lido do git (UC24), relido a cada 5 s só enquanto o Kanban está
-// aberto, uma leitura de cada vez (o Rust guarda a resposta por 15 s).
+// O andamento do projeto lido do git (UC24), relido a cada 5 s só enquanto o Kanban ou o
+// diagnóstico está aberto, uma leitura de cada vez (o Rust guarda a resposta por 15 s).
 
 import { useEffect, useState } from "react";
 import { lerAndamentoDoGit, type AndamentoDoGit } from "../../services/andamento";

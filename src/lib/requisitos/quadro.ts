@@ -45,6 +45,8 @@ export interface Frame {
   vazio: boolean;
   /** O que falta nos documentos para o frame ficar completo. Vazio quando não falta nada. */
   aviso: string;
+  /** Cada seção que o frame procura: o documento (null quando não existe), se achou e qual se espera. */
+  pecas: { arquivo: string | null; achou: boolean; nome: string; esperado: string }[];
   grupos: Grupo[];
   ligacoes: [string, string][];
   /** No story map, as atividades do usuário, da esquerda para a direita. */
@@ -94,6 +96,7 @@ function frame(
     fonte,
     vazio: grupos.every((g) => g.itens.length === 0),
     aviso: avisoDoQueFalta(pecas),
+    pecas: pecas.map((p) => ({ arquivo: p.doc?.arquivo ?? null, achou: !!p.secao, nome: p.nome, esperado: p.esperado })),
     grupos,
     ligacoes,
   };

@@ -374,3 +374,13 @@ pub struct AndamentoDoGit {
     pub branches: Vec<BranchEmTrabalho>,
     pub prs: Vec<PrNaBase>,
 }
+
+/// Os documentos de UML do projeto, achados pelo conteúdo (UC03, 4e).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct UmlDoProjeto {
+    pub documentos: u32,
+    /// As pastas de primeiro nível dentro de `docs/` onde a UML está, como "docs/uml".
+    pub pastas: Vec<String>,
+    /// A leitura parou no limite de arquivos: o número é o mínimo, e não o total.
+    pub cortada: bool,
+}
