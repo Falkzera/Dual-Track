@@ -1,4 +1,4 @@
-> **Estado:** em validação; a 0.1 revisada pelo agente revisor em 07/12/2026, a 0.2, com as encerradas no Kanban, desfeita a pedido do dono, e a 0.3, com as encerradas de volta no fim da aba Sessões, rascunho, a revisar pelo agente revisor · **Versão:** 0.3 · **Data:** 10/12/2026 · **Origem:** C26, C59, F4 e as histórias H9.2 e H18.3, `src-tauri/src/encerradas.rs`, `lib/sessoesArrumadas.ts` (`comandoParaRetomar`) e `components/sessoes/SessoesEncerradas.tsx` · **Diagrama:** [Orquestrar as sessões](diagrama-orquestrar-as-sessoes.md)
+> **Estado:** em validação; a 0.1 revisada pelo agente revisor em 07/12/2026, a 0.2, com as encerradas no Kanban, desfeita a pedido do dono, e a 0.3, com as encerradas de volta no fim da aba Sessões, revisada pelo agente revisor em 10/12/2026, a validar pelo dono · **Versão:** 0.3 · **Data:** 10/12/2026 · **Origem:** C26, C59, F4 e as histórias H9.2 e H18.3, `src-tauri/src/encerradas.rs`, `lib/sessoesArrumadas.ts` (`comandoParaRetomar`) e `components/sessoes/SessoesEncerradas.tsx` · **Diagrama:** [Orquestrar as sessões](diagrama-orquestrar-as-sessoes.md)
 
 # UC14 · Retomar uma sessão encerrada
 

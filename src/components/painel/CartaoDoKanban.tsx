@@ -6,8 +6,8 @@
 import type { SessaoAoVivo } from "../../services/tauriBridge";
 import type { UserStoryCard } from "../../types";
 import { etapaDoCartao, type Destaque } from "../../lib/kanbanComSessoes";
+import { COR_DO_ESTADO } from "../../lib/sessoes";
 import { tituloDaSessao, type Arrumacoes } from "../../lib/sessoesArrumadas";
-import { COR_DO_ESTADO } from "../sessoes/CartaoDaSessao";
 
 interface Props {
   cartao: UserStoryCard;

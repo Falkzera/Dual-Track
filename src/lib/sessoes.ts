@@ -80,6 +80,13 @@ export function sessaoQuieta(sessao: SessaoAoVivo): boolean {
   return sessao.state !== "TRABALHANDO" && agentesRodando(sessao).length === 0 && (sessao.state_secs_ago ?? 0) > QUIETA_S;
 }
 
+/** As cores de cada estado, as mesmas no cartão da sessão e no destaque do Kanban. */
+export const COR_DO_ESTADO: Record<string, { barra: string; selo: string }> = {
+  "Esperando você": { barra: "bg-amber-400", selo: "bg-amber-500/15 text-amber-300" },
+  Trabalhando: { barra: "bg-emerald-400", selo: "bg-emerald-500/15 text-emerald-300" },
+  "Workflow trabalhando": { barra: "bg-emerald-400", selo: "bg-emerald-500/15 text-emerald-300" },
+};
+
 /** A conta do topo da aba Sessões: esperando você, trabalhando e paradas, só as que têm alguma. */
 export function contarSessoes(sessoes: SessaoAoVivo[]) {
   const rotulos = sessoes.map((s) => estadoVisivel(s).rotulo);

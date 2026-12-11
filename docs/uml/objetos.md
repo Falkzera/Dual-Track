@@ -1,4 +1,4 @@
-> **Estado:** em validação; a 0.4 revisada pelo agente revisor em 07/12/2026, a 0.5, com a sessão no cartão da tarefa, desfeita a pedido do dono, e a 0.6, com o destaque no cartão da tarefa, rascunho, a revisar pelo agente revisor · **Versão:** 0.6 · **Data:** 10/12/2026 · **Origem:** as [classes](classes.md), as [classes das sessões](classes-sessoes-e-terminal.md) e as fichas UC19, UC23, UC12, UC13 e UC15
+> **Estado:** em validação; a 0.4 revisada pelo agente revisor em 07/12/2026, a 0.5, com a sessão no cartão da tarefa, desfeita a pedido do dono, e a 0.6, com o destaque no cartão da tarefa, revisada pelo agente revisor em 10/12/2026, a validar pelo dono · **Versão:** 0.6 · **Data:** 10/12/2026 · **Origem:** as [classes](classes.md), as [classes das sessões](classes-sessoes-e-terminal.md) e as fichas UC19, UC23, UC12, UC13 e UC15
 
 # Diagrama de objetos · Duas situações do projeto fictício "loja"
 
