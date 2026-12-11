@@ -1,15 +1,15 @@
-// O Kanban do projeto (UC19 e UC12, história H18.1 do mapa): as histórias de todas as worktrees
+// O Kanban do projeto (UC19, histórias H18.1 e H18.3 do mapa): as histórias de todas as worktrees
 // do repositório, as tarefas do quadro de construção, os branches e PRs do git e a fila do mapa,
-// em três raias (Fila, Em andamento e Feita), e as sessões do Claude no cartão da tarefa em que
-// trabalham (RN-23). A sessão escolhida abre o detalhe no painel da direita, no lugar da história.
+// em três raias (Fila, Em andamento e Feita). O cartão da tarefa em que uma sessão do Claude
+// trabalha agora ganha o destaque (RN-23), e o topo conta o que está sendo feito; as sessões em
+// si ficam na aba Sessões (UC12).
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ArquivoEmComum, SessaoAoVivo } from "../../services/tauriBridge";
 import type { UserStoryCard } from "../../types";
-import { contarSessoes, feitaAberta, raiasDoKanban, resumoDasRaias, sessoesNoKanban, trilhasDasRaias, type RaiaDoKanban } from "../../lib/kanbanComSessoes";
+import { contarDestaques, destaquesDoKanban, feitaAberta, raiasDoKanban, resumoDasRaias, trilhasDasRaias, type RaiaDoKanban } from "../../lib/kanbanComSessoes";
 import { AvisoDeConflito } from "../sessoes/AvisoDeConflito";
-import { SessoesNoTopo } from "../sessoes/SessoesNoTopo";
 import { useArrumacoes } from "../sessoes/useArrumacoes";
 import { CartaoDoKanban } from "./CartaoDoKanban";
 
@@ -20,23 +20,21 @@ interface Props {
   cartoes: UserStoryCard[];
   selectedStory: UserStoryCard | undefined;
   onAbrirCartao: (cartao: UserStoryCard) => void;
-  /** As sessões abertas no projeto, de qualquer worktree. */
+  /** As sessões abertas no projeto, de qualquer worktree: dão o destaque aos cartões. */
   sessoes: SessaoAoVivo[];
-  carregandoSessoes: boolean;
-  /** A sessão que o painel da direita mostra agora, marcada no Kanban. */
-  sessaoAoLado: string | null;
-  onEscolherSessao: (s: SessaoAoVivo) => void;
-  /** Deixa o comando no terminal integrado, sem executar. */
-  onRetomar: (comando: string) => void;
+  /** Abre a sessão na aba Sessões, com o detalhe dela ao lado. */
+  onVerSessao: (s: SessaoAoVivo) => void;
+  /** Abre a aba Sessões. */
+  onVerSessoes: () => void;
 }
 
 const PONTO_DA_RAIA: Record<RaiaDoKanban["id"], string> = { fila: "bg-zinc-500", andando: "bg-indigo-400", feita: "bg-emerald-400" };
 
 export function QuadroKanban(props: Props) {
-  const { projeto, pastaAtual, conflitos, cartoes, selectedStory, onAbrirCartao, sessoes, carregandoSessoes, sessaoAoLado } = props;
+  const { projeto, pastaAtual, conflitos, cartoes, selectedStory, onAbrirCartao, sessoes } = props;
   const { arrumacoes } = useArrumacoes();
   const raias = useMemo(() => raiasDoKanban(cartoes), [cartoes]);
-  const noKanban = useMemo(() => sessoesNoKanban(cartoes, sessoes), [cartoes, sessoes]);
+  const destaques = useMemo(() => destaquesDoKanban(cartoes, sessoes), [cartoes, sessoes]);
   // A Feita do projeto: a escolha do dono, ou aberta quando nada anda; a que abriu sozinha não
   // se recolhe sozinha (o projeto em que ela já abriu fica guardado).
   const [escolha, setEscolha] = useState<{ projeto: string; aberta: boolean } | null>(null);
@@ -47,20 +45,18 @@ export function QuadroKanban(props: Props) {
     if (aberta && escolhaAqui === null) jaAbriu.current = projeto;
   }, [aberta, escolhaAqui, projeto]);
   const setFeitaEscolhida = (v: boolean) => setEscolha({ projeto, aberta: v });
-  const ativas = sessoes.filter((s) => !noKanban.quietas.includes(s));
   const [fila, andando, feita] = raias;
 
   const cartaoDe = (c: UserStoryCard) => (
     <CartaoDoKanban
       key={c.id}
       cartao={c}
-      selecionado={!sessaoAoLado && selectedStory?.code === c.code}
+      selecionado={selectedStory?.code === c.code}
       pastaAtual={pastaAtual}
-      sessoes={noKanban.doCartao.get(c.id) ?? []}
-      sessaoEscolhida={sessaoAoLado}
+      destaque={destaques.doCartao.get(c.id) ?? null}
       arrumacoes={arrumacoes}
       onAbrir={() => onAbrirCartao(c)}
-      onEscolherSessao={props.onEscolherSessao}
+      onVerSessao={props.onVerSessao}
     />
   );
 
@@ -88,36 +84,42 @@ export function QuadroKanban(props: Props) {
         <span className="font-medium text-xs text-zinc-200 truncate">Kanban de {projeto}</span>
         <span className="text-zinc-400 shrink-0">{resumoDasRaias(raias)}</span>
         <span className="ml-auto flex items-center gap-3 shrink-0 text-zinc-400">
-          {contarSessoes(ativas).map((c) => (
-            <span key={c.rotulo} className="flex items-center gap-1.5">
-              <span className={`w-1.5 h-1.5 rounded-full ${c.ponto}`} />
-              <b className="font-medium text-zinc-200">{c.n}</b> {c.rotulo}
-            </span>
-          ))}
-          {sessoes.length === 0 && !carregandoSessoes && (
-            <span className="text-zinc-500" title="Abra o Claude no terminal (⌘`) ou em qualquer worktree do projeto, e a sessão aparece aqui sozinha.">
-              nenhuma sessão aberta
-            </span>
+          {contarDestaques(destaques).map((c) =>
+            c.chave === "semCartao" ? (
+              <button
+                key={c.chave}
+                type="button"
+                onClick={props.onVerSessoes}
+                title="Sessões que trabalham ou esperam numa worktree sem um só cartão em andamento: o painel não sabe em qual tarefa elas estão"
+                className="flex items-center gap-1.5 hover:text-zinc-200 hover:underline cursor-pointer"
+              >
+                <span className={`w-1.5 h-1.5 rounded-full ${c.ponto}`} />
+                <b className="font-medium text-zinc-200">{c.n}</b> {c.rotulo}
+              </button>
+            ) : (
+              <span key={c.chave} className="flex items-center gap-1.5">
+                <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${c.ponto}`} />
+                <b className="font-medium text-zinc-200">{c.n}</b> {c.rotulo}
+              </span>
+            ),
           )}
         </span>
       </div>
 
       <div className="flex-1 p-3 overflow-auto flex flex-col min-h-0">
         <AvisoDeConflito conflitos={conflitos} />
-        <SessoesNoTopo
-          semCartao={noKanban.semCartao}
-          quietas={noKanban.quietas}
-          abertas={sessoes}
-          pastaAtual={pastaAtual}
-          escolhida={sessaoAoLado}
-          arrumacoes={arrumacoes}
-          onEscolher={props.onEscolherSessao}
-          onRetomar={props.onRetomar}
-        />
         {cartoes.length === 0 && (
           <p className="mb-3 p-3 rounded-md border border-borda bg-painel text-xs text-zinc-400">
             Nenhuma história andando, na fila ou feita. Quando o projeto ainda não tem o mapa de histórias com as ondas, o diagnóstico, no menu do
             projeto, monta com o Claude.
+            {sessoes.length > 0 && (
+              <>
+                {" "}
+                <button type="button" onClick={props.onVerSessoes} className="text-indigo-300 hover:underline cursor-pointer">
+                  Veja o que as sessões do Claude estão fazendo.
+                </button>
+              </>
+            )}
           </p>
         )}
         <div className="grid gap-3 flex-1 min-h-[420px]" style={{ gridTemplateColumns: trilhasDasRaias(aberta) }}>

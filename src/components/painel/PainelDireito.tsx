@@ -1,5 +1,5 @@
-// A partição direita: a divisória arrastável e o painel que alterna entre a história escolhida,
-// o arquivo aberto ao lado do palco e, no Kanban, o detalhe da sessão escolhida (H18.1).
+// A partição direita: a divisória arrastável e o painel que alterna entre a história escolhida
+// e o arquivo aberto ao lado do palco.
 
 import { Divisoria } from "./Divisoria";
 import React from "react";
@@ -22,8 +22,6 @@ interface Props {
   onFechar: () => void;
   visor: React.ReactNode;
   inspetor: React.ReactNode;
-  /** O detalhe da sessão escolhida no Kanban; sem sessão aberta, nenhum. */
-  sessao?: React.ReactNode;
 }
 
 export function PainelDireito({
@@ -41,7 +39,6 @@ export function PainelDireito({
   onFechar,
   visor,
   inspetor,
-  sessao,
 }: Props) {
   return (
     <>
@@ -88,17 +85,6 @@ export function PainelDireito({
                 </span>
               </button>
             )}
-            {sessao && (
-              <button
-                type="button"
-                onClick={() => setRightMode("sessao")}
-                className={`px-2 py-0.5 rounded text-[11px] font-medium whitespace-nowrap cursor-pointer transition ${
-                  effectiveRightMode === "sessao" ? "bg-ativo text-zinc-50" : "text-zinc-400 hover:text-zinc-200"
-                }`}
-              >
-                Sessão
-              </button>
-            )}
           </div>
 
           {/* Seletor rápido das histórias da onda */}
@@ -136,13 +122,7 @@ export function PainelDireito({
         </div>
 
         {/* CONTEÚDO A: EDITOR EM SPLIT LATERAL (Quando o centro está no Kanban/Voz/Escopo) */}
-          {effectiveRightMode === "codigo_split" ? (
-            visor
-          ) : effectiveRightMode === "sessao" && sessao ? (
-            <div className="flex-1 min-h-0 overflow-y-auto bg-painel">{sessao}</div>
-          ) : (
-            inspetor
-          )}
+          {effectiveRightMode === "codigo_split" ? visor : inspetor}
       </aside>
     </>
   );

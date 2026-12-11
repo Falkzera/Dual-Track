@@ -1,35 +1,62 @@
 // Um cartão do Kanban: o código, a etapa quando anda, o título, a última nota, o que espera o
-// dono, a fonte, a onda e a worktree. Embaixo, as sessões do Claude que trabalham na tarefa
-// (RN-23), no mesmo cartão da aba que existia antes, e a borda âmbar quando uma delas espera.
+// dono, a fonte, a onda e a worktree. O cartão da tarefa em que uma sessão do Claude trabalha
+// agora ganha o destaque das sessões (RN-23, H18.3): a faixa e a borda verdes, ou âmbar quando
+// ela espera o dono, e em cima o estado com o ponto pulsando, que abre a sessão na aba dela.
 
 import type { SessaoAoVivo } from "../../services/tauriBridge";
 import type { UserStoryCard } from "../../types";
-import { esperaODono, etapaDoCartao } from "../../lib/kanbanComSessoes";
-import type { Arrumacoes } from "../../lib/sessoesArrumadas";
-import { CartaoDaSessao } from "../sessoes/CartaoDaSessao";
+import { etapaDoCartao, type Destaque } from "../../lib/kanbanComSessoes";
+import { COR_DO_ESTADO } from "../../lib/sessoes";
+import { tituloDaSessao, type Arrumacoes } from "../../lib/sessoesArrumadas";
 
 interface Props {
   cartao: UserStoryCard;
   selecionado: boolean;
   pastaAtual: string | null;
-  sessoes: SessaoAoVivo[];
-  sessaoEscolhida: string | null;
+  /** O destaque da sessão que trabalha ou espera na tarefa; sem ela, nenhum. */
+  destaque: Destaque | null;
   arrumacoes: Arrumacoes;
   onAbrir: () => void;
-  onEscolherSessao: (s: SessaoAoVivo) => void;
+  onVerSessao: (s: SessaoAoVivo) => void;
 }
+
+/** A borda do destaque; a faixa, o ponto e o selo vêm do cartão da sessão (`COR_DO_ESTADO`). */
+const BORDA_DO_DESTAQUE = { trabalhando: "border-emerald-400/70", esperando: "border-amber-400/70" };
 
 const pasta = (caminho: string) => caminho.split("/").pop() ?? caminho;
 
-export function CartaoDoKanban({ cartao, selecionado, pastaAtual, sessoes, sessaoEscolhida, arrumacoes, onAbrir, onEscolherSessao }: Props) {
+export function CartaoDoKanban({ cartao, selecionado, pastaAtual, destaque, arrumacoes, onAbrir, onVerSessao }: Props) {
   const etapa = etapaDoCartao(cartao);
   const aprovados = cartao.gherkinScenarios.filter((s) => s.status === "PASSED").length;
   const feitas = cartao.tasks.filter((t) => t.status === "DONE").length;
   const progresso = cartao.tasks.length > 0 ? Math.round((feitas / cartao.tasks.length) * 100) : 0;
-  const borda = esperaODono(sessoes) ? "border-amber-400/70" : selecionado ? "border-indigo-500/60" : "border-borda hover:border-borda-forte";
+  const cor = destaque ? COR_DO_ESTADO[destaque.rotulo] : null;
+  // O cartão escolhido destacado guarda a marca da escolha num anel, por fora da borda do destaque.
+  const borda = destaque
+    ? `${BORDA_DO_DESTAQUE[destaque.tom]} ${selecionado ? "ring-2 ring-indigo-500/60" : ""}`
+    : selecionado
+      ? "border-indigo-500/60"
+      : "border-borda hover:border-borda-forte";
 
   return (
-    <div className={`rounded-md border transition ${selecionado ? "bg-elevado" : "bg-painel"} ${borda}`}>
+    <div className={`rounded-md border overflow-hidden transition ${selecionado ? "bg-elevado" : "bg-painel"} ${borda}`}>
+      {destaque && cor && (
+        <>
+          <div className={`h-0.5 ${cor.barra}`} />
+          <button
+            type="button"
+            onClick={() => onVerSessao(destaque.sessao)}
+            title="Abrir a sessão na aba Sessões"
+            className="w-full px-3 pt-2.5 flex items-center gap-2 text-[10px] text-left cursor-pointer group min-w-0"
+          >
+            <span className={`shrink-0 flex items-center gap-1.5 px-1.5 py-0.5 rounded font-medium ${cor.selo}`}>
+              <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${cor.barra}`} />
+              {destaque.rotulo}
+            </span>
+            <span className="truncate text-zinc-400 group-hover:text-zinc-200 group-hover:underline">{tituloDaSessao(destaque.sessao, arrumacoes[destaque.sessao.session_id]).titulo}</span>
+          </button>
+        </>
+      )}
       <button type="button" onClick={onAbrir} className="w-full text-left p-3 cursor-pointer">
         <div className="flex items-center gap-2 mb-1.5 min-w-0">
           <span className="font-mono text-xs font-semibold text-zinc-100 truncate">{cartao.code}</span>
@@ -91,20 +118,6 @@ export function CartaoDoKanban({ cartao, selecionado, pastaAtual, sessoes, sessa
           )}
         </div>
       </button>
-
-      {sessoes.length > 0 && (
-        <div className="px-2 pb-2 space-y-2">
-          {sessoes.map((s) => (
-            <CartaoDaSessao
-              key={s.session_id || s.pid}
-              sessao={s}
-              arrumacao={arrumacoes[s.session_id]}
-              escolhida={s.session_id === sessaoEscolhida}
-              onEscolher={() => onEscolherSessao(s)}
-            />
-          ))}
-        </div>
-      )}
     </div>
   );
 }

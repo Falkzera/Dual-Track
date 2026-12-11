@@ -4,14 +4,9 @@
 
 import type { SessaoAoVivo } from "../../services/tauriBridge";
 import { arvoreDaSessao } from "../../lib/arvoreDaSessao";
-import { estadoVisivel, tempoCurto } from "../../lib/sessoes";
+import { COR_DO_ESTADO, estadoVisivel, tempoCurto } from "../../lib/sessoes";
 import { CORES_DA_SESSAO, tituloDaSessao, type Arrumacao } from "../../lib/sessoesArrumadas";
 
-const COR_DO_ESTADO: Record<string, { barra: string; selo: string }> = {
-  "Esperando você": { barra: "bg-amber-400", selo: "bg-amber-500/15 text-amber-300" },
-  Trabalhando: { barra: "bg-emerald-400", selo: "bg-emerald-500/15 text-emerald-300" },
-  "Workflow trabalhando": { barra: "bg-emerald-400", selo: "bg-emerald-500/15 text-emerald-300" },
-};
 const COR_PARADA = { barra: "bg-zinc-600", selo: "bg-elevado text-zinc-400" };
 
 interface Props {

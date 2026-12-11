@@ -1,4 +1,4 @@
-> **Estado:** em validação; a 0.4 revisada pelo agente revisor em 07/12/2026, e a 0.5, com a sessão no cartão da tarefa, revisada pelo agente revisor em 09/12/2026, a validar pelo dono · **Versão:** 0.5 · **Data:** 09/12/2026 · **Origem:** as [classes](classes.md), as [classes das sessões](classes-sessoes-e-terminal.md) e as fichas UC19, UC23, UC12, UC13 e UC15
+> **Estado:** em validação; a 0.4 revisada pelo agente revisor em 07/12/2026, a 0.5, com a sessão no cartão da tarefa, desfeita a pedido do dono, e a 0.6, com o destaque no cartão da tarefa, revisada pelo agente revisor em 10/12/2026, a validar pelo dono · **Versão:** 0.6 · **Data:** 10/12/2026 · **Origem:** as [classes](classes.md), as [classes das sessões](classes-sessoes-e-terminal.md) e as fichas UC19, UC23, UC12, UC13 e UC15
 
 # Diagrama de objetos · Duas situações do projeto fictício "loja"
 
@@ -98,7 +98,7 @@ classDiagram
 
 ## 2. A sessão da onda 3 espera uma permissão enquanto o workflow constrói
 
-A vigia lê as sessões (UC15, passos 2 a 5), e o dono as vê no Kanban, no cartão da tarefa em que cada uma trabalha (UC12, passo 4).
+A vigia lê as sessões (UC15, passos 2 a 5), e o dono as vê na aba Sessões (UC12, passo 4). O Kanban destaca o cartão da tarefa em que cada uma trabalha (UC19, passo 6, RN-23).
 
 ```mermaid
 classDiagram
@@ -140,7 +140,7 @@ classDiagram
   aj : som = false
   s1 -- wt3
   s1 -- arr
-  s1 -- h31
+  h31 -- wt3
   s1 -- wf
   wf -- ag
   ag -- ac
@@ -152,7 +152,7 @@ classDiagram
 
 - **O aviso.** Na leitura anterior, `s1` trabalhava. Agora espera uma permissão, então gera um aviso de espera, o `av`. Não houve outro aviso de espera dela nos últimos 30 s (RN-11). Ela mudou de estado há 5 s e tem o agente do workflow rodando, então não está quieta (RN-07, que pede mais de 1 h no mesmo estado, sem trabalhar e sem agente rodando).
 - **A notificação.** O `aj` tem `avisar = true`, então a notificação vai ao macOS, com o título "loja-onda-3", o nome da pasta da sessão, e o corpo "Esperando uma permissão". Como `som = false`, ela vai sem som (UC15, passo 4). O Dock passa a mostrar 1.
-- **O cartão.** O cartão da `s1` mostra "Carrinho", com o título "Construir o carrinho" embaixo, em rosa. Ele aparece dentro do cartão da `h31`, a única história em andamento da `wt3` (situação 1, RN-23). O grupo "Pagamento" fica guardado e não muda o lugar dela: só vale no topo do Kanban (UC13, 6a).
+- **O cartão.** O cartão da `s1` mostra "Carrinho", com o título "Construir o carrinho" embaixo, em rosa, no grupo "Pagamento", antes do grupo da worktree (UC13). No Kanban, o cartão da `h31`, a única história em andamento da `wt3`, fica âmbar, com o ponto pulsando e "Esperando você", porque a `s1`, que roda na `wt3`, espera o dono (situação 1, RN-23). O destaque é derivado: não há associação entre a sessão e a história, só as duas com a worktree.
 - **A árvore.** A sessão espera o dono, e o agente do workflow continua rodando em segundo plano: o `ag` edita `src/carrinho.ts`, e é esse o passo que a árvore mostra. A ação `ac` é do agente, e não da sessão.
 - **O nome na notificação.** O motivo do `av` não leva o nome "Carrinho", que fica só na tela ("Fora do escopo" da H9.1).
 
@@ -170,3 +170,4 @@ classDiagram
 | 0.4 | 09/12/2026 | Só as referências à UC19 (passo 5 e 5a), renumerada na onda 15 |
 | 0.5 | 09/12/2026 | Onda 18 (H18.1): a sessão aparece no Kanban, no cartão da tarefa em que trabalha (RN-23), e a `s1`, no cartão da `h31` |
 | 0.5 | 09/12/2026 | Revisão do agente revisor: o retrato concreto, com a `s1` ligada à `h31` |
+| 0.6 | 10/12/2026 | Onda 18 (H18.3, F32): a `s1` aparece na aba Sessões, no grupo dela, e o cartão da `h31` fica âmbar no Kanban (RN-23); pela revisão do agente revisor, a `h31` ligada à `wt3`, e não à `s1`, porque as classes não têm associação entre a sessão e a história |
