@@ -1,4 +1,4 @@
-> **Estado:** em validação; a 0.1 revisada pelo agente revisor em 07/12/2026, e a 0.2, com o grupo só nas sessões sem cartão, desfeita a pedido do dono, e a 0.3, com o grupo de volta em todas as sessões da aba Sessões, rascunho, a revisar pelo agente revisor · **Versão:** 0.3 · **Data:** 10/12/2026 · **Origem:** C25, C59, F4 e as histórias H9.1 e H18.3, `lib/sessoesArrumadas.ts`, `components/sessoes/ArrumarSessao.tsx` e `useArrumacoes.ts` · **Diagrama:** [Orquestrar as sessões](diagrama-orquestrar-as-sessoes.md)
+> **Estado:** em validação; a 0.1 revisada pelo agente revisor em 07/12/2026, a 0.2, com o grupo só nas sessões sem cartão, desfeita a pedido do dono, e a 0.3, com o grupo de volta em todas as sessões da aba Sessões, rascunho, a revisar pelo agente revisor · **Versão:** 0.3 · **Data:** 10/12/2026 · **Origem:** C25, C59, F4 e as histórias H9.1 e H18.3, `lib/sessoesArrumadas.ts`, `components/sessoes/ArrumarSessao.tsx` e `useArrumacoes.ts` · **Diagrama:** [Orquestrar as sessões](diagrama-orquestrar-as-sessoes.md)
 
 # UC13 · Arrumar uma sessão
 

@@ -1,4 +1,4 @@
-> **Estado:** em validação, revisado pelo agente revisor em 07/12/2026 · **Versão:** 0.2 · **Data:** 07/12/2026 · **Origem:** C05, C27, F0 e F15, o README (Código), `components/DraculaCodeViewer.tsx`, `components/painel/useLeituraDaWorktree.ts`, `PaletaDeComandos.tsx`, `lib/codigo.ts`, `src-tauri/src/files.rs` e `worktree_files.rs` · **Diagrama:** [Acompanhar a entrega](diagrama-acompanhar-a-entrega.md)
+> **Estado:** em validação; a 0.2 revisada pelo agente revisor em 07/12/2026, e a 0.3, com o arquivo do ⌘K fora do Kanban e dos Testes, rascunho, a revisar pelo agente revisor · **Versão:** 0.3 · **Data:** 10/12/2026 · **Origem:** C05, C27, C59, F0 e F15, a história H18.3, o README (Código), `components/DraculaCodeViewer.tsx`, `components/painel/useLeituraDaWorktree.ts`, `PaletaDeComandos.tsx`, `lib/codigo.ts`, `src-tauri/src/files.rs` e `worktree_files.rs` · **Diagrama:** [Acompanhar a entrega](diagrama-acompanhar-a-entrega.md)
 
 # UC22 · Ler o código da história
 
@@ -23,7 +23,8 @@
 
 **4a. O dono busca o arquivo com ⌘K:**
 1. O sistema lista os arquivos mexidos na worktree que casam com o que o dono digita.
-2. O dono escolhe um, e o fluxo volta ao passo 5.
+2. O dono escolhe um. Com o Kanban ou os Testes no centro, o arquivo abre no painel da direita; com outra aba, que não tem esse painel (as Sessões ou as visões de Requisitos), abre na aba Código.
+3. O fluxo volta ao passo 5.
 
 **4b. O dono liga "Seguir":**
 1. A cada leitura, o sistema abre o último arquivo que o agente mexeu, menos quando um commit está aberto, e escolhe a história do passo que roda.
@@ -54,3 +55,4 @@
 |---|---|---|
 | 0.1 | 07/12/2026 | Primeira versão, gerada do código |
 | 0.2 | 07/12/2026 | Revisão do agente revisor: o diff do que não foi commitado no passo 5, o limite de 450 linhas e a pergunta do nome |
+| 0.3 | 10/12/2026 | Onda 18 (H18.3), pela revisão do agente revisor: o arquivo do ⌘K escolhido numa aba sem o painel da direita abre no Código, em vez de sumir (4a) |

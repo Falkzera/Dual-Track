@@ -27,7 +27,7 @@
 1. O sistema escolhe a sessão que passou a esperar por último.
 2. O fluxo volta ao passo 7.
 
-**1b. O dono clica no estado da sessão no cartão de uma tarefa do Kanban (UC19, 6b):**
+**1b. O dono clica no estado da sessão no cartão de uma tarefa do Kanban (UC19, 7b):**
 1. O sistema abre a aba Sessões e escolhe essa sessão.
 2. O fluxo volta ao passo 7.
 

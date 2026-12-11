@@ -5,10 +5,11 @@
 
 import type { SessaoAoVivo } from "../services/tauriBridge";
 import type { KanbanColumnId, UserStoryCard } from "../types";
-import { estadoVisivel, sessaoQuieta } from "./sessoes";
-
-const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
+import { esperandoVoce, estadoVisivel, sessaoQuieta } from "./sessoes";
 import { COLUNAS_DO_KANBAN } from "./telemetria";
+
+const rotulo = (n: number, um: string, varios: string) => (n === 1 ? um : varios);
+const plural = (n: number, um: string, varios: string) => `${n} ${rotulo(n, um, varios)}`;
 
 export type Raia = "fila" | "andando" | "feita";
 
@@ -71,11 +72,12 @@ export interface Destaque {
   sessao: SessaoAoVivo;
 }
 
-/** O destaque que as sessões dão a um cartão: a que espera o dono na frente, depois a que
- *  trabalha (ou cujo workflow trabalha). A parada, a desconhecida e a quieta não destacam. */
+/** O destaque que as sessões dão a um cartão: a que espera o dono na frente (a que passou a
+ *  esperar por último, a mesma do sino), depois a que trabalha (ou cujo workflow trabalha). A
+ *  parada, a desconhecida e a quieta não destacam. */
 export function destaqueDasSessoes(sessoes: SessaoAoVivo[]): Destaque | null {
   const vivas = sessoes.filter((s) => !sessaoQuieta(s));
-  const espera = vivas.find((s) => s.state === "ESPERANDO_VOCE");
+  const espera = esperandoVoce(vivas)[0];
   if (espera) return { tom: "esperando", rotulo: estadoVisivel(espera).rotulo, sessao: espera };
   const trabalha = vivas.find((s) => estadoVisivel(s).rotulo.endsWith("rabalhando"));
   return trabalha ? { tom: "trabalhando", rotulo: estadoVisivel(trabalha).rotulo, sessao: trabalha } : null;
@@ -115,14 +117,15 @@ export function destaquesDoKanban(cartoes: UserStoryCard[], sessoes: SessaoAoViv
 }
 
 /** A conta do topo: os cartões sendo feitos agora, os que esperam o dono e as sessões sem
- *  cartão, só as que têm alguma. */
+ *  cartão, só as que têm alguma. A das sem cartão fica âmbar quando uma delas espera o dono. */
 export function contarDestaques({ doCartao, semCartao }: DestaquesDoKanban) {
   const tons = [...doCartao.values()].map((d) => d.tom);
   const trabalhando = tons.filter((t) => t === "trabalhando").length;
+  const semCartaoEspera = esperandoVoce(semCartao).length > 0;
   return [
-    { chave: "trabalhando", n: trabalhando, rotulo: trabalhando === 1 ? "sendo feita agora" : "sendo feitas agora", ponto: "bg-emerald-400" },
+    { chave: "trabalhando", n: trabalhando, rotulo: rotulo(trabalhando, "sendo feita agora", "sendo feitas agora"), ponto: "bg-emerald-400" },
     { chave: "esperando", n: tons.length - trabalhando, rotulo: "esperando você", ponto: "bg-amber-400" },
-    { chave: "semCartao", n: semCartao.length, rotulo: semCartao.length === 1 ? "sessão sem cartão" : "sessões sem cartão", ponto: "bg-zinc-500" },
+    { chave: "semCartao", n: semCartao.length, rotulo: rotulo(semCartao.length, "sessão sem cartão", "sessões sem cartão"), ponto: semCartaoEspera ? "bg-amber-400" : "bg-zinc-500" },
   ].filter((c) => c.n > 0);
 }
 

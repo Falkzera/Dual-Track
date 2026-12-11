@@ -4,7 +4,7 @@
 
 - **Identificação:** UC19
 - **Caso de uso:** Acompanhar o Kanban do projeto
-- **Breve descrição:** O dono vê num quadro de três raias (Fila, Em andamento e Feita), com a etapa de cada cartão em andamento, as histórias de todas as worktrees do projeto, os branches em trabalho e os PRs que entraram na base, as tarefas do quadro de construção, quando o projeto tem um, e os cartões que o mapa põe na fila. A coluna de cada cartão sai do diário, do quadro e do git, e não de quem arrasta o cartão, e cada cartão diz de que fonte veio. No cartão em andamento aparece a sessão do Claude que trabalha nele (UC12).
+- **Breve descrição:** O dono vê num quadro de três raias (Fila, Em andamento e Feita), com a etapa de cada cartão em andamento, as histórias de todas as worktrees do projeto, os branches em trabalho e os PRs que entraram na base, as tarefas do quadro de construção, quando o projeto tem um, e os cartões que o mapa põe na fila. A coluna de cada cartão sai do diário, do quadro e do git, e não de quem arrasta o cartão, e cada cartão diz de que fonte veio. O cartão em andamento em que uma sessão do Claude trabalha agora ganha o destaque (RN-23); as sessões ficam na aba Sessões (UC12).
 - **Ator:** Dono do projeto
 - **Prioridade:** Essencial
 - **Pré-Condições:** um projeto aberto (UC01) que está no git, com a visão de Desenvolvimento escolhida no topo.
@@ -18,7 +18,7 @@
 | | 3. O sistema põe cada história do diário na coluna que o diário e o git dão (RN-14): fila, teste (vermelho), construção, revisão e conserto, validação humana ou feita, com o nome da worktree e a fonte "diário" no cartão (RN-17). |
 | | 4. O sistema põe cada branch em trabalho de uma worktree sem diário em Construção, ou em Revisão e conserto quando o último commit dele está no `origin` e não há arquivo sem commit, e cada PR que entrou na base em Feita, com a fonte "git". O PR que o fechamento de um diário registrou (o `pr_url` do diário) fica de fora, porque as histórias dele já aparecem pelo diário. O branch já na base e o sem trabalho não viram cartão (UC24). |
 | | 5. O sistema põe na fila os cartões das ondas que o mapa marca como "agora" ou "em seguida" e que ainda não viraram história, com a fonte "mapa". |
-| | 6. O sistema mostra os cartões em três raias: a Fila; Em andamento, com a coluna (teste, construção, revisão e conserto ou validação humana) escrita no cartão como a etapa, da validação humana ao teste, e na ordem em que vieram dentro da mesma etapa; e Feita, recolhida com a conta dos cartões. O cartão em andamento em que uma sessão do Claude trabalha agora ganha o destaque, como na aba Sessões: o ponto pulsando e a borda verde, ou âmbar quando ela espera o dono (RN-23). O topo conta os cartões sendo feitos agora, os que esperam o dono e as sessões ativas sem cartão. O sistema mostra também os arquivos que mais de uma worktree está mudando, com o conflito certo marcado. |
+| | 6. O sistema mostra os cartões em três raias: a Fila; Em andamento, com a coluna (teste, construção, revisão e conserto ou validação humana) escrita no cartão como a etapa, da validação humana ao teste, e na ordem em que vieram dentro da mesma etapa; e Feita, recolhida com a conta dos cartões. O cartão em andamento em que uma sessão do Claude trabalha agora ganha o destaque, como na aba Sessões: a faixa, a borda e o estado com o ponto pulsando, verdes, ou âmbar quando ela espera o dono (RN-23). No destaque, o estado da sessão vem com o título dela. O topo conta os cartões sendo feitos agora, os que esperam o dono e as sessões que trabalham ou esperam sem um só cartão em andamento, em âmbar quando uma delas espera o dono. O sistema mostra também os arquivos que mais de uma worktree está mudando, com o conflito certo marcado. |
 | 7. O Dono do projeto escolhe um cartão; Extend (o dono escolhe um cartão) Conferir uma história. | 8. O sistema passa a ler a worktree do cartão (UC02) e mostra o cartão no painel da direita. |
 
 - **Sequências Alternativas (Fluxos Alternativos):**
@@ -61,17 +61,17 @@
 1. O sistema mostra a Feita aberta, com os cartões. Ela não se recolhe sozinha quando algo passa a andar.
 2. O fluxo volta ao passo 7.
 
-**6b. O dono clica no estado da sessão no cartão destacado:**
-1. O sistema abre a aba Sessões com o detalhe dessa sessão (UC12, 1b).
-2. O caso termina.
-
-**6c. O dono clica na conta das sessões sem cartão, no topo:**
-1. O sistema abre a aba Sessões (UC12).
-2. O caso termina.
-
 **7a. O dono abre ou recolhe a Feita:**
 1. O sistema mostra ou esconde os cartões dela, e a escolha vale para o projeto até ele fechar o app.
 2. O fluxo volta ao passo 7.
+
+**7b. O dono clica no estado da sessão no cartão destacado:**
+1. O sistema abre a aba Sessões com o detalhe dessa sessão (UC12, 1b).
+2. O caso termina.
+
+**7c. O dono clica na conta das sessões sem cartão, no topo:**
+1. O sistema abre a aba Sessões (UC12).
+2. O caso termina.
 
 **8a. O cartão é de um PR, sem worktree:**
 1. A pasta lida não muda.
@@ -101,4 +101,5 @@
 | 0.5 | 09/12/2026 | Revisão do agente revisor: o segundo branch e o PR de outro número à parte, o PR que só o resumo do fim cita, as notas sem data e o fuso (4b) |
 | 0.6 | 09/12/2026 | Onda 18 (H18.1): as três raias, com a etapa no cartão em andamento, a sessão no cartão (UC12, RN-23), o cartão ao lado no lugar do detalhe da sessão (passo 8) e a Feita recolhida ou aberta (6a, 7a); o UC12 incluído no passo 6 |
 | 0.6 | 09/12/2026 | Revisão do agente revisor: o Include do UC12 no passo 6, a escolha da Feita como 7a (ação do dono), e a Feita que abriu sozinha não se recolhe sozinha (6a) |
-| 0.7 | 10/12/2026 | Onda 18 (H18.3, F32): as sessões saíram do Kanban e voltaram à aba delas (UC12); o cartão em andamento ganha o destaque da sessão que trabalha nele (passo 6, RN-23), e o 6b e o 6c levam à aba Sessões; o UC12 deixou de ser incluído |
+| 0.7 | 10/12/2026 | Onda 18 (H18.3, F32): as sessões saíram do Kanban e voltaram à aba delas (UC12); o cartão em andamento ganha o destaque da sessão que trabalha nele (passo 6, RN-23), e o 7b e o 7c levam à aba Sessões; o UC12 deixou de ser incluído |
+| 0.7 | 10/12/2026 | Revisão do agente revisor: a breve descrição sem a sessão no cartão, o 6b e o 6c renumerados para 7b e 7c (ações do dono depois do passo 6, como o 7a), as sessões que trabalham ou esperam no lugar de "ativas", e a faixa e o título da sessão no destaque |

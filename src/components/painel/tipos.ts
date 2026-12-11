@@ -19,5 +19,11 @@ export const ABAS_DE_DESENVOLVIMENTO: { id: CenterStageMode; rotulo: string }[] 
   { id: "codigo", rotulo: "Código" },
 ];
 
+/** O painel da direita (a história e o arquivo ao lado) só existe com o Kanban ou os Testes no
+ *  centro. Fora deles, o arquivo escolhido abre no Código, para não sumir. */
+export function temOPainelDaDireita(centro: CenterStageMode): boolean {
+  return centro === "kanban" || centro === "testes";
+}
+
 /** Fora do Tauri (o painel aberto no navegador) não há backend: os dados são de demonstração. */
 export const MODO_DEMONSTRACAO = !isTauriEnvironment();

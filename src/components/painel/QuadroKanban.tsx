@@ -112,6 +112,14 @@ export function QuadroKanban(props: Props) {
           <p className="mb-3 p-3 rounded-md border border-borda bg-painel text-xs text-zinc-400">
             Nenhuma história andando, na fila ou feita. Quando o projeto ainda não tem o mapa de histórias com as ondas, o diagnóstico, no menu do
             projeto, monta com o Claude.
+            {sessoes.length > 0 && (
+              <>
+                {" "}
+                <button type="button" onClick={props.onVerSessoes} className="text-indigo-300 hover:underline cursor-pointer">
+                  Veja o que as sessões do Claude estão fazendo.
+                </button>
+              </>
+            )}
           </p>
         )}
         <div className="grid gap-3 flex-1 min-h-[420px]" style={{ gridTemplateColumns: trilhasDasRaias(aberta) }}>

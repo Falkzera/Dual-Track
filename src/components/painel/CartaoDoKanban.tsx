@@ -7,6 +7,7 @@ import type { SessaoAoVivo } from "../../services/tauriBridge";
 import type { UserStoryCard } from "../../types";
 import { etapaDoCartao, type Destaque } from "../../lib/kanbanComSessoes";
 import { tituloDaSessao, type Arrumacoes } from "../../lib/sessoesArrumadas";
+import { COR_DO_ESTADO } from "../sessoes/CartaoDaSessao";
 
 interface Props {
   cartao: UserStoryCard;
@@ -19,11 +20,8 @@ interface Props {
   onVerSessao: (s: SessaoAoVivo) => void;
 }
 
-/** As cores do destaque, as mesmas do cartão da sessão na aba Sessões. */
-const COR_DO_DESTAQUE = {
-  trabalhando: { borda: "border-emerald-400/70 ring-1 ring-emerald-400/25", faixa: "bg-emerald-400", ponto: "bg-emerald-400", selo: "bg-emerald-500/15 text-emerald-300" },
-  esperando: { borda: "border-amber-400/70 ring-1 ring-amber-400/25", faixa: "bg-amber-400", ponto: "bg-amber-400", selo: "bg-amber-500/15 text-amber-300" },
-};
+/** A borda do destaque; a faixa, o ponto e o selo vêm do cartão da sessão (`COR_DO_ESTADO`). */
+const BORDA_DO_DESTAQUE = { trabalhando: "border-emerald-400/70", esperando: "border-amber-400/70" };
 
 const pasta = (caminho: string) => caminho.split("/").pop() ?? caminho;
 
@@ -32,14 +30,19 @@ export function CartaoDoKanban({ cartao, selecionado, pastaAtual, destaque, arru
   const aprovados = cartao.gherkinScenarios.filter((s) => s.status === "PASSED").length;
   const feitas = cartao.tasks.filter((t) => t.status === "DONE").length;
   const progresso = cartao.tasks.length > 0 ? Math.round((feitas / cartao.tasks.length) * 100) : 0;
-  const cor = destaque ? COR_DO_DESTAQUE[destaque.tom] : null;
-  const borda = cor ? cor.borda : selecionado ? "border-indigo-500/60" : "border-borda hover:border-borda-forte";
+  const cor = destaque ? COR_DO_ESTADO[destaque.rotulo] : null;
+  // O cartão escolhido destacado guarda a marca da escolha num anel, por fora da borda do destaque.
+  const borda = destaque
+    ? `${BORDA_DO_DESTAQUE[destaque.tom]} ${selecionado ? "ring-2 ring-indigo-500/60" : ""}`
+    : selecionado
+      ? "border-indigo-500/60"
+      : "border-borda hover:border-borda-forte";
 
   return (
     <div className={`rounded-md border overflow-hidden transition ${selecionado ? "bg-elevado" : "bg-painel"} ${borda}`}>
       {destaque && cor && (
         <>
-          <div className={`h-0.5 ${cor.faixa}`} />
+          <div className={`h-0.5 ${cor.barra}`} />
           <button
             type="button"
             onClick={() => onVerSessao(destaque.sessao)}
@@ -47,7 +50,7 @@ export function CartaoDoKanban({ cartao, selecionado, pastaAtual, destaque, arru
             className="w-full px-3 pt-2.5 flex items-center gap-2 text-[10px] text-left cursor-pointer group min-w-0"
           >
             <span className={`shrink-0 flex items-center gap-1.5 px-1.5 py-0.5 rounded font-medium ${cor.selo}`}>
-              <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${cor.ponto}`} />
+              <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${cor.barra}`} />
               {destaque.rotulo}
             </span>
             <span className="truncate text-zinc-400 group-hover:text-zinc-200 group-hover:underline">{tituloDaSessao(destaque.sessao, arrumacoes[destaque.sessao.session_id]).titulo}</span>

@@ -46,7 +46,7 @@ flowchart LR
 ## Pontos a validar
 
 - O aviso (UC15) é iniciado pelo relógio, e não pelo dono: a vigia lê as sessões a cada 2 s mesmo com a janela escondida. O dono recebe o aviso, e o macOS o mostra.
-- O sino do topo, que leva à sessão que espera, ficou como entrada alternativa do UC12, e o destaque no cartão do Kanban (UC19, 6b) é outra (1b). Com o quadro de construção, o sino abre a janela do UC27, que junta as sessões, as perguntas e a supervisão.
+- O sino do topo, que leva à sessão que espera, ficou como entrada alternativa do UC12, e o destaque no cartão do Kanban (UC19, 7b) é outra (1b). Com o quadro de construção, o sino abre a janela do UC27, que junta as sessões, as perguntas e a supervisão.
 
 ## Histórico
 

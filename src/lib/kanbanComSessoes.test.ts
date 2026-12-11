@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { SessaoAoVivo } from "../services/tauriBridge";
+import type { AgenteAoVivo, SessaoAoVivo } from "../services/tauriBridge";
 import type { KanbanColumnId, UserStoryCard } from "../types";
-import type { AgenteAoVivo } from "../services/tauriBridge";
 import { contarDestaques, destaquesDoKanban, etapaDoCartao, feitaAberta, feitaAbertaDeInicio, raiasDoKanban, resumoDasRaias, trilhasDasRaias } from "./kanbanComSessoes";
-import { contarSessoes } from "./sessoes";
 
 function cartao(code: string, column: KanbanColumnId, worktreePath = ""): UserStoryCard {
   return {
@@ -87,6 +85,11 @@ describe("o destaque do que anda agora (H18.3)", () => {
     expect(destaque(d, "c-E2.4")).toEqual({ tom: "esperando", rotulo: "Esperando você", sessao: "s1" });
   });
 
+  it("com duas esperando, o cartão abre a que passou a esperar por último, a mesma do sino", () => {
+    const d = destaquesDoKanban([cartao("E2.4", "CODING_GREEN", E24)], [sessao("s1", E24, "ESPERANDO_VOCE", 300), sessao("s2", E24, "ESPERANDO_VOCE", 5)]);
+    expect(destaque(d, "c-E2.4")?.sessao).toBe("s2");
+  });
+
   it("sem sessão trabalhando, o cartão não se destaca", () => {
     const cartoes = [cartao("E2.4", "CODING_GREEN", E24)];
     for (const s of [sessao("s1", E24, "PARADA", 60), sessao("s1", E24, "PARADA", 2 * 60 * 60), sessao("s1", E24, "ESPERANDO_VOCE", 2 * 60 * 60), sessao("s1", E24, "DESCONHECIDO", 60)]) {
@@ -108,10 +111,18 @@ describe("o destaque do que anda agora (H18.3)", () => {
   it("a sessão sem um cartão em andamento na worktree conta entre as sem cartão", () => {
     const cartoes = [cartao("E3.1", "BACKLOG", E24), cartao("E1.1", "DONE", "/p/projeto-wt/e1-1"), cartao("#41", "HUMAN_APPROVAL")];
     const sessoes = [sessao("s1", E24), sessao("s2", "/p/projeto-wt/e1-1", "ESPERANDO_VOCE", 30), sessao("s3", "/p/projeto"), sessao("s4", "")];
-    const d = destaquesDoKanban(cartoes, sessoes);
+    // A parada e a quieta, sem cartão também, não contam: não estão sendo feitas agora.
+    const paradas = [sessao("s5", "/p/projeto", "PARADA", 60), sessao("s6", "/p/projeto", "ESPERANDO_VOCE", 2 * 60 * 60)];
+    const d = destaquesDoKanban(cartoes, [...sessoes, ...paradas]);
     expect(d.doCartao.size).toBe(0);
     expect(ids(d.semCartao)).toEqual(["s1", "s2", "s3", "s4"]);
     expect(conta(d)).toEqual(["4 sessões sem cartão"]);
+  });
+
+  it("a conta das sem cartão fica âmbar quando uma delas espera o dono", () => {
+    const ponto = (d: ReturnType<typeof destaquesDoKanban>) => contarDestaques(d).find((c) => c.chave === "semCartao")?.ponto;
+    expect(ponto(destaquesDoKanban([], [sessao("s1", "/p/projeto"), sessao("s2", "/p/projeto", "ESPERANDO_VOCE", 30)]))).toBe("bg-amber-400");
+    expect(ponto(destaquesDoKanban([], [sessao("s1", "/p/projeto")]))).toBe("bg-zinc-500");
   });
 
   it("o topo do Kanban conta o que está sendo feito agora", () => {
@@ -195,8 +206,6 @@ describe("os consertos da revisão da H18.1", () => {
   });
 
   it("o topo conta no singular quando é um só", () => {
-    expect(contarSessoes([sessao("s1", E24, "PARADA", 60)]).map((c) => `${c.n} ${c.rotulo}`)).toEqual(["1 parada"]);
-    expect(contarSessoes([sessao("s1", E24, "PARADA", 60), sessao("s2", E24, "PARADA", 60)]).map((c) => `${c.n} ${c.rotulo}`)).toEqual(["2 paradas"]);
     expect(resumoDasRaias(raiasDoKanban([cartao("X1", "DONE"), cartao("F1", "BACKLOG"), cartao("A", "TDD_RED"), cartao("B", "TDD_RED")]))).toBe(
       "2 em andamento · 1 na fila · 1 feita",
     );

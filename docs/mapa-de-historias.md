@@ -74,7 +74,7 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | C54 | Verificar | O portão da documentação. O diagnóstico e o cartão da tarefa avisam quando o código de um assunto começa antes de os casos de uso e as classes dele estarem validados | O7, O6, F23 | `E` | `$$` | `♥♥` | amarela, ligar a tarefa ao caso de uso depende de a tarefa citar o caso ou a história | 17 |
 | C57 | Acompanhar a entrega | O Kanban com as sessões. Uma tela só, o Kanban, com três raias (Fila, Em andamento e Feita), a etapa no cartão em andamento, e a sessão do Claude no cartão da tarefa em que ela trabalha, com o estado, o último pedido e a árvore dos agentes. A aba Sessões deixa de existir; ela voltou na H18.3 (C59, F32) | O3, O4, F31 | `EE` | `$$` | `♥♥♥` | verde | 18 |
 | C58 | Decidir o que construir | O produto no formato atual do método. O Diamante e o quadro dos requisitos leem as partes em negrito dentro das seções do produto (visão, job stories, funcionalidades, sequenciador, métricas) e a CSD e as falas do documento de discovery à parte, e cada fase do Diamante mostra quanto do que ela pede já existe, com o caminho até o documento | O7, O1, F31 | `EE` | `$$` | `♥♥♥` | amarela, o formato só foi visto num projeto | 18 |
-| C59 | Acompanhar a entrega | As sessões de volta na aba delas, e o destaque do que anda agora. A aba Sessões volta como era antes da H18.1, e o Kanban, com as três raias, deixa de mostrar as sessões: o cartão da tarefa em que uma sessão trabalha agora ganha o ponto pulsando e a borda verde, ou âmbar quando ela espera o dono, e o topo conta o que está sendo feito | O3, O4, F32 | `E` | `$` | `♥♥♥` | verde | 18 |
+| C59 | Acompanhar a entrega | As sessões de volta na aba delas, e o destaque do que anda agora. A aba Sessões volta como era antes da H18.1, e o Kanban, com as três raias, deixa de mostrar as sessões: o cartão da tarefa em que uma sessão trabalha agora ganha a faixa, a borda e o estado com o ponto pulsando, verdes, ou âmbar quando ela espera o dono, com o título da sessão, e o topo conta o que está sendo feito | O3, O4, F32 | `E` | `$` | `♥♥♥` | verde | 18 |
 
 ## As ondas
 
@@ -833,12 +833,12 @@ Cenário: o formato de antes continua lido do mesmo lugar
 
 Fora do escopo: os títulos numerados e o esqueleto do mapa (C52), achar a persona pendente pelo texto ("a persona espera as entrevistas") e editar o discovery pela tela.
 
-### H18.3 · As sessões de volta na aba delas, e o destaque do que anda agora (C59) · trilha leve
+### H18.3 · As sessões de volta na aba delas, e o destaque do que anda agora (C59) · trilha crítica
 
 Como dono, quero as sessões de volta na aba delas e, no Kanban, o cartão da tarefa que está sendo feita agora destacado, como a sessão que trabalha é destacada na aba Sessões, para ver de relance o que anda de verdade sem misturar as duas telas.
 
-- Origem: O3, O4, F32 · RNF-02, RNF-08
-- Leve porque é só tela: nada se grava e não há ponte nova com o Rust. A aba Sessões volta como era antes da H18.1, com o detalhe da sessão ao lado dela. O Kanban fica com as três raias e deixa de mostrar as sessões. O cartão em andamento ganha o destaque pela mesma regra da worktree que a H18.1 usava para pôr a sessão no cartão (RN-23).
+- Origem: O3, O4, F32 · RNF-02, RNF-04, RNF-08, RNF-09
+- Crítica pelo número de cenários: é só tela, nada se grava e não há ponte nova com o Rust. A aba Sessões volta como era antes da H18.1, com o detalhe da sessão ao lado dela. O Kanban fica com as três raias e deixa de mostrar as sessões. O cartão em andamento ganha o destaque pela mesma regra da worktree que a H18.1 usava para pôr a sessão no cartão (RN-23).
 
 ```gherkin
 Cenário: a aba Sessões volta
@@ -850,7 +850,7 @@ Cenário: a aba Sessões volta
 Cenário: o cartão da tarefa em que uma sessão trabalha se destaca
   Dado a tarefa "E2.4" em construção, sozinha em andamento na worktree "/p/projeto-wt/e2-4", e uma sessão do Claude trabalhando nessa worktree
   Quando o dono abre o Kanban
-  Então o cartão da "E2.4" tem a borda verde e o ponto verde pulsando, com "Trabalhando"
+  Então o cartão da "E2.4" tem a faixa e a borda verdes e, em cima, "Trabalhando" com o ponto verde pulsando e o título da sessão
   E o Kanban não mostra o cartão da sessão
 
 Cenário: o cartão com a sessão que espera o dono fica âmbar
@@ -867,7 +867,7 @@ Cenário: a worktree com mais de um cartão em andamento não destaca nenhum
   Dado as histórias "30.1" e "30.2" em andamento na mesma worktree, da onda do diário, e uma sessão trabalhando nela
   Quando o dono abre o Kanban
   Então nenhum dos dois cartões se destaca, porque o painel não sabe em qual deles a sessão trabalha
-  E o topo conta "1 sessão sem cartão", que leva à aba Sessões
+  E o topo conta "1 sessão sem cartão", em âmbar quando ela espera o dono, e a conta leva à aba Sessões
 
 Cenário: o topo do Kanban conta o que está sendo feito agora
   Dado dois cartões com uma sessão trabalhando e um com uma sessão esperando o dono

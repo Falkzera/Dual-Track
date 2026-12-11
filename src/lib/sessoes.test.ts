@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   agruparPorPasta,
+  contarSessoes,
   esperandoVoce,
   estadoDaSessao,
   estadoVisivel,
@@ -40,6 +41,18 @@ function sessao(id: string, raiz: string, repo: string, estado: SessaoAoVivo["st
 const QUESTOES = "/p/falcao-questoes-v2";
 const REVISAO = `${QUESTOES}/.claude/worktrees/revisao-de-codigo`;
 const TATIL = `${QUESTOES}/.claude/worktrees/sessao-tatil`;
+
+describe("a conta do topo da aba Sessões", () => {
+  it("conta no singular quando é um só (revisão da H18.1)", () => {
+    const parada = (id: string) => ({ ...sessao(id, "/p/projeto", "/p/projeto"), state_secs_ago: 60 });
+    expect(contarSessoes([parada("s1")]).map((c) => `${c.n} ${c.rotulo}`)).toEqual(["1 parada"]);
+    expect(contarSessoes([parada("s1"), parada("s2")]).map((c) => `${c.n} ${c.rotulo}`)).toEqual(["2 paradas"]);
+    expect(contarSessoes([sessao("s1", "/p/projeto", "/p/projeto", "ESPERANDO_VOCE"), sessao("s2", "/p/projeto", "/p/projeto", "TRABALHANDO")]).map((c) => `${c.n} ${c.rotulo}`)).toEqual([
+      "1 esperando você",
+      "1 trabalhando",
+    ]);
+  });
+});
 
 describe("as sessões do Claude na tela", () => {
   it("dado sessões em vários projetos, então o projeto aberto mostra só as dele, de qualquer worktree, agrupadas por pasta", () => {

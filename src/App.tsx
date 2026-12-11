@@ -16,7 +16,7 @@ import { DraculaCodeViewer } from "./components/DraculaCodeViewer";
 import { VoiceRequirementsCall } from "./components/VoiceRequirementsCall";
 import { OrbStackTestQueueView } from "./components/OrbStackTestQueueView";
 import { PAUTA_ONDA_30 } from "./data/pautaOnda30";
-import { MODO_DEMONSTRACAO, type CenterStageMode, type RightPaneMode, visaoDoModo } from "./components/painel/tipos";
+import { MODO_DEMONSTRACAO, temOPainelDaDireita, type CenterStageMode, type RightPaneMode, visaoDoModo } from "./components/painel/tipos";
 import { useParticoes } from "./components/painel/useParticoes";
 import { usePastaLida } from "./components/painel/usePastaLida";
 import { useConteudoDoArquivo, useFotoDaWorktree } from "./components/painel/useLeituraDaWorktree";
@@ -119,15 +119,15 @@ export function App() {
     [liveSnapshot]
   );
 
-  // Ao clicar em um arquivo: se o centro for Kanban, abre no split lateral direito; se preferir
-  // tela cheia, basta ir em "Código". Com a linha (a de uma referência), abre o arquivo inteiro nela.
+  // Ao clicar em um arquivo: com o Kanban ou os Testes no centro, abre no painel da direita; fora
+  // deles, que não o têm, no Código. Com a linha (a de uma referência), abre o arquivo inteiro nela.
   function handleOpenFile(filePath: string, forceCenter = false, linha?: number) {
     setAutoFollowAgent(false);
     setInspectedFilePath(filePath);
     setMarca({ arquivo: filePath, linha });
     if (linha || filePath.startsWith("commit:") || codeViewMode === "diary") setCodeViewMode("code");
 
-    if (forceCenter || centerMode === "codigo") {
+    if (forceCenter || !temOPainelDaDireita(centerMode)) {
       setCenterMode("codigo");
     } else {
       setRightOpen(true);
@@ -329,7 +329,7 @@ export function App() {
             )}
           </main>
 
-          {particoes.rightOpen && (centerMode === "kanban" || centerMode === "testes") && (
+          {particoes.rightOpen && temOPainelDaDireita(centerMode) && (
             <PainelDireito
               draggingDivider={draggingDivider}
               setDraggingDivider={setDraggingDivider}
