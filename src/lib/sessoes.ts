@@ -80,6 +80,18 @@ export function sessaoQuieta(sessao: SessaoAoVivo): boolean {
   return sessao.state !== "TRABALHANDO" && agentesRodando(sessao).length === 0 && (sessao.state_secs_ago ?? 0) > QUIETA_S;
 }
 
+/** A conta do topo da aba Sessões: esperando você, trabalhando e paradas, só as que têm alguma. */
+export function contarSessoes(sessoes: SessaoAoVivo[]) {
+  const rotulos = sessoes.map((s) => estadoVisivel(s).rotulo);
+  return [
+    { rotulo: "esperando você", n: rotulos.filter((r) => r === "Esperando você").length, ponto: "bg-amber-400" },
+    { rotulo: "trabalhando", n: rotulos.filter((r) => r.endsWith("rabalhando")).length, ponto: "bg-emerald-400" },
+    { rotulo: "parada", n: rotulos.filter((r) => r === "Parada").length, ponto: "bg-zinc-500" },
+  ]
+    .filter((c) => c.n > 0)
+    .map((c) => (c.rotulo === "parada" && c.n > 1 ? { ...c, rotulo: "paradas" } : c));
+}
+
 /** As que esperam você e não estão quietas, a que passou a esperar por último primeiro. */
 export function esperandoVoce(sessoes: SessaoAoVivo[]): SessaoAoVivo[] {
   return sessoes

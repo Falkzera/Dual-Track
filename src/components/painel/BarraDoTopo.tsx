@@ -3,6 +3,7 @@
 
 import React, { useRef } from "react";
 import {
+  Bot,
   Diamond,
   FileCode2,
   FlaskConical,
@@ -26,6 +27,7 @@ import { Ajustes } from "./Ajustes";
 
 const ICONE_DE_DESENVOLVIMENTO: Partial<Record<CenterStageMode, React.ReactNode>> = {
   kanban: <Kanban className="w-3.5 h-3.5" />,
+  sessoes: <Bot className="w-3.5 h-3.5" />,
   testes: <FlaskConical className="w-3.5 h-3.5" />,
   codigo: <FileCode2 className="w-3.5 h-3.5" />,
 };

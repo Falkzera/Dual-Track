@@ -1,4 +1,4 @@
-> **Estado:** em validação; a 0.5, com o quadro de construção, revisado pelo agente revisor em 09/12/2026, a validar pelo dono, e a 0.6, com as três raias e as sessões, revisada pelo agente revisor em 09/12/2026, a validar pelo dono · **Versão:** 0.6 · **Data:** 09/12/2026 · **Origem:** C03, C12, C46, C47, C49, C57, F2, F6, F24, F25 e F31, as histórias H15.1, H15.2, H16.1 e H18.1 do mapa, o README (Kanban do projeto), `lib/kanbanDoProjeto.ts`, `lib/kanbanComSessoes.ts`, `lib/telemetria.ts`, `components/painel/QuadroKanban.tsx` e `useKanbanDoProjeto.ts` · **Diagrama:** [Acompanhar a entrega](diagrama-acompanhar-a-entrega.md)
+> **Estado:** em validação; a 0.5, com o quadro de construção, revisado pelo agente revisor em 09/12/2026, a validar pelo dono, e a 0.6, com as três raias e as sessões, revisada pelo agente revisor em 09/12/2026, a validar pelo dono, e a 0.7, com o destaque no lugar das sessões, rascunho, a revisar pelo agente revisor · **Versão:** 0.7 · **Data:** 10/12/2026 · **Origem:** C03, C12, C46, C47, C49, C57, C59, F2, F6, F24, F25, F31 e F32, as histórias H15.1, H15.2, H16.1, H18.1 e H18.3 do mapa, o README (Kanban do projeto), `lib/kanbanDoProjeto.ts`, `lib/kanbanComSessoes.ts`, `lib/telemetria.ts`, `components/painel/QuadroKanban.tsx` e `useKanbanDoProjeto.ts` · **Diagrama:** [Acompanhar a entrega](diagrama-acompanhar-a-entrega.md)
 
 # UC19 · Acompanhar o Kanban do projeto
 
@@ -18,8 +18,8 @@
 | | 3. O sistema põe cada história do diário na coluna que o diário e o git dão (RN-14): fila, teste (vermelho), construção, revisão e conserto, validação humana ou feita, com o nome da worktree e a fonte "diário" no cartão (RN-17). |
 | | 4. O sistema põe cada branch em trabalho de uma worktree sem diário em Construção, ou em Revisão e conserto quando o último commit dele está no `origin` e não há arquivo sem commit, e cada PR que entrou na base em Feita, com a fonte "git". O PR que o fechamento de um diário registrou (o `pr_url` do diário) fica de fora, porque as histórias dele já aparecem pelo diário. O branch já na base e o sem trabalho não viram cartão (UC24). |
 | | 5. O sistema põe na fila os cartões das ondas que o mapa marca como "agora" ou "em seguida" e que ainda não viraram história, com a fonte "mapa". |
-| | 6. O sistema mostra os cartões em três raias: a Fila; Em andamento, com a coluna (teste, construção, revisão e conserto ou validação humana) escrita no cartão como a etapa, da validação humana ao teste, e na ordem em que vieram dentro da mesma etapa; e Feita, recolhida com a conta dos cartões. Include Acompanhar as sessões do projeto (UC12): a sessão no cartão em que ela trabalha e, no topo, as sessões sem cartão (RN-23). O sistema mostra também os arquivos que mais de uma worktree está mudando, com o conflito certo marcado. |
-| 7. O Dono do projeto escolhe um cartão; Extend (o dono escolhe um cartão) Conferir uma história. | 8. O sistema passa a ler a worktree do cartão (UC02) e mostra o cartão no painel da direita, no lugar do detalhe de uma sessão. |
+| | 6. O sistema mostra os cartões em três raias: a Fila; Em andamento, com a coluna (teste, construção, revisão e conserto ou validação humana) escrita no cartão como a etapa, da validação humana ao teste, e na ordem em que vieram dentro da mesma etapa; e Feita, recolhida com a conta dos cartões. O cartão em andamento em que uma sessão do Claude trabalha agora ganha o destaque, como na aba Sessões: o ponto pulsando e a borda verde, ou âmbar quando ela espera o dono (RN-23). O topo conta os cartões sendo feitos agora, os que esperam o dono e as sessões ativas sem cartão. O sistema mostra também os arquivos que mais de uma worktree está mudando, com o conflito certo marcado. |
+| 7. O Dono do projeto escolhe um cartão; Extend (o dono escolhe um cartão) Conferir uma história. | 8. O sistema passa a ler a worktree do cartão (UC02) e mostra o cartão no painel da direita. |
 
 - **Sequências Alternativas (Fluxos Alternativos):**
 
@@ -61,6 +61,14 @@
 1. O sistema mostra a Feita aberta, com os cartões. Ela não se recolhe sozinha quando algo passa a andar.
 2. O fluxo volta ao passo 7.
 
+**6b. O dono clica no estado da sessão no cartão destacado:**
+1. O sistema abre a aba Sessões com o detalhe dessa sessão (UC12, 1b).
+2. O caso termina.
+
+**6c. O dono clica na conta das sessões sem cartão, no topo:**
+1. O sistema abre a aba Sessões (UC12).
+2. O caso termina.
+
 **7a. O dono abre ou recolhe a Feita:**
 1. O sistema mostra ou esconde os cartões dela, e a escolha vale para o projeto até ele fechar o app.
 2. O fluxo volta ao passo 7.
@@ -93,3 +101,4 @@
 | 0.5 | 09/12/2026 | Revisão do agente revisor: o segundo branch e o PR de outro número à parte, o PR que só o resumo do fim cita, as notas sem data e o fuso (4b) |
 | 0.6 | 09/12/2026 | Onda 18 (H18.1): as três raias, com a etapa no cartão em andamento, a sessão no cartão (UC12, RN-23), o cartão ao lado no lugar do detalhe da sessão (passo 8) e a Feita recolhida ou aberta (6a, 7a); o UC12 incluído no passo 6 |
 | 0.6 | 09/12/2026 | Revisão do agente revisor: o Include do UC12 no passo 6, a escolha da Feita como 7a (ação do dono), e a Feita que abriu sozinha não se recolhe sozinha (6a) |
+| 0.7 | 10/12/2026 | Onda 18 (H18.3, F32): as sessões saíram do Kanban e voltaram à aba delas (UC12); o cartão em andamento ganha o destaque da sessão que trabalha nele (passo 6, RN-23), e o 6b e o 6c levam à aba Sessões; o UC12 deixou de ser incluído |

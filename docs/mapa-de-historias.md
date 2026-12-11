@@ -72,8 +72,9 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | C53 | Decidir o que construir | A UML na tela pelas imagens que o projeto gera. Os documentos da UML por tipo (casos de uso, fichas, classes, objetos, sequência), a imagem de cada diagrama que o projeto já gerou, achada pelo link no documento ou pela pasta `imagens/`, o documento legível embaixo e o estado de validação de cada um | O7, O2, F23, F27, F29 | `E` | `$$$` | `♥♥♥` | verde | 17 |
 | C55 | Decidir o que construir | O Mermaid desenhado no painel. O diagrama que o projeto não gerou em imagem aparece desenhado, e a versão validada ao lado da atual | O7, F23 | `EE` | `$$` | `♥♥` | amarela, o Mermaid é dependência nova, e o peso dele no app ainda não foi medido | 17 |
 | C54 | Verificar | O portão da documentação. O diagnóstico e o cartão da tarefa avisam quando o código de um assunto começa antes de os casos de uso e as classes dele estarem validados | O7, O6, F23 | `E` | `$$` | `♥♥` | amarela, ligar a tarefa ao caso de uso depende de a tarefa citar o caso ou a história | 17 |
-| C57 | Acompanhar a entrega | O Kanban com as sessões. Uma tela só, o Kanban, com três raias (Fila, Em andamento e Feita), a etapa no cartão em andamento, e a sessão do Claude no cartão da tarefa em que ela trabalha, com o estado, o último pedido e a árvore dos agentes. A aba Sessões deixa de existir | O3, O4, F31 | `EE` | `$$` | `♥♥♥` | verde | 18 |
+| C57 | Acompanhar a entrega | O Kanban com as sessões. Uma tela só, o Kanban, com três raias (Fila, Em andamento e Feita), a etapa no cartão em andamento, e a sessão do Claude no cartão da tarefa em que ela trabalha, com o estado, o último pedido e a árvore dos agentes. A aba Sessões deixa de existir; ela voltou na H18.3 (C59, F32) | O3, O4, F31 | `EE` | `$$` | `♥♥♥` | verde | 18 |
 | C58 | Decidir o que construir | O produto no formato atual do método. O Diamante e o quadro dos requisitos leem as partes em negrito dentro das seções do produto (visão, job stories, funcionalidades, sequenciador, métricas) e a CSD e as falas do documento de discovery à parte, e cada fase do Diamante mostra quanto do que ela pede já existe, com o caminho até o documento | O7, O1, F31 | `EE` | `$$` | `♥♥♥` | amarela, o formato só foi visto num projeto | 18 |
+| C59 | Acompanhar a entrega | As sessões de volta na aba delas, e o destaque do que anda agora. A aba Sessões volta como era antes da H18.1, e o Kanban, com as três raias, deixa de mostrar as sessões: o cartão da tarefa em que uma sessão trabalha agora ganha o ponto pulsando e a borda verde, ou âmbar quando ela espera o dono, e o topo conta o que está sendo feito | O3, O4, F32 | `E` | `$` | `♥♥♥` | verde | 18 |
 
 ## As ondas
 
@@ -96,9 +97,9 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | 15 · Qualquer projeto no Kanban | C46, C47, C48 | 5 | 8 | 8 | verdes | feita, na main (b5c9da0) |
 | 16 · O quadro de construção | C49, C50, C51, C56 | 5 | 9 | 11 | 3 amarelas | feita, na main (#17, #18, #19 e #20) |
 | 17 · Os documentos em qualquer formato | C52, C53, C54, C55 | 6 | 10 | 10 | 2 amarelas | confirmada pelo dono em 2026-12-09; a H17.1 (C53) veio na frente da 16 (F28) |
-| 18 · O que o uso pediu | C57, C58 | 4 | 4 | 6 | 1 amarela | feita, na main (#21 e #22), na frente do resto da 17 (F31) |
+| 18 · O que o uso pediu | C57, C58, C59 | 5 | 5 | 9 | 1 amarela | a H18.1 e a H18.2 na main (#21 e #22), na frente do resto da 17 (F31); a H18.3 (C59), pedida pelo dono em 2026-12-10 depois de usar a tela única (F32), em construção |
 
-**A fila.** A onda 18, primeiro a H18.1 (o Kanban com as sessões) e depois o C58 (o produto no formato atual), e então o resto da 17, por decisão do dono em 2026-12-09 (F31), depois de usar o painel com o projeto real. Antes dela, a H17.1 (a UML na tela), depois a onda 16, a começar pela H16.1 (o quadro de construção no Kanban) e pela H16.2 (o que espera o dono), e o resto da 17, e então a 11 e a 10, por decisão do dono em 2026-12-09 (F28 e F26) e em 2026-11-26 (F19). As ondas 12 a 14 são a proposta do mesmo dia para a gestão do uso da IA (F16, F17, O6) e esperam o dono confirmar a ordem e os valores. O C31 (uma worktree por cartão) é o cartão que leva a C10 adiante, com o Dual-Track lançando o agente, e espera o dono escolher a onda dele. Os cartões C30 e C32 vêm do roteiro e ainda não têm onda, porque o dono não falou deles nestas conversas. O C34 espera o ghostty-web trocar o tema com o terminal aberto, ou o WebAssembly oficial do libghostty. As ondas 15 a 17 são a proposta de 2026-12-09 para o painel ler o formato de cada projeto (F23 a F25, O7), depois que o primeiro projeto real construído pelo método apareceu vazio nele (C13 do produto). A 15 passou na frente da 11 porque sem ela o Kanban de um projeto assim fica vazio (F26), e já está na main. A UML na tela passou na frente da 16 porque o projeto real já gera a imagem de cada diagrama, e o dono quer ver os diagramas desde a primeira conversa (F23, F28, F29). Pegar cartão fora da fila é decisão do dono, escrita aqui com o motivo.
+**A fila.** A onda 18, primeiro a H18.1 (o Kanban com as sessões), depois o C58 (o produto no formato atual) e o C59 (as sessões de volta na aba delas, F32, de 2026-12-10), e então o resto da 17, por decisão do dono em 2026-12-09 (F31), depois de usar o painel com o projeto real. Antes dela, a H17.1 (a UML na tela), depois a onda 16, a começar pela H16.1 (o quadro de construção no Kanban) e pela H16.2 (o que espera o dono), e o resto da 17, e então a 11 e a 10, por decisão do dono em 2026-12-09 (F28 e F26) e em 2026-11-26 (F19). As ondas 12 a 14 são a proposta do mesmo dia para a gestão do uso da IA (F16, F17, O6) e esperam o dono confirmar a ordem e os valores. O C31 (uma worktree por cartão) é o cartão que leva a C10 adiante, com o Dual-Track lançando o agente, e espera o dono escolher a onda dele. Os cartões C30 e C32 vêm do roteiro e ainda não têm onda, porque o dono não falou deles nestas conversas. O C34 espera o ghostty-web trocar o tema com o terminal aberto, ou o WebAssembly oficial do libghostty. As ondas 15 a 17 são a proposta de 2026-12-09 para o painel ler o formato de cada projeto (F23 a F25, O7), depois que o primeiro projeto real construído pelo método apareceu vazio nele (C13 do produto). A 15 passou na frente da 11 porque sem ela o Kanban de um projeto assim fica vazio (F26), e já está na main. A UML na tela passou na frente da 16 porque o projeto real já gera a imagem de cada diagrama, e o dono quer ver os diagramas desde a primeira conversa (F23, F28, F29). Pegar cartão fora da fila é decisão do dono, escrita aqui com o motivo.
 
 ## O story map
 
@@ -122,7 +123,7 @@ As funcionalidades revisadas, as ondas, o story map e as histórias da próxima 
 | **Onda 15** | C48 diagnóstico pelo que reconheceu | | | C47 Kanban pelo git e pelos PRs | | C46 leitores por fonte |
 | **Onda 16** | | | C50 o que espera o dono · C56 responder na tela | C49 quadro de construção | | C51 formato apontado |
 | **Onda 17** | | C52 mapa em qualquer formato · C53 UML na tela · C55 Mermaid desenhado | | | C54 portão da documentação | |
-| **Onda 18** | | C58 produto no formato atual | | C57 Kanban com as sessões | | |
+| **Onda 18** | | C58 produto no formato atual | | C57 Kanban com as sessões · C59 destaque do que anda | | |
 
 ## Onda 15 · Qualquer projeto no Kanban
 
@@ -699,7 +700,7 @@ Fora do escopo: desenhar o Mermaid no painel e a versão validada ao lado da atu
 
 ## Onda 18 · O que o uso pediu
 
-O dono usou o painel com o projeto real e pediu duas coisas (F31). A primeira é uma tela só: a aba Sessões, de que ele gosta, e o Kanban, que ficou difícil de entender, mostravam a mesma tarefa em dois lugares sem ligação, porque cada tarefa anda numa worktree e cada sessão roda numa worktree. A segunda é o Diamante e o quadro dos requisitos lerem o produto no formato que o método gera hoje (C58).
+O dono usou o painel com o projeto real e pediu duas coisas (F31). A primeira é uma tela só: a aba Sessões, de que ele gosta, e o Kanban, que ficou difícil de entender, mostravam a mesma tarefa em dois lugares sem ligação, porque cada tarefa anda numa worktree e cada sessão roda numa worktree. A segunda é o Diamante e o quadro dos requisitos lerem o produto no formato que o método gera hoje (C58). Depois de usar a tela única, o dono pediu as sessões de volta na aba delas e, no Kanban, um destaque para o que está sendo feito agora (F32, C59).
 
 ### H18.1 · O Kanban com as sessões (C57) · trilha crítica
 
@@ -831,6 +832,60 @@ Cenário: o formato de antes continua lido do mesmo lugar
 ```
 
 Fora do escopo: os títulos numerados e o esqueleto do mapa (C52), achar a persona pendente pelo texto ("a persona espera as entrevistas") e editar o discovery pela tela.
+
+### H18.3 · As sessões de volta na aba delas, e o destaque do que anda agora (C59) · trilha leve
+
+Como dono, quero as sessões de volta na aba delas e, no Kanban, o cartão da tarefa que está sendo feita agora destacado, como a sessão que trabalha é destacada na aba Sessões, para ver de relance o que anda de verdade sem misturar as duas telas.
+
+- Origem: O3, O4, F32 · RNF-02, RNF-08
+- Leve porque é só tela: nada se grava e não há ponte nova com o Rust. A aba Sessões volta como era antes da H18.1, com o detalhe da sessão ao lado dela. O Kanban fica com as três raias e deixa de mostrar as sessões. O cartão em andamento ganha o destaque pela mesma regra da worktree que a H18.1 usava para pôr a sessão no cartão (RN-23).
+
+```gherkin
+Cenário: a aba Sessões volta
+  Dado a visão de Desenvolvimento
+  Quando o dono olha o topo
+  Então as abas são Kanban, Sessões, Testes e Código
+  E a aba Sessões mostra um cartão por sessão aberta no projeto, agrupado pelos grupos do dono e pela worktree, com o detalhe da escolhida ao lado e as quietas e as encerradas recolhidas no fim
+
+Cenário: o cartão da tarefa em que uma sessão trabalha se destaca
+  Dado a tarefa "E2.4" em construção, sozinha em andamento na worktree "/p/projeto-wt/e2-4", e uma sessão do Claude trabalhando nessa worktree
+  Quando o dono abre o Kanban
+  Então o cartão da "E2.4" tem a borda verde e o ponto verde pulsando, com "Trabalhando"
+  E o Kanban não mostra o cartão da sessão
+
+Cenário: o cartão com a sessão que espera o dono fica âmbar
+  Dado a sessão da worktree da "E2.4" esperando uma permissão
+  Quando o dono abre o Kanban
+  Então o cartão da "E2.4" tem a borda âmbar e o ponto âmbar pulsando, com "Esperando você"
+
+Cenário: sem sessão trabalhando, o cartão não se destaca
+  Dado a sessão da worktree da "E2.4" parada, ou quieta há mais de 1 h
+  Quando o dono abre o Kanban
+  Então o cartão da "E2.4" aparece sem destaque
+
+Cenário: a worktree com mais de um cartão em andamento não destaca nenhum
+  Dado as histórias "30.1" e "30.2" em andamento na mesma worktree, da onda do diário, e uma sessão trabalhando nela
+  Quando o dono abre o Kanban
+  Então nenhum dos dois cartões se destaca, porque o painel não sabe em qual deles a sessão trabalha
+  E o topo conta "1 sessão sem cartão", que leva à aba Sessões
+
+Cenário: o topo do Kanban conta o que está sendo feito agora
+  Dado dois cartões com uma sessão trabalhando e um com uma sessão esperando o dono
+  Quando o dono abre o Kanban
+  Então o topo conta "2 sendo feitas agora" e "1 esperando você"
+
+Cenário: do destaque para a sessão
+  Dado o cartão da "E2.4" destacado
+  Quando o dono clica no estado da sessão, no cartão
+  Então a aba Sessões abre com o detalhe dessa sessão ao lado
+
+Cenário: o sino leva à aba Sessões
+  Dado uma sessão esperando o dono, e nenhuma pergunta nem achado do quadro esperando por ele
+  Quando o dono clica no sino
+  Então a aba Sessões abre com o detalhe da sessão ao lado
+```
+
+Fora do escopo: subir o cartão destacado para o alto da raia (o dono escolheu só o ponto e a borda), destacar uma das histórias de uma onda do diário que dividem a worktree e mudar as três raias.
 
 ## Onda 8 · Tudo conectado
 

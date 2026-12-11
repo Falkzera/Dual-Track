@@ -9,14 +9,14 @@ import { ondaNoutraPasta } from "./lib/pastas";
 import { GavetaInferior, type AbaDaGaveta } from "./components/GavetaInferior";
 import { useSessoes } from "./components/sessoes/useSessoes";
 import { useConflitos } from "./components/sessoes/useConflitos";
-import { PainelDaSessao } from "./components/sessoes/PainelDaSessao";
+import { VisaoDasSessoes } from "./components/sessoes/VisaoDasSessoes";
 import { useAjustes } from "./components/painel/useAjustes";
 import type { TerminalIntegradoHandle } from "./components/TerminalIntegrado";
 import { DraculaCodeViewer } from "./components/DraculaCodeViewer";
 import { VoiceRequirementsCall } from "./components/VoiceRequirementsCall";
 import { OrbStackTestQueueView } from "./components/OrbStackTestQueueView";
 import { PAUTA_ONDA_30 } from "./data/pautaOnda30";
-import { MODO_DEMONSTRACAO, oQueFicaAoLado, type CenterStageMode, type RightPaneMode, visaoDoModo } from "./components/painel/tipos";
+import { MODO_DEMONSTRACAO, type CenterStageMode, type RightPaneMode, visaoDoModo } from "./components/painel/tipos";
 import { useParticoes } from "./components/painel/useParticoes";
 import { usePastaLida } from "./components/painel/usePastaLida";
 import { useConteudoDoArquivo, useFotoDaWorktree } from "./components/painel/useLeituraDaWorktree";
@@ -69,21 +69,18 @@ export function App() {
   const { liveSnapshot, refreshLiveWorktree } = useFotoDaWorktree(repoPath, autoFollowAgent, setInspectedFilePath, setSelectedStoryCode);
   const inspectedFileContent = useConteudoDoArquivo(inspectedFilePath, codeViewMode, repoPath);
 
-  // O lado mostra a história, o arquivo ou, no Kanban, a sessão escolhida (UC12, H18.1).
-  const sessaoEmFoco = sessoes.find((s) => s.session_id === sessaoEscolhida) ?? null;
-  const effectiveRightMode: RightPaneMode = oQueFicaAoLado(centerMode, rightMode, sessaoEmFoco !== null);
-  const sessaoAoLado = particoes.rightOpen && effectiveRightMode === "sessao" ? sessaoEscolhida : null;
+  // Se o centro for "codigo", o painel direito NUNCA mostra "codigo_split" (evita 2 terminais/editores abertos!)
+  const effectiveRightMode: RightPaneMode = centerMode === "codigo" ? "historia" : rightMode;
 
-  // A sessão abre no Kanban, ao lado, no lugar do cartão da história (UC12).
+  // A sessão abre na aba Sessões, com o detalhe ao lado (UC12), pelo cartão, pelo sino ou pelo
+  // destaque do Kanban (H18.3).
   function escolherSessao(sessao: SessaoAoVivo) {
     setSessaoEscolhida(sessao.session_id);
     if (sessao.worktree_root !== repoPath) {
       setRepoPath(sessao.worktree_root);
       setSelectedStoryCode("");
     }
-    setCenterMode("kanban");
-    setRightMode("sessao");
-    setRightOpen(true);
+    setCenterMode("sessoes");
   }
 
   function abrirArquivoDaSessao(caminho: string, raiz?: string) {
@@ -139,7 +136,6 @@ export function App() {
   }
 
   function handleSelectStoryCard(storyCode: string) {
-    setSessaoEscolhida(null);
     setSelectedStoryCode(storyCode);
     setRightOpen(true);
     setRightMode("historia");
@@ -274,10 +270,15 @@ export function App() {
                 selectedStory={selectedStory}
                 onAbrirCartao={abrirCartao}
                 sessoes={sessoes}
-                carregandoSessoes={carregandoSessoes}
-                sessaoAoLado={sessaoAoLado}
-                onEscolherSessao={escolherSessao}
-                onRetomar={colarNoTerminal}
+                onVerSessao={escolherSessao}
+                onVerSessoes={() => setCenterMode("sessoes")}
+              />
+            )}
+
+            {centerMode === "sessoes" && (
+              <VisaoDasSessoes
+                sessoes={sessoes} carregando={carregandoSessoes} pastaAtual={repoPath} escolhida={sessaoEscolhida} conflitos={conflitos}
+                onEscolher={escolherSessao} onFechar={() => setSessaoEscolhida(null)} onAbrirArquivo={abrirArquivoDaSessao} onRetomar={colarNoTerminal}
               />
             )}
 
@@ -343,9 +344,6 @@ export function App() {
               inspectedFilePath={inspectedFilePath}
               onFechar={() => setRightOpen(false)}
               visor={visor}
-              sessao={centerMode === "kanban" && sessaoEmFoco && (
-                <PainelDaSessao sessao={sessaoEmFoco} conflitos={conflitos} onFechar={() => setRightMode("historia")} onAbrirArquivo={abrirArquivoDaSessao} />
-              )}
               inspetor={
                 <InspetorDaHistoria
                   selectedStory={selectedStory}

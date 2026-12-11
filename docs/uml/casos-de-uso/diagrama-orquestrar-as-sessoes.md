@@ -1,4 +1,4 @@
-> **Estado:** em validação; a 0.2, com o UC27, revisada pelo agente revisor em 09/12/2026 e a validar pelo dono, a 0.3, com o UC29, revisado pelo agente revisor em 09/12/2026, a validar pelo dono, e a 0.4, com o UC12 incluído pelo Kanban, revisada pelo agente revisor em 09/12/2026, a validar pelo dono · **Versão:** 0.4 · **Data:** 09/12/2026 · **Origem:** a atividade Orquestrar as sessões do story map (C13, C14, C25, C26, C50), o README e o código na `main` (e301239)
+> **Estado:** em validação; a 0.2, com o UC27, revisada pelo agente revisor em 09/12/2026 e a validar pelo dono, a 0.3, com o UC29, revisado pelo agente revisor em 09/12/2026, a validar pelo dono, a 0.4, com o UC12 incluído pelo Kanban, desfeita a pedido do dono, e a 0.5, sem o UC19, rascunho, a revisar pelo agente revisor · **Versão:** 0.5 · **Data:** 10/12/2026 · **Origem:** a atividade Orquestrar as sessões do story map (C13, C14, C25, C26, C50, C59), o README e o código na `main` (e301239)
 
 # Diagrama de casos de uso · Orquestrar as sessões
 
@@ -18,7 +18,6 @@ flowchart LR
     uc27(["UC27 Ver o que espera o dono"])
     uc26(["UC26 Ler o quadro de construção"])
     uc29(["UC29 Responder uma pergunta do quadro"])
-    uc19(["UC19 Acompanhar o Kanban do projeto"])
   end
   relogio --- uc15
   dono --- uc15
@@ -27,7 +26,6 @@ flowchart LR
   dono --- uc14
   dono --- uc27
   uc27 -.->|"«include»"| uc26
-  uc19 -.->|"«include»"| uc12
   dono --- uc29
   uc29 -.->|"«extend» o dono responde na janela"| uc27
   uc12 --- claude
@@ -44,12 +42,11 @@ flowchart LR
 | UC27 | Ver o que espera o dono | Dono do projeto | Importante | [UC27](UC27-ver-o-que-espera-o-dono.md) |
 | UC29 | Responder uma pergunta do quadro | Dono do projeto | Importante | [UC29](UC29-responder-uma-pergunta-do-quadro.md) |
 | UC26 | Ler o quadro de construção | (incluído) | Importante | [UC26](UC26-ler-o-quadro-de-construcao.md), do diagrama Acompanhar a entrega |
-| UC19 | Acompanhar o Kanban do projeto | Dono do projeto | Essencial | [UC19](UC19-acompanhar-o-kanban-do-projeto.md), do diagrama Acompanhar a entrega |
 
 ## Pontos a validar
 
 - O aviso (UC15) é iniciado pelo relógio, e não pelo dono: a vigia lê as sessões a cada 2 s mesmo com a janela escondida. O dono recebe o aviso, e o macOS o mostra.
-- O UC12 é incluído pelo Kanban (UC19, passo 6), que mostra cada sessão no cartão da tarefa em que ela trabalha, e o dono continua ligado a ele porque o sino o começa direto. O sino do topo, que leva à sessão que espera, ficou como entrada alternativa do UC12. Com o quadro de construção, ele abre a janela do UC27, que junta as sessões, as perguntas e a supervisão.
+- O sino do topo, que leva à sessão que espera, ficou como entrada alternativa do UC12, e o destaque no cartão do Kanban (UC19, 6b) é outra (1b). Com o quadro de construção, o sino abre a janela do UC27, que junta as sessões, as perguntas e a supervisão.
 
 ## Histórico
 
@@ -60,3 +57,4 @@ flowchart LR
 | 0.2 | 09/12/2026 | Onda 16 (H16.2): o UC27, que inclui o UC26 |
 | 0.3 | 09/12/2026 | Onda 16 (H16.4): o UC29, que estende o UC27 quando o dono responde a pergunta na janela |
 | 0.4 | 09/12/2026 | Onda 18 (H18.1): o UC12, incluído pelo Kanban (UC19) |
+| 0.5 | 10/12/2026 | Onda 18 (H18.3, F32): o UC12 deixou de ser incluído pelo Kanban, que só destaca o cartão em que uma sessão trabalha |
