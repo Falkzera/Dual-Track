@@ -1,6 +1,6 @@
 > **Estado:** em validação, revisado pelo agente revisor em 07/12/2026; a 0.4, com o C58, revisada pelo agente revisor em 09/12/2026, a validar pelo dono · **Versão:** 0.4 · **Data:** 09/12/2026 · **Origem:** os casos de uso UC01 a UC11 e UC19 a UC23 (em validação), `src-tauri/src/models.rs` e os tipos de `src-tauri/src/*.rs`, `src/lib/**/*.ts` e `src/services/tauriBridge.ts`, na `main` (e301239)
 
-# Diagrama de classes · Dual-Track Studio
+# Diagrama de classes · Dual-Track
 
 O domínio do painel, na análise: os conceitos que o dono usa, com os atributos que o código lê e as operações que saem dos casos de uso. O Dual-Track não tem banco: cada classe é lida de um documento, do diário, do git ou dos arquivos do Claude Code, e o que fica guardado no aparelho está marcado. Passa de 12 classes, por isso vai em quatro módulos, em dois arquivos, ligados pelas classes que se repetem (Projeto, Worktree, Onda, História).
 

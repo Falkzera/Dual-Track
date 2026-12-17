@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Dual-Track Studio",
+  "productName": "Dual-Track",
   "version": "0.1.0",
   "identifier": "com.falcao.dualtrack",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Dual-Track Studio",
+        "title": "Dual-Track",
         "width": 1360,
         "height": 840,
         "minWidth": 1024,

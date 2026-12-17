@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Servidor Local de Voz IA do Dual-Track Studio
+Servidor Local de Voz IA do Dual-Track
 Motor: VoxCPM2 2B 8-bit (mlx-community/VoxCPM2-8bit via MLX Apple Silicon)
 Voz de referência: <caminho>.wav e <caminho>.txt (a fala do áudio), fora do repositório.
 O caminho vem de DUAL_TRACK_VOZ ou, sem ela, de ~/.config/dual-track/voz/narradora.

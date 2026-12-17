@@ -16,7 +16,7 @@ use tauri::{AppHandle, Manager};
 use tauri_plugin_notification::NotificationExt;
 
 const INTERVALO: Duration = Duration::from_secs(2);
-const TITULO: &str = "Dual-Track Studio";
+const TITULO: &str = "Dual-Track";
 /// Esperando há mais que isso, a sessão ficou quieta e sai do Dock e do título (a mesma conta
 /// da lista da tela, que a recolhe).
 const QUIETA_MS: i64 = 60 * 60 * 1000;

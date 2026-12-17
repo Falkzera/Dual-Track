@@ -1,4 +1,4 @@
-# Documentação UML · Dual-Track Studio
+# Documentação UML · Dual-Track
 
 O Dual-Track foi construído antes desta documentação. O pacote saiu do código e dos documentos que já existiam, no caminho de documentar um sistema que já existe, com os casos de uso e a ficha de cada um no padrão do processo unificado ágil do Wazlawick. Ele serve de contrato a quem constrói e testa as próximas ondas e de base para reavaliar o que o código faz contra o que o dono pediu. As ondas que ainda não têm código (a 10 e da 11 em diante) ganham os casos de uso delas antes do código.
 
