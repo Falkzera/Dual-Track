@@ -1,4 +1,4 @@
-# Dual-Track Studio
+# Dual-Track
 
 Aplicativo de desktop local (Tauri v2, Rust e React) para acompanhar o desenvolvimento feito com agentes de IA. Ele junta, numa janela, o terminal onde se conversa com o Claude Code, o Codex ou o Antigravity CLI, o Kanban da onda que está sendo construída e a vista dos arquivos que cada história mexeu. O método por trás está em `BLUEPRINT_ORQUESTRADOR_IA_FIRST.md`, e o que vem a seguir está no mapa de histórias, `docs/mapa-de-historias.md`.
 
@@ -46,7 +46,7 @@ pnpm build              # tsc e o build do Vite
 
 No modo navegador (`pnpm dev` aberto no navegador) não há backend: o painel mostra a Onda 30 como demonstração e o terminal fica desligado.
 
-O app lançado vem como `.dmg` nas [versões do repositório](https://github.com/Falkzera/Dual-Track/releases). Ele não é assinado com uma conta de desenvolvedor da Apple, então o macOS bloqueia a primeira abertura. Depois de arrastar o app para Aplicativos, rode `xattr -dr com.apple.quarantine "/Applications/Dual-Track Studio.app"` uma vez.
+O app lançado vem como `.dmg` nas [versões do repositório](https://github.com/Falkzera/Dual-Track/releases). Ele não é assinado com uma conta de desenvolvedor da Apple, então o macOS bloqueia a primeira abertura. Depois de arrastar o app para Aplicativos, rode `xattr -dr com.apple.quarantine "/Applications/Dual-Track.app"` uma vez.
 
 A voz da ligação de validação é opcional e, por enquanto, só funciona rodando a partir do código, com `pnpm tauri dev`. Ela precisa de um Mac com Apple Silicon, do ambiente Python `~/.venvs/mlx-audio` com o mlx-audio e de uma voz de referência gravada por você, como explica o `scripts/agent.md`. O app lançado ainda não leva o servidor de voz junto.
 
@@ -96,4 +96,4 @@ O Dual-Track é construído com agentes de IA, principalmente o Claude Code, e s
 
 ## In English
 
-Dual-Track Studio is a local desktop app (Tauri v2, Rust and React) for following software built with AI coding agents such as Claude Code. Open a project folder and it shows two views of the same repository. The requirements view reads the product document and the story map from Markdown files and draws the discovery frames, the story map and the cards. The development view shows the Claude Code sessions and their subagents, a Kanban of the stories across git worktrees, the tests and the code each story touched. It only reads the observed repository, except for the story map edits you save on screen. The interface and the docs are in Brazilian Portuguese. Issues and discussions in English are welcome, and the maintainer can help a pull request follow the Portuguese commit convention described in CONTRIBUTING.md.
+Dual-Track is a local desktop app (Tauri v2, Rust and React) for following software built with AI coding agents such as Claude Code. Open a project folder and it shows two views of the same repository. The requirements view reads the product document and the story map from Markdown files and draws the discovery frames, the story map and the cards. The development view shows the Claude Code sessions and their subagents, a Kanban of the stories across git worktrees, the tests and the code each story touched. It only reads the observed repository, except for the story map edits you save on screen. The interface and the docs are in Brazilian Portuguese. Issues and discussions in English are welcome, and the maintainer can help a pull request follow the Portuguese commit convention described in CONTRIBUTING.md.

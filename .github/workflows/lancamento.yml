@@ -47,7 +47,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
-            --generate-notes --title "Dual-Track Studio $GITHUB_REF_NAME" \
+            --generate-notes --title "Dual-Track $GITHUB_REF_NAME" \
             src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
       - name: guardar o app do teste
         if: github.event_name != 'push'

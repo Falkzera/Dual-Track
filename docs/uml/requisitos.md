@@ -1,6 +1,6 @@
 > **Estado:** em validação; a 0.5, com o UC25, revisada pelo agente revisor em 09/12/2026 e a validar pelo dono, a 0.6, com o UC26, revisada pelo agente revisor em 09/12/2026 e a validar pelo dono, a 0.7, com o UC27, revisada pelo agente revisor em 09/12/2026 e a validar pelo dono, a 0.8, com o UC28, revisada pelo agente revisor em 09/12/2026 e a validar pelo dono, a 0.9, com o UC29, revisado pelo agente revisor em 09/12/2026, a validar pelo dono, a 0.10, com a RN-23, revisada pelo agente revisor em 09/12/2026, a validar pelo dono, e a 0.11, com a RN-24, revisada pelo agente revisor em 09/12/2026, a validar pelo dono · **Versão:** 0.11 · **Data:** 09/12/2026 · **Origem:** o código na `main` (commit e301239), o `docs/produto.md`, o `docs/mapa-de-historias.md`, o README, o CLAUDE.md e os `agent.md`
 
-# Documento de requisitos · Dual-Track Studio
+# Documento de requisitos · Dual-Track
 
 ## 1. Introdução
 

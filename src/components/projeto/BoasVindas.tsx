@@ -16,7 +16,7 @@ export function BoasVindas({ recentes, erro, onAbrir, onComoUsar }: Props) {
     <div className="h-screen w-screen flex items-center justify-center bg-fundo text-zinc-200 select-none">
       <div className="w-full max-w-md px-6 space-y-8">
         <div className="space-y-2">
-          <div className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Dual-Track Studio</div>
+          <div className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Dual-Track</div>
           <h1 className="text-xl font-semibold text-zinc-100">Abra a pasta de um projeto</h1>
           <p className="text-[13px] text-zinc-400 leading-relaxed">
             O Dual-Track acompanha o git, as branches, as worktrees e as sessões do Claude do projeto, lê os requisitos dele e
